@@ -1,0 +1,67 @@
+# Architecture decision records
+
+Each decision that changes how anyterm behaves, is built, or is checked has one
+record here. `docs/DESIGN.md` describes the current design and links to these
+records. `docs/ROADMAP.md` tracks the work and its status.
+
+## Rules
+
+- Copy `TEMPLATE.md` to `NNNN-short-slug.md`, using the next free number. Numbers
+  are never reused.
+- A decision that changes an accepted one gets a new record. Set the old record's
+  status to `Superseded by ADR-NNNN` and link the new one. Do not rewrite history
+  in place; the `History` section records dated changes to a rule.
+- Status is one of `Proposed`, `Accepted`, `Deprecated`, or `Superseded by ADR-NNNN`.
+- Record the decision, not the status of its build. Build status goes in
+  `docs/ROADMAP.md`.
+- Add the record to the index below in the same change.
+- `python -I scripts/check_adr.py` checks the file names, the required fields, the
+  status values and this index. `scripts/check.ps1` runs it.
+
+Decisions made before this folder existed are in the git history of
+`docs/DESIGN.md` (for example `git log -p -- docs/DESIGN.md`). The records here
+were split out of that file on 2026-12-19.
+
+## Index
+
+| ADR | Title | Status | Design sections |
+|---|---|---|---|
+| [0001](0001-workspace-and-layering.md) | Workspace layout and dependency direction | Accepted | 2 |
+| [0002](0002-http-backend-and-backend-trait.md) | The HTTP API is the only backend; the Backend trait | Accepted | 2 |
+| [0003](0003-approved-dependencies.md) | Approved dependencies | Accepted | 2 |
+| [0004](0004-elm-style-state-loop.md) | Elm-style state and update loop | Accepted | 6 |
+| [0005](0005-filter-language.md) | Filter language | Accepted | 4 |
+| [0006](0006-command-line-move.md) | Command-line move | Accepted | 5 |
+| [0007](0007-bin.md) | The Bin: scope, moves, restore and permanent delete | Accepted | 5, 12 |
+| [0008](0008-move-planning-and-review.md) | Move planning and review | Accepted | 7 |
+| [0009](0009-reference-rules.md) | Where a Reference is allowed | Accepted | 7, 12 |
+| [0010](0010-type-and-property-creation.md) | Creating types and properties in the target | Accepted | 7, 12 |
+| [0011](0011-object-copies.md) | Object copies: new ids, block bodies, reuse and duplicates | Accepted | 7, 12 |
+| [0012](0012-links-and-mentions-in-copies.md) | Links and mentions in copies | Accepted | 3, 7, 12 |
+| [0013](0013-files-icons-collections-queries.md) | Files, icons, collections and queries | Accepted | 7, 12 |
+| [0014](0014-template-dependencies.md) | Templates reached as dependencies, and their defaults | Accepted | 7, 12 |
+| [0015](0015-template-reuse-and-differences.md) | Template reuse, duplicates and differences | Accepted | 7, 12 |
+| [0016](0016-move-log-and-recovery.md) | Move log and recovery of unfinished copies | Accepted | 7, 12 |
+| [0017](0017-backups.md) | Backups before moves and permanent deletes | Accepted | 8 |
+| [0018](0018-verify.md) | Verify before any source is archived | Accepted | 7, 12 |
+| [0019](0019-source-deletion-and-failure.md) | Source deletion as the move action; failure handling | Accepted | 7, 8 |
+| [0020](0020-safety-rules.md) | Safety rules for bulk actions | Accepted | 8 |
+| [0021](0021-configuration-and-profiles.md) | Configuration and profiles | Accepted | 9 |
+| [0022](0022-testing-without-ci.md) | Testing, and no CI before v1 | Accepted | 10 |
+| [0023](0023-v1-scope-and-api-version.md) | V1 scope, and the v2 API | Accepted | 11 |
+| [0024](0024-errors-and-notices.md) | Errors, notices and names in messages | Accepted | 2, 11 |
+| [0025](0025-labels-for-nameless-objects.md) | Labels for objects without a name | Accepted | 5 |
+| [0026](0026-preview-and-other-space-lookup.md) | Preview timing and the lookup in other spaces | Accepted | 5, 11 |
+| [0027](0027-keys-status-bar-and-quit.md) | Key scope, status bar and quit | Accepted | 5, 12 |
+| [0028](0028-bulk-property-edit.md) | Bulk property edit | Accepted | 5, 11 |
+| [0029](0029-ctrl-q-in-modal-screens.md) | Ctrl+Q inside modal screens does not quit | Accepted | 5, 12 |
+| [0030](0030-copy-screen-confirm-names-the-action.md) | The copy screen confirm names the action | Accepted | 5, 7, 8 |
+| [0031](0031-names-from-a-lookup-in-copy-errors.md) | Copy and move errors name objects from a lookup | Accepted | 7, 11 |
+| [0032](0032-status-bar-on-a-narrow-window.md) | The status bar keeps the object count on a narrow window | Accepted | 5, 12 |
+| [0033](0033-ci-before-the-v1-release.md) | CI and the release workflows merge before the v1 release | Accepted | 1, 10 |
+| [0034](0034-user-doc-link-check.md) | A link and anchor check for the user docs | Accepted | 10 |
+| [0035](0035-cli-does-not-depend-on-tui.md) | The CLI does not depend on the TUI | Accepted | 2, 5 |
+| [0036](0036-one-clippy-step.md) | One clippy step covers all targets | Accepted | 10 |
+| [0037](0037-confirmed-duplicates-are-copied.md) | A confirmed duplicate is always copied | Accepted | 7, 12 |
+| [0038](0038-scratch-spaces-found-by-name.md) | Live-test scratch spaces are found by name, and one probe checks Anytype first | Accepted | 10 |
+| [0039](0039-release-pipeline.md) | Release pipeline: crates.io, docs site, nightly and audit | Accepted | 1, 10 |
