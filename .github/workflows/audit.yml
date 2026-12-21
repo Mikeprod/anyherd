@@ -1,0 +1,22 @@
+name: Audit
+
+# Weekly check of the dependency graph against the RustSec advisory database, the ban list and the
+# registry sources, as configured in deny.toml. The licences check runs on every pull request in ci.yml.
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deny:
+    name: advisories, bans and sources
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check advisories bans sources

@@ -1,0 +1,56 @@
+name: Nightly
+
+# Builds main every night and replaces the rolling "nightly" pre-release. Not a release:
+# no crates.io publish, no version tag. Skipped when the nightly release already holds this commit.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build binaries
+    uses: ./.github/workflows/build.yml
+    with:
+      version: nightly
+
+  publish:
+    name: replace the nightly pre-release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Check whether the nightly release already holds this commit
+        id: check
+        run: |
+          if gh release view nightly --json body --jq .body 2>/dev/null | grep -qF "$GITHUB_SHA"; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Replace the nightly pre-release
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          (cd dist && sha256sum anyterm-* > SHA256SUMS.txt)
+          gh release delete nightly --yes --cleanup-tag 2>/dev/null || true
+          gh release create nightly dist/* \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "anyterm nightly" \
+            --notes "Built from $GITHUB_SHA on $(date -u +%Y-%m-%d). For testing only; not a release."
