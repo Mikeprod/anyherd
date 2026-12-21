@@ -23,6 +23,9 @@ SRC = os.path.join(SITE, "src")
 HTML = os.path.join(SITE, "html")
 COPIED_SUFFIXES = (".md", ".gif", ".png", ".svg")
 ADR_FILE = re.compile(r"^\d{4}-.*\.md$")
+API_PAGE = "api.md"
+# cargo doc --workspace writes no index at the top of target/doc, so the page points at the anyterm crate.
+API_TARGET = "api/anyterm/index.html"
 
 USER_GUIDE = [
     ("Install and pair", "user/install-and-pair.md"),
@@ -98,8 +101,25 @@ def write_summary():
     lines += [link_line(title, path) for title, path in DEVELOPER_GUIDE]
     lines += ["", "# Decisions", "", link_line("Index", "adr/README.md")]
     lines += adr_entries()
-    lines += ["", "# API reference", "", "- [rustdoc](api/index.html)", ""]
+    lines += ["", "# API reference", "", link_line("rustdoc", API_PAGE), ""]
     with open(os.path.join(SRC, "SUMMARY.md"), "w", encoding="utf-8", newline="\n") as handle:
+        handle.write("\n".join(lines))
+
+
+def write_api_page():
+    """Write a chapter that forwards to the rustdoc copied into html/api/ after mdBook runs.
+
+    mdBook reads every link in SUMMARY.md as a chapter file, so the rustdoc index cannot be listed directly.
+    """
+    lines = [
+        "# API reference",
+        "",
+        f"The rustdoc reference is at [{API_TARGET}]({API_TARGET}).",
+        "",
+        f'<meta http-equiv="refresh" content="0; url={API_TARGET}">',
+        "",
+    ]
+    with open(os.path.join(SRC, API_PAGE), "w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(lines))
 
 
@@ -133,6 +153,7 @@ def main():
     os.makedirs(SRC)
     copy_docs()
     write_summary()
+    write_api_page()
     write_book_config()
     run(["mdbook", "build", SITE], ROOT)
     add_api_reference()
