@@ -1,0 +1,46 @@
+[workspace]
+resolver = "2"
+members = ["crates/core"]
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+license = "MIT"
+repository = "https://github.com/Mikeprod/anyterm"
+keywords = ["anytype", "tui", "terminal", "cli"]
+categories = ["command-line-utilities"]
+
+# Only crates listed in docs/DESIGN.md section 2 (plus insta from section 10).
+[workspace.dependencies]
+anyterm-core = { path = "crates/core", version = "0.1.0" }
+anyterm-backend = { path = "crates/backend", version = "0.1.0" }
+anyterm-move = { path = "crates/move", version = "0.1.0" }
+anyterm-cli = { path = "crates/cli", version = "0.1.0" }
+anyterm-tui = { path = "crates/tui", version = "0.1.0" }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+crossterm = "0.28"
+directories = "5"
+insta = "1"
+ratatui = "0.29"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "sync", "time"] }
+toml = "0.8"
+toml_edit = "0.22"
+tracing = "0.1"
+
+# Shared lints. Each member opts in with `[lints] workspace = true`. Warnings
+# become failures in scripts/check.ps1 and scripts/check.sh (clippy runs with -D warnings).
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+expect_used = "warn"
+panic = "warn"
+too_many_lines = "warn"
+todo = "warn"
+unwrap_used = "warn"
