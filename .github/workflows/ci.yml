@@ -21,8 +21,48 @@ env:
   # Do not add `--ignored` or set ANYTERM_TEST_SPACE in this workflow (DESIGN.md section 8).
 
 jobs:
+  changes:
+    name: code changed
+    # Decides whether the code jobs (checks, test, deny) run. A pull request or a push to main
+    # that touches only docs/, .github/ or a root *.md file skips them. Tags and the release call
+    # always run them. The commit, changelog and DCO jobs always run.
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    env:
+      EVENT: ${{ github.event_name }}
+      BEFORE: ${{ github.event.before }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - id: diff
+        shell: bash
+        run: |
+          code=true
+          range=""
+          if [[ "$EVENT" == "pull_request" ]]; then
+            range="$BASE_SHA...$HEAD_SHA"
+          elif [[ "$EVENT" == "push" && "$GITHUB_REF" == refs/heads/* && ! "$BEFORE" =~ ^0+$ ]]; then
+            range="$BEFORE..$GITHUB_SHA"
+          fi
+          if [[ -n "$range" ]]; then
+            files=$(git diff --name-only "$range")
+            code_files=$(grep -vE '^(docs/|\.github/|[^/]*\.md$)' <<< "$files" | grep -v '^$' || true)
+            if [[ -n "$files" && -z "$code_files" ]]; then
+              code=false
+            fi
+          fi
+          echo "Code jobs run: $code"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   checks:
     name: fmt, clippy, modules map
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -123,6 +163,8 @@ jobs:
 
   deny:
     name: dependency licences (cargo-deny)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -132,6 +174,8 @@ jobs:
 
   test:
     name: test (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
