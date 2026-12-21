@@ -1,0 +1,25 @@
+[package]
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+name = "anyterm"
+description = "Terminal UI and command-line tool for Anytype: browse, filter, select, and move objects between spaces."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "anyterm"
+path = "src/main.rs"
+
+[dependencies]
+anyterm-backend.workspace = true
+anyterm-cli.workspace = true
+anyterm-tui.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+directories.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true
