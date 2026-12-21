@@ -10,6 +10,7 @@ Add entries under `## [Unreleased]` as changes merge. `scripts/release.ps1` move
 
 - **Breaking:** anyterm is now called **anyherd**. The command is `anyherd`, the crates.io package is `anyherd` and the variable for the key is `ANYHERD_API_KEY`. The configuration and key folder is now `~/.config/anyherd`, and the move logs and backups are in `~/.local/share/anyherd`. anyherd does not read the old folders: move them once, before the first run. See [Coming from anyterm](docs/user/install-and-pair.md#coming-from-anyterm).
 - Nightly builds of `main` are published as a new pre-release tagged `nightly-<date>-<sha7>` each time, and the newest 10 are kept. They used to replace one `nightly` pre-release. See [Releasing](docs/RELEASE.md).
+- Dependency updates: the terminal library crossterm is now 0.29, and the GitHub Actions used to build, release and publish the documentation are on current major versions. Publishing runs no longer show the Node.js 20 deprecation warning.
 
 ## [0.1.0-rc.1] - 2026-12-21
 
