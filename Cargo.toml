@@ -19,7 +19,7 @@ anyterm-cli = { path = "crates/cli", version = "0.1.0-rc.1" }
 anyterm-tui = { path = "crates/tui", version = "0.1.0-rc.1" }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
-crossterm = "0.28"
+crossterm = "0.29"
 directories = "5"
 insta = "1"
 ratatui = "0.29"
