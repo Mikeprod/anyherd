@@ -6,6 +6,8 @@ Add entries under `## [Unreleased]` as changes merge. `scripts/release.ps1` move
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-21
+
 ### Added
 
 - Terminal app: browse the objects of a space, select them, and read a preview with the name, links, backlinks, description and task state. Scroll the preview with `j`, `k`, `PgUp` and `PgDn`. See the [terminal app guide](docs/user/tui.md).
