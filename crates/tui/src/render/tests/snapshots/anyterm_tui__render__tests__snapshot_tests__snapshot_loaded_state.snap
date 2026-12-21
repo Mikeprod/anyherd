@@ -1,0 +1,19 @@
+---
+source: crates/tui/src/render/tests/snapshot_tests.rs
+assertion_line: 9
+expression: draw(&loaded())
+---
+"┌ Spaces ──────┐╔ Objects ═════════════════════╗┌ Preview ─────────────────────┐"
+"│> Work        │║/ to filter                   ║│Write the spike               │"
+"│  Personal    │║> [ ] [T] Write the spike     ║│o1  ·  space s1               │"
+"│              │║  [ ] [T] (untitled)          ║│                              │"
+"│              │║                              ║│Done: [ ]                     │"
+"└──────────────┘║                              ║│Links to: Task two            │"
+"┌ Types ───────┐║                              ║│Linked from: Project Alpha    │"
+"│  Bin         │║                              ║│                              │"
+"│  Task        │║                              ║│Description: Write the spike. │"
+"│  Note        │║                              ║│                              │"
+"│              │║                              ║│First check the API.          │"
+"└──────────────┘╚══════════════════════════════╝└──────────────────────────────┘"
+" m move highlighted to other space | ?=help                     object count: 2 "
+"                                                                                "

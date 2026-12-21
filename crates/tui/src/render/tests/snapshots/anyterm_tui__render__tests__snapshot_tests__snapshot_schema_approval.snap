@@ -1,0 +1,26 @@
+---
+source: crates/tui/src/render/tests/snapshot_tests.rs
+expression: terminal.backend().to_string()
+---
+"┌ Spaces ──────┐╔ Objects ═════════════════════╗┌ Preview ─────────────────────┐"
+"│> Work        │║/ to filter                   ║│Write the spike               │"
+"│  Personal    │║> [ ] [T] Write the spike     ║│o1  ·  space s1               │"
+"│              │║  [ ] [T] (untitled)          ║│                              │"
+"│ ┌ Create in target ────────────────────────────────────────────────────────┐ │"
+"│ │to Work   from Personal                                                   │ │"
+"│ │                                                                          │ │"
+"│ │Before copying, the target must have each type and property the move uses.│ │"
+"│ │task: missing in the target, these will be created:                       │ │"
+"└─│  create property due (date)                                              │ │"
+"┌ │  create type task with 2 properties                                      │ │"
+"│ │note: already in the target, nothing to create                            │ │"
+"│ │                                                                          │ │"
+"│ │Type each key in order and press enter. Next: due (0 of 2 approved).      │ │"
+"│ │> _                                                                       │ │"
+"│ │esc cancels                                                               │ │"
+"│ └──────────────────────────────────────────────────────────────────────────┘ │"
+"│              │║                              ║│                              │"
+"│              │║                              ║│                              │"
+"└──────────────┘╚══════════════════════════════╝└──────────────────────────────┘"
+" type 2 and press enter to create them   esc closes                             "
+"                                                                                "

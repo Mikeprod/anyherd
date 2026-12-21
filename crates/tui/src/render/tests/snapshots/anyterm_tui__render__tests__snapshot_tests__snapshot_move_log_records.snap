@@ -1,0 +1,24 @@
+---
+source: crates/tui/src/render/tests/snapshot_tests.rs
+expression: draw_tall(&state)
+---
+"┌ Spaces ────────┐╔ Objects ═════════════════════════╗┌ Preview ─────────────────────────┐"
+"│> W┌ Move log: 1700000000-s1-to-s2.jsonl ──────────────────────────────────────────┐    │"
+"│  P│plan          2 to move from s1 to s2, roots: task-1                           │    │"
+"│   │copy_intent   task-1 (type task)                                               │    │"
+"│   │copy          task-1 -> task-2                                                 │    │"
+"│   │verify        passed: 2 copies                                                 │    │"
+"│   │                                                                               │    │"
+"│   │j k scroll   esc back to the list                                              │    │"
+"└───│                                                                               │    │"
+"┌ Ty│                                                                               │    │"
+"│  B│                                                                               │    │"
+"│  T│                                                                               │    │"
+"│  N│                                                                               │    │"
+"│   │                                                                               │    │"
+"│   │                                                                               │    │"
+"│   │                                                                               │    │"
+"│   │                                                                               │    │"
+"└───│                                                                               │────┘"
+" j k└───────────────────────────────────────────────────────────────────────────────┘     "
+"                                                                                          "

@@ -1,0 +1,26 @@
+---
+source: crates/tui/src/render/tests/snapshot_tests.rs
+expression: terminal.backend().to_string()
+---
+"┌ Spaces ────────┐╔ Objects ═════════════════════════╗┌ Preview ─────────────────────────┐"
+"│> Work          │║/ to filter                       ║│Write the spike                   │"
+"│  Per┌ Help ─────────────────────────────────────────────────────────────────────┐      │"
+"│     │tab / shift-tab   move focus: spaces, objects, preview                     │      │"
+"│     │t                 focus the types pane                                     │      │"
+"│     │j k / arrows      move; preview: scroll, PgUp PgDn page                    │      │"
+"│     │/                 filter bar (enter applies, esc cancels)                  │      │"
+"│     │F                 clear the filter                                         │      │"
+"│     │space             Types: filter by type or Bin; Objects: select            │.     │"
+"└─────│a / A             select all visible / clear selection                     │      │"
+"┌ Type│e / g             set a property here / on the selection                   │      │"
+"│  Bin│m                 move the selection or highlighted object to another space│      │"
+"│  Tas│copy screen       m move, P move and delete, k copy only                   │      │"
+"│  Not│R / D             Bin: restore / delete for good                           │      │"
+"│     │r                 reload spaces (in the Bin, press twice)                  │      │"
+"│     │L                 open the move log                                        │      │"
+"│     │p                 switch profile (prod asks for its name)                  │      │"
+"│     │?                 toggle this help                                         │      │"
+"│     │ctrl+q            quit (main list only)                                    │      │"
+"└─────└───────────────────────────────────────────────────────────────────────────┘──────┘"
+" m move highlighted to other space | ?=help                               object count: 2 "
+"                                                                                          "

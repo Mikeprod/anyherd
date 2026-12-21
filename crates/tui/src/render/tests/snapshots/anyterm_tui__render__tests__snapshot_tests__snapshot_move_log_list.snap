@@ -1,0 +1,24 @@
+---
+source: crates/tui/src/render/tests/snapshot_tests.rs
+expression: draw_tall(&state)
+---
+"┌ Spaces ────────┐╔ Objects ═════════════════════════╗┌ Preview ─────────────────────────┐"
+"│> W┌ Move log ─────────────────────────────────────────────────────────────────────┐    │"
+"│  P│> 2023-11-14 22:13 UTC  Work -> Personal  7 records                            │    │"
+"│   │  1600000000-s2-to-s1.jsonl  cannot be read: move log line 2 is not a record   │    │"
+"│   │                                                                               │    │"
+"│   │enter open   j k move   esc closes                                             │    │"
+"│   │                                                                               │    │"
+"│   │                                                                               │    │"
+"└───│                                                                               │    │"
+"┌ Ty│                                                                               │    │"
+"│  B│                                                                               │    │"
+"│  T│                                                                               │    │"
+"│  N│                                                                               │    │"
+"│   │                                                                               │    │"
+"│   │                                                                               │    │"
+"│   │                                                                               │    │"
+"│   │                                                                               │    │"
+"└───│                                                                               │────┘"
+" ent└───────────────────────────────────────────────────────────────────────────────┘     "
+"                                                                                          "

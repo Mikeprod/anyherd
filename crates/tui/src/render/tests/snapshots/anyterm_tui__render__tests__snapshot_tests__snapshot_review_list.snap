@@ -1,0 +1,18 @@
+---
+source: crates/tui/src/render/tests/snapshot_tests.rs
+expression: draw(&state)
+---
+"┌ Review move ─────────────────────────────────────────────────────────────────┐"
+"│to target   from src                                                          │"
+"│move 1   already there 0   reference 0   drop 0                               │"
+"│in Bin 0   undecided 2   to fetch 0                                           │"
+"│  [m] Move   [r] Reference   [d] Drop                                         │"
+"│                                                                              │"
+"│     Object                             Answer    Reason                      │"
+"│Suggestion From                                                               │"
+"│ [N] task-1                             selected                              │"
+"│                                                                              │"
+"│                                                                              │"
+"│>[N] note-1                             undecided linked             move     │"
+"└──────────────────────────────────────────────────────────────────────────────┘"
+"                                                                                "

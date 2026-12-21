@@ -1,0 +1,18 @@
+---
+source: crates/tui/src/render/tests/snapshot_tests.rs
+expression: draw(&state)
+---
+"╔ Spaces ══════╗┌ Objects ─────────────────────┐┌ Preview ─────────────────────┐"
+"║unauthorized: ║│/ to filter                   ││Nothing selected              │"
+"║check the API ║│                              ││                              │"
+"║key           ║│                              ││                              │"
+"║              ║│                              ││                              │"
+"╚══════════════╝│                              ││                              │"
+"┌ Types ───────┐│                              ││                              │"
+"│  Bin         ││                              ││                              │"
+"│              ││                              ││                              │"
+"│              ││                              ││                              │"
+"│              ││                              ││                              │"
+"└──────────────┘└──────────────────────────────┘└──────────────────────────────┘"
+" m move highlighted to other space | ?=help                     object count: 0 "
+" error: unauthorized: check the API key                                         "

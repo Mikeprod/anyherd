@@ -1,0 +1,19 @@
+---
+source: crates/tui/src/render/tests/snapshot_tests.rs
+assertion_line: 116
+expression: draw(&state)
+---
+"┌ Spaces ──────┐╔ Objects ═════════════════════╗┌ Preview ─────────────────────┐"
+"│> Work        │║/ to filter                   ║│Write the spike               │"
+"│  Personal    │║> [ ] [T] Write the spike     ║│o1  ·  space s1               │"
+"│   ┌ Set property ────────────────────────────────────────────────────────┐   │"
+"│   │Choose a property for 1 object:                                       │   │"
+"└───│> Done (checkbox)                                                     │   │"
+"┌ Ty│  Description (text), not on this type                                │   │"
+"│  B│  Size (number), not on this type                                     │   │"
+"│  T│  Hide the properties not on this type                                │e. │"
+"│  N│j/k move   enter choose   esc cancels                                 │   │"
+"│   └──────────────────────────────────────────────────────────────────────┘   │"
+"└──────────────┘╚══════════════════════════════╝└──────────────────────────────┘"
+" m move highlighted to other space | ?=help                     object count: 2 "
+"                                                                                "

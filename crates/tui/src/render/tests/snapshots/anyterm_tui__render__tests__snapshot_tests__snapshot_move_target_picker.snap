@@ -1,0 +1,19 @@
+---
+source: crates/tui/src/render/tests/snapshot_tests.rs
+assertion_line: 23
+expression: draw(&state)
+---
+"┌ Spaces ──────┐╔ Objects ═════════════════════╗┌ Preview ─────────────────────┐"
+"│> Work        │║/ to filter                   ║│Write the spike               │"
+"│  Personal    │║> [ ] [T] Write the spike     ║│o1  ·  space s1               │"
+"│              │║  [ ] [T] (untitled)          ║│                              │"
+"│              ┌ Move ──────────────────────────────────────────┐              │"
+"└──────────────│move 1 object to:                               │wo            │"
+"┌ Types ───────│> Personal                                      │ject Alpha    │"
+"│  Bin         │                                                │              │"
+"│  Task        │enter choose   j k move   esc cancel            │te the spike. │"
+"│  Note        └────────────────────────────────────────────────┘              │"
+"│              │║                              ║│First check the API.          │"
+"└──────────────┘╚══════════════════════════════╝└──────────────────────────────┘"
+" enter choose this space as the target   j k move   esc cancels                 "
+"                                                                                "

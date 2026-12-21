@@ -1,0 +1,19 @@
+---
+source: crates/tui/src/render/tests/snapshot_tests.rs
+assertion_line: 88
+expression: draw(&state)
+---
+"┌ Spaces ──────┐╔ Objects ═════════════════════╗┌ Preview ─────────────────────┐"
+"│> Work        │║/ to filter                   ║│Write the spike               │"
+"│  Personal    │║> [ ] [T] Write the spike     ║│o1  ·  space s1               │"
+"│   ┌ Set property ────────────────────────────────────────────────────────┐   │"
+"│   │Preview: 1 of 2 objects will change. Nothing is written yet.          │   │"
+"└───│done = true                                                           │   │"
+"┌ Ty│  Write the spike: false -> true                                      │   │"
+"│  B│  (untitled): already true                                            │   │"
+"│  T│Type 1 and press enter to write: _                                    │e. │"
+"│  N│esc cancels                                                           │   │"
+"│   └──────────────────────────────────────────────────────────────────────┘   │"
+"└──────────────┘╚══════════════════════════════╝└──────────────────────────────┘"
+" m move highlighted to other space | ?=help                     object count: 2 "
+"                                                                                "

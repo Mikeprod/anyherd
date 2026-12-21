@@ -1,0 +1,26 @@
+[package]
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+name = "anyterm-tui"
+description = "Terminal user interface of anyterm for browsing and bulk-editing Anytype objects."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyterm-core.workspace = true
+anyterm-backend.workspace = true
+anyterm-move.workspace = true
+crossterm.workspace = true
+ratatui.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+insta.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
