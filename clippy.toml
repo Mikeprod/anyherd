@@ -1,0 +1,11 @@
+# Thresholds for the lints in the workspace Cargo.toml and the default style lints.
+# docs/DESIGN.md section 10 and CLAUDE.md "Conventions": keep functions small.
+too-many-lines-threshold = 60
+too-many-arguments-threshold = 7
+
+# Tests may unwrap, expect, panic and print: a failing test should say so loudly.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-dbg-in-tests = true
+allow-print-in-tests = true

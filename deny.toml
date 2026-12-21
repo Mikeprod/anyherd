@@ -1,0 +1,39 @@
+# cargo-deny configuration. Run with: cargo deny check
+# CI checks licences on each pull request; .github/workflows/audit.yml runs the rest weekly.
+# See docs/RELEASE.md and CONTRIBUTING.md. Dependency rules: CLAUDE.md section 7.
+
+[graph]
+all-features = true
+
+[licenses]
+# Licences the project accepts for dependencies. The MIT licence of anyterm
+# allows dependencies under these permissive terms (and file-level MPL-2.0).
+# A dependency under any other licence fails the check: add it here only after
+# checking that it is compatible with distributing an MIT-licensed binary.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+confidence-threshold = 0.8
+
+[advisories]
+yanked = "warn"
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

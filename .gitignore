@@ -1,0 +1,38 @@
+# Rust
+target/
+**/*.rs.bk
+*.snap.new
+*.pending-snap
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# Script output
+scratch_report.json
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+.claude/scheduled_tasks.json
+
+# Secrets
+.env
+.env.*
+*.key
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+!.env.live.example
