@@ -44,8 +44,8 @@ if ($LASTEXITCODE -ne 0) { throw 'The [Unreleased] section of CHANGELOG.md is em
 
 $manifest = Join-Path (Get-Location) 'Cargo.toml'
 $text = [System.IO.File]::ReadAllText($manifest)
+if (-not [regex]::IsMatch($text, '(?m)^version = "[^"]+"')) { throw 'Could not find the version line in Cargo.toml.' }
 $updated = [regex]::Replace($text, '(?m)^version = "[^"]+"', "version = `"$Version`"", 1)
-if ($updated -eq $text) { throw 'Could not find the version line in Cargo.toml.' }
 # The inter-crate path dependencies carry a version for crates.io; keep them equal to the workspace version.
 $pinPattern = '(?m)^(anyterm-\w+ = \{ path = "[^"]+", version = )"[^"]+"'
 $pinned = [regex]::Matches($updated, $pinPattern).Count
