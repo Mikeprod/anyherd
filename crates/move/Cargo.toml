@@ -1,0 +1,23 @@
+[package]
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+name = "anyterm-move"
+description = "Move and copy executor for anyterm, with dependency planning and verification."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyterm-backend.workspace = true
+anyterm-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+reqwest.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

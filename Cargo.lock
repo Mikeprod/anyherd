@@ -23,6 +23,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "anyterm-move"
+version = "0.1.0"
+dependencies = [
+ "anyterm-backend",
+ "anyterm-core",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+]
+
+[[package]]
 name = "atomic-waker"
 version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
