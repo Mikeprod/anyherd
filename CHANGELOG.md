@@ -6,6 +6,29 @@ Add entries under `## [Unreleased]` as changes merge. `scripts/release.ps1` move
 
 ## [Unreleased]
 
+## [0.1.0-rc.1] - 2026-12-21
+
+### Added
+
+- Terminal app: browse the objects of a space, select them, and read a preview with the name, links, backlinks, description and task state. Scroll the preview with `j`, `k`, `PgUp` and `PgDn`. See the [terminal app guide](docs/user/tui.md).
+- Filters, in the app and in `anyterm list --filter`, with one syntax. See [Filters](docs/user/filters.md).
+- Bulk edit of properties, with a dry run before anything is written. See [Keys](docs/user/keys.md).
+- The Bin: view the archived objects of a space, restore them, or delete them for good. See [The Bin](docs/user/tui.md#the-bin).
+- Move objects to another space with the objects they link to. You review the dependencies, approve any new types and properties, and then copy. Each copy is checked against its original before the original is moved to the Bin, or deleted for good if you choose `P`. A backup is written before any copy. See [Moving objects between spaces](docs/user/move.md).
+- Command line: `anyterm auth`, `anyterm list`, `anyterm move` (with `--dry-run`, `--confirm`, `--permanent` and `--ids-file`), and `anyterm profile` to manage profiles. See [Command line](docs/user/cli.md).
+- Profiles: several Anytype instances in one configuration file, chosen with `--profile`. See [Configuration](docs/user/config.md).
+- Quit with `ctrl+q`. A plain `q` does not quit.
+- Release workflow: pushing a `v*.*.*` tag builds binaries for Linux (x86-64, a static musl build, and ARM), macOS (Intel and Apple silicon) and Windows, and publishes a GitHub Release with `SHA256SUMS.txt`, a software bill of materials and build provenance attestations. See [Releasing](docs/RELEASE.md).
+- Install from crates.io with `cargo install anyterm`. See [Install and pair](docs/user/install-and-pair.md).
+- Documentation site on GitHub Pages: the user guide, the design, the decision records and the API reference, rebuilt on each change to `main`.
+- Nightly builds of `main` are published as the `nightly` pre-release for testing.
+- Move log: press `L` in the app to read the log of each move, or the last run. See [Keys](docs/user/keys.md#move-log).
+- Identical files and templates already in the target are reused, not copied again. The copy screen lists each reused file. See [Moving objects between spaces](docs/user/move.md).
+- Copies keep each object's emoji icon, and a file in an object's text is copied with it. See [Moving objects between spaces](docs/user/move.md).
+- A backup of the Bin objects is written before a permanent delete. See [Moving objects between spaces](docs/user/move.md).
+- The configuration file is created on the first run, and a profile takes its URL from the `[backend]` section. See [Configuration](docs/user/config.md).
+- Requests to Anytype are paced, and a rate-limited request is retried after a wait that honours the server's `Retry-After` header. See [Configuration](docs/user/config.md).
+
 ## [0.1.0] - 2026-12-21
 
 ### Added
