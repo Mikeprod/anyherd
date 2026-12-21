@@ -1,0 +1,148 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Called by release.yml, so a release cannot ship unless CI passed on the tagged commit.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # Live tests (#[ignore]) need a real Anytype instance and ANYTERM_TEST_SPACE.
+  # They are never run here: this job uses plain `cargo test`, which skips #[ignore].
+  # Do not add `--ignored` or set ANYTERM_TEST_SPACE in this workflow (DESIGN.md section 8).
+
+jobs:
+  checks:
+    name: fmt, clippy, modules map
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy (warnings are errors)
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Module map drift
+        run: python3 -I scripts/check_modules_map.py
+
+  changelog:
+    name: changelog entry
+    # Dependabot updates are exempt. Other pull requests need a CHANGELOG.md change
+    # unless they carry the no-changelog label (see CLAUDE.md, Conventions).
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    env:
+      LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Require a CHANGELOG.md entry
+        shell: bash
+        run: |
+          if [[ ",$LABELS," == *",no-changelog,"* ]]; then
+            echo "Label no-changelog is set; skipping the changelog check."
+            exit 0
+          fi
+          if git diff --name-only "$BASE_SHA...$HEAD_SHA" | grep -qx 'CHANGELOG.md'; then
+            echo "CHANGELOG.md is updated."
+            exit 0
+          fi
+          echo "This pull request does not update CHANGELOG.md." >&2
+          echo "Add an entry under [Unreleased], or add the no-changelog label for docs-only, CI-only or internal changes." >&2
+          exit 1
+
+  commits:
+    name: commit messages (Conventional Commits)
+    # Checks each commit a pull request adds, and each commit pushed to main, so a
+    # non-conventional subject fails here. The rules are in CLAUDE.md, Conventions.
+    # Dependabot commits are exempt. A push to main is checked after it lands; only
+    # branch protection can stop the push itself.
+    if: (github.event_name == 'pull_request' || github.event_name == 'push') && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    env:
+      BEFORE: ${{ github.event.before }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Check commit subjects
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            range="$BASE_SHA..$HEAD_SHA"
+          elif [[ "$BEFORE" =~ ^0+$ ]]; then
+            range="$GITHUB_SHA"
+          else
+            range="$BEFORE..$GITHUB_SHA"
+          fi
+          python3 -I scripts/check_commit_messages.py "$range"
+
+  dco:
+    name: sign-off (DCO)
+    # Every commit in the pull request needs a Signed-off-by line (see CONTRIBUTING.md).
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Check each commit for Signed-off-by
+        shell: bash
+        run: |
+          status=0
+          for sha in $(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA"); do
+            if ! git log -1 --format=%B "$sha" | grep -q '^Signed-off-by: .* <.*>$'; then
+              echo "Commit $(git log -1 --format='%h %s' "$sha") has no Signed-off-by line. Use git commit -s, or git rebase --signoff." >&2
+              status=1
+            fi
+          done
+          exit "$status"
+
+  deny:
+    name: dependency licences (cargo-deny)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check licenses
+
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Unit and snapshot tests
+        # CI=true makes insta fail on new or changed snapshots instead of writing them.
+        env:
+          CI: "true"
+        run: cargo test --workspace --locked
