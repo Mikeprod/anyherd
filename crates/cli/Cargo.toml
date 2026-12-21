@@ -1,0 +1,23 @@
+[package]
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+name = "anyterm-cli"
+description = "Command-line interface of anyterm: list, filter and move objects in Anytype."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyterm-backend.workspace = true
+anyterm-core.workspace = true
+anyterm-move.workspace = true
+anyhow.workspace = true
+directories.workspace = true
+serde.workspace = true
+tokio.workspace = true
+toml.workspace = true
+toml_edit.workspace = true
+
+[lints]
+workspace = true
