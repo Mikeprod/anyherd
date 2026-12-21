@@ -1,0 +1,10 @@
+# Code owners are asked to review pull requests that touch their paths.
+# The last matching line wins. Keep the default owner first.
+
+# Default: every file
+*                       @Mikeprod
+
+# Moves archive and delete real data: a second look on the executor, the backup and the safety docs
+/crates/move/           @Mikeprod
+/docs/adr/              @Mikeprod
+/docs/DESIGN.md         @Mikeprod
