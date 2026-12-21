@@ -22,7 +22,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Compare tag and Cargo.toml versions
         id: version
         shell: bash
@@ -61,7 +61,7 @@ jobs:
     env:
       VERSION: ${{ needs.verify-version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -101,7 +101,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: crates-io
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       # Dependency order. cargo publish waits until each crate is visible in the index before returning.
       # Crates already at this version are skipped, so a rerun after a partial publish (for example
