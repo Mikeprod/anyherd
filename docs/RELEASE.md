@@ -9,7 +9,7 @@ Developer guide for the CI pipeline and for cutting a release. Design decision: 
 | Pull request | `ci.yml` | Commit subjects must be Conventional Commits; changelog entry or `no-changelog` label; DCO sign-off; licence check (`cargo deny check licenses`); `cargo fmt --check`, `cargo clippy -D warnings`, module-map drift check; `cargo test --workspace` on Linux, Windows and macOS. The licence, fmt, clippy, module-map and test jobs are skipped when the pull request changes only `docs/`, `.github/` or a root `*.md` file; the commit, changelog and DCO checks still run |
 | Push to `main` | `ci.yml` | Same as pull request, with the same skip for docs-only and CI-only pushes |
 | Push to `main` (docs paths) | `docs.yml` | Builds the documentation site and deploys it to GitHub Pages |
-| Every night, 03:17 UTC | `nightly.yml` | Builds all binaries from `main` and replaces the `nightly` pre-release (skipped when it already holds this commit) |
+| Every night, 03:17 UTC | `nightly.yml` | Builds all binaries from `main` and replaces the `nightly` pre-release (skipped when it was built from this commit, or when every change since then is under `docs/`, `.github/` or a root `*.md` file) |
 | Monday, 05:23 UTC | `audit.yml` | `cargo deny check advisories bans sources` against `deny.toml` |
 | Tag `v*.*.*` | `release.yml` | Reruns `ci.yml`, checks the tag matches the version in `Cargo.toml` and the five inter-crate pins, builds the binaries (`build.yml`), creates the GitHub Release, then publishes the crates to crates.io |
 

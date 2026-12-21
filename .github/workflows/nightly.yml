@@ -32,18 +32,31 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Needed to diff against the commit the nightly was built from.
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
-      - name: Check whether the nightly release already holds this commit
+      - name: Check whether the nightly release can be kept
+        # Keeps the nightly when it was built from this commit, or when every change since then is
+        # under docs/, .github/ or a root *.md file, so the binaries would be identical.
         id: check
         run: |
-          if gh release view nightly --json body --jq .body 2>/dev/null | grep -qF "$GITHUB_SHA"; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
+          previous=$(gh release view nightly --json body --jq .body 2>/dev/null | grep -oE '[0-9a-f]{40}' | head -n1 || true)
+          skip=false
+          if [[ "$previous" == "$GITHUB_SHA" ]]; then
+            skip=true
+          elif [[ -n "$previous" ]] && git cat-file -e "$previous^{commit}" 2>/dev/null; then
+            files=$(git diff --name-only "$previous..$GITHUB_SHA")
+            code_files=$(grep -vE '^(docs/|\.github/|[^/]*\.md$)' <<< "$files" | grep -v '^$' || true)
+            if [[ -z "$code_files" ]]; then
+              skip=true
+            fi
           fi
+          echo "Previous nightly: ${previous:-none}; skip=$skip"
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
       - name: Replace the nightly pre-release
         if: steps.check.outputs.skip == 'false'
         run: |
