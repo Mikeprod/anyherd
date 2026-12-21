@@ -50,6 +50,7 @@ jobs:
         with:
           key: ${{ matrix.target }}
       - name: Build release binary
+        shell: bash
         run: cargo build --release --locked -p anyterm --target "$TARGET"
 
       - name: Package (Unix)
