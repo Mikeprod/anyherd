@@ -54,7 +54,8 @@ $updated = [regex]::Replace($updated, $pinPattern, ('${1}"' + $Version + '"'))
 [System.IO.File]::WriteAllText($manifest, $updated, $utf8)
 
 $date = Get-Date -Format 'yyyy-MM-dd'
-$newChangelog = $changelog.Replace($unreleased, "$unreleased`n`n## [$Version] - $date")
+$headingOnly = [regex]::new('(?m)^' + [regex]::Escape($unreleased))
+$newChangelog = $headingOnly.Replace($changelog, "$unreleased`n`n## [$Version] - $date", 1)
 [System.IO.File]::WriteAllText($changelogPath, $newChangelog, $utf8)
 
 Invoke-Step 'Update Cargo.lock' { cargo update --workspace }
