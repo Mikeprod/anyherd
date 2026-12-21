@@ -1,0 +1,113 @@
+name: Release
+
+# Push a version tag such as v0.2.0 (or v0.2.0-rc.1 for a pre-release) to build and publish.
+# scripts/release.ps1 creates the tag; see docs/RELEASE.md.
+# Pre-release tags (containing "-") publish the GitHub Release as a pre-release and skip crates.io.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  verify-version:
+    name: check tag matches Cargo.toml
+    needs: ci
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare tag and Cargo.toml versions
+        id: version
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          cargo_version=$(grep -m1 '^version = ' Cargo.toml | sed -E 's/^version = "(.*)"$/\1/')
+          if [ "$tag" != "$cargo_version" ]; then
+            echo "Tag v$tag does not match Cargo.toml version $cargo_version" >&2
+            exit 1
+          fi
+          # Every inter-crate path dependency carries the same version (needed for crates.io).
+          pins=$(grep -cE '^anyterm-[a-z]+ = \{ path = ' Cargo.toml)
+          pinned_versions=$(grep -E '^anyterm-[a-z]+ = \{ path = ' Cargo.toml | sed -E 's/.*version = "([^"]+)".*/\1/' | sort -u)
+          if [ "$pins" != "5" ] || [ "$pinned_versions" != "$tag" ]; then
+            echo "The 5 inter-crate version pins in Cargo.toml must all be $tag (found $pins pins: $pinned_versions)" >&2
+            exit 1
+          fi
+          python3 -I scripts/changelog_notes.py "$tag" > /dev/null
+          echo "version=$tag" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: build binaries
+    needs: verify-version
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.verify-version.outputs.version }}
+
+  publish:
+    name: publish GitHub Release
+    needs: [verify-version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.verify-version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Write software bill of materials
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: dist/anyterm-${{ env.VERSION }}.cdx.json
+      - name: Write checksums
+        working-directory: dist
+        run: sha256sum anyterm-* > SHA256SUMS.txt
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist/anyterm-*.tar.gz,dist/anyterm-*.zip"
+      - name: Extract release notes from CHANGELOG.md
+        run: python3 -I scripts/changelog_notes.py "$VERSION" > release-notes.md
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          prerelease=""
+          if [[ "$TAG" == *-* ]]; then prerelease="--prerelease"; fi
+          gh release create "$TAG" dist/* \
+            --verify-tag \
+            --title "anyterm $TAG" \
+            --notes-file release-notes.md \
+            $prerelease
+
+  publish-crates:
+    name: publish crates to crates.io
+    needs: [verify-version, publish]
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    environment: crates-io
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      # Dependency order. cargo publish waits until each crate is visible in the index before returning.
+      - name: Publish in dependency order
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          for crate in anyterm-core anyterm-backend anyterm-move anyterm-cli anyterm-tui anyterm; do
+            cargo publish -p "$crate" --locked
+          done
