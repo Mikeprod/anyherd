@@ -1,8 +1,14 @@
 <div align="center">
 
-# anyherd
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/brand/anyherd-lockup-white.svg">
+    <img src="docs/media/brand/anyherd-lockup-ink.svg" alt="Anyherd" width="398">
+  </picture>
+</h1>
 
-**A fast, keyboard-driven terminal app for [Anytype](https://anytype.io).**
+**Round up your Anytype objects.**
+A fast, keyboard-driven terminal app for [Anytype](https://anytype.io).
 Browse, filter, bulk-edit and move objects between spaces, with a dry run and a backup before anything changes.
 
 [![CI](https://github.com/Mikeprod/anyherd/actions/workflows/ci.yml/badge.svg)](https://github.com/Mikeprod/anyherd/actions/workflows/ci.yml)
@@ -18,6 +24,8 @@ Browse, filter, bulk-edit and move objects between spaces, with a dry run and a 
 </div>
 
 ---
+
+anyherd was called **anyterm** before version 0.2.0. If you used it, see [Coming from anyterm](docs/user/install-and-pair.md#coming-from-anyterm).
 
 ## Why anyherd
 
@@ -194,4 +202,4 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it cov
 
 ## Licence
 
-anyherd is released under the [MIT licence](LICENSE).
+anyherd is released under the [MIT licence](LICENSE). It is an unofficial project, not affiliated with Anytype.
