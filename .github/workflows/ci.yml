@@ -16,9 +16,9 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  # Live tests (#[ignore]) need a real Anytype instance and ANYTERM_TEST_SPACE.
+  # Live tests (#[ignore]) need a real Anytype instance and ANYHERD_TEST_SPACE.
   # They are never run here: this job uses plain `cargo test`, which skips #[ignore].
-  # Do not add `--ignored` or set ANYTERM_TEST_SPACE in this workflow (DESIGN.md section 8).
+  # Do not add `--ignored` or set ANYHERD_TEST_SPACE in this workflow (DESIGN.md section 8).
 
 jobs:
   changes:

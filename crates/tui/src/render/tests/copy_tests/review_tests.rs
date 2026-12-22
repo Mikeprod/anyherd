@@ -1,12 +1,12 @@
 use super::*;
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
 use ratatui::{backend::TestBackend, Terminal};
 
 #[test]
 pub(super) fn the_review_labels_a_bin_object_as_not_moved() {
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
 
     let node = |id: &str, refs: &[&str]| Node {
         id: ObjectId::new(id),
@@ -35,7 +35,7 @@ pub(super) fn the_review_labels_a_bin_object_as_not_moved() {
 
 #[test]
 pub(super) fn compare_shows_the_values_and_body_lines_that_differ() {
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
     let mut graph = Graph::new();
     graph.insert(Node {
         id: ObjectId::new("a"),
@@ -79,9 +79,9 @@ pub(super) fn compare_shows_the_values_and_body_lines_that_differ() {
 }
 
 /// An existing object of the same name, whose body and `done` value differ from the moved one.
-fn shared_line_duplicate() -> anyterm_move::Duplicate {
-    use anyterm_core::PropertyValue;
-    use anyterm_move::{Candidate, Duplicate};
+fn shared_line_duplicate() -> anyherd_move::Duplicate {
+    use anyherd_core::PropertyValue;
+    use anyherd_move::{Candidate, Duplicate};
     use std::collections::BTreeMap;
 
     let moved_values = BTreeMap::from([("done".to_owned(), PropertyValue::Checkbox(true))]);
@@ -106,7 +106,7 @@ Old line."
 
 #[test]
 pub(super) fn a_nameless_unlabelled_object_is_untitled_in_the_review_and_the_copy() {
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
 
     let node = |id: &str, name: &str, refs: &[&str]| Node {
         id: ObjectId::new(id),
@@ -151,7 +151,7 @@ pub(super) fn a_nameless_unlabelled_object_is_untitled_in_the_review_and_the_cop
 
 #[test]
 pub(super) fn a_review_row_shows_why_the_dependency_is_listed() {
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request, Via};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request, Via};
 
     let node = |id: &str, refs: &[&str]| Node {
         id: ObjectId::new(id),
@@ -207,7 +207,7 @@ pub(super) fn a_review_row_shows_why_the_dependency_is_listed() {
 
 #[test]
 pub(super) fn an_undecided_template_row_says_it_has_no_default() {
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
 
     let node = |id: &str, type_key: &str, refs: &[&str]| Node {
         id: ObjectId::new(id),
@@ -235,7 +235,7 @@ pub(super) fn an_undecided_template_row_says_it_has_no_default() {
 
 #[test]
 pub(super) fn review_greys_selected_objects_and_starts_on_the_first_undecided_one() {
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
 
     let node = |id: &str, refs: &[&str]| Node {
         id: ObjectId::new(id),
@@ -283,7 +283,7 @@ fn decision_spans(review: &Review) -> Vec<(String, Option<Color>)> {
 }
 
 fn property_dependency_review() -> Review {
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request, Via};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request, Via};
 
     let node = |id: &str, refs: &[&str]| Node {
         id: ObjectId::new(id),
@@ -311,7 +311,7 @@ fn property_dependency_review() -> Review {
 
 #[test]
 pub(super) fn the_review_choice_row_highlights_the_highlighted_rows_answer() {
-    use anyterm_core::plan::Decision;
+    use anyherd_core::plan::Decision;
 
     let mut review = property_dependency_review();
     review.decide(ObjectId::new("dep"), Decision::Move).unwrap();
@@ -338,7 +338,7 @@ pub(super) fn an_undecided_row_highlights_no_choice() {
 
 #[test]
 pub(super) fn a_mention_row_keeps_reference_available() {
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request, Via};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request, Via};
 
     let node = |id: &str, refs: &[&str]| Node {
         id: ObjectId::new(id),
@@ -394,7 +394,7 @@ pub(super) fn a_selected_review_row_does_not_repeat_the_unselect_key() {
 
 #[test]
 pub(super) fn the_answer_column_is_white_on_an_undecided_row() {
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
     use ratatui::style::Color;
 
     let node = |id: &str, refs: &[&str]| Node {
@@ -424,7 +424,7 @@ pub(super) fn the_answer_column_is_white_on_an_undecided_row() {
 
 #[test]
 pub(super) fn the_suggestion_is_a_column_shown_only_while_undecided() {
-    use anyterm_core::plan::{Decision, Graph, MissingPolicy, Node, Request};
+    use anyherd_core::plan::{Decision, Graph, MissingPolicy, Node, Request};
 
     let node = |id: &str, refs: &[&str]| Node {
         id: ObjectId::new(id),

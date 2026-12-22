@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::{PropertyValue, SpaceId};
+use anyherd_core::{PropertyValue, SpaceId};
 
 use crossterm::event::KeyCode;
 

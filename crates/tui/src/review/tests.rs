@@ -1,8 +1,8 @@
 use super::*;
 
-use anyterm_core::plan::{Graph, MissingPolicy, Node, Request, Via};
+use anyherd_core::plan::{Graph, MissingPolicy, Node, Request, Via};
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
 use crossterm::event::{KeyCode, KeyEvent};
 

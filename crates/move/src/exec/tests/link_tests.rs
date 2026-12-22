@@ -1,10 +1,10 @@
 use super::*;
 
-use anyterm_core::SpaceId;
+use anyherd_core::SpaceId;
 
 use crate::log::Record;
 
-use anyterm_core::plan::{Decision, Pending};
+use anyherd_core::plan::{Decision, Pending};
 
 #[tokio::test]
 pub(super) async fn a_link_between_moved_objects_points_at_their_copies() {

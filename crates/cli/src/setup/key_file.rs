@@ -8,11 +8,11 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{bail, Context, Result};
 
-use anyterm_backend::ApiKey;
+use anyherd_backend::ApiKey;
 
 use crate::config::{self, Selected};
 
-/// Returns the key to use for `selected`. Order: `ANYTERM_API_KEY` (default profile
+/// Returns the key to use for `selected`. Order: `ANYHERD_API_KEY` (default profile
 /// only), the profile's key file, then first-run pairing when stdin is a terminal.
 /// Without a terminal, pairing cannot prompt, so the function fails and says what to do.
 pub async fn load_key(selected: &Selected) -> Result<ApiKey> {
@@ -35,7 +35,7 @@ pub async fn load_key(selected: &Selected) -> Result<ApiKey> {
     pair_and_save(selected).await
 }
 
-/// The key from `ANYTERM_API_KEY` or the profile's key file, without pairing.
+/// The key from `ANYHERD_API_KEY` or the profile's key file, without pairing.
 /// `Ok(None)` when neither has one. Only the default profile reads the variable.
 pub fn load_saved_key(selected: &Selected) -> Result<Option<ApiKey>> {
     if selected.is_default {
@@ -50,9 +50,9 @@ pub fn load_saved_key(selected: &Selected) -> Result<Option<ApiKey>> {
 /// needs no `--profile`.
 pub(super) fn auth_command(selected: &Selected) -> String {
     if selected.is_default && selected.name == config::DEFAULT_PROFILE {
-        "anyterm auth".to_owned()
+        "anyherd auth".to_owned()
     } else {
-        format!("anyterm --profile {} auth", selected.name)
+        format!("anyherd --profile {} auth", selected.name)
     }
 }
 
@@ -116,4 +116,4 @@ pub fn save_key(path: &Path, key: &ApiKey) -> Result<()> {
 }
 
 /// Name shown in the desktop app's approval prompt. It identifies the client, not the user.
-pub(super) const APP_NAME: &str = "anyterm";
+pub(super) const APP_NAME: &str = "anyherd";

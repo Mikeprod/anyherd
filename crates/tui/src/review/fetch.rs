@@ -4,7 +4,7 @@
 
 use super::*;
 
-use anyterm_core::plan::{Node, Via};
+use anyherd_core::plan::{Node, Via};
 
 impl Review {
     /// The space the move reads from: the space of the selected objects.

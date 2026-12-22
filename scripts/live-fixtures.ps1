@@ -3,22 +3,22 @@
 #   . .\scripts\live-env.ps1
 #   .\scripts\live-fixtures.ps1
 # Idempotent: an object that already exists by name is reused, not made again.
-# It writes only to ANYTERM_TEST_SPACE, and prints the three variables to set.
+# It writes only to ANYHERD_TEST_SPACE, and prints the three variables to set.
 
 $ErrorActionPreference = 'Stop'
-if (-not $env:ANYTERM_TEST_SPACE -or -not $env:ANYTERM_API_KEY) {
+if (-not $env:ANYHERD_TEST_SPACE -or -not $env:ANYHERD_API_KEY) {
     throw 'Load the environment first: . .\scripts\live-env.ps1'
 }
 $python = if ($env:PYTHON) { $env:PYTHON } else { 'python' }
 $verified = & $python -I scripts\probe_anytype.py
 if ($LASTEXITCODE -ne 0) { throw 'The live test setup check failed. See the message above.' }
-if (-not ($verified -contains "ANYTERM_TEST_SPACE=$($env:ANYTERM_TEST_SPACE)")) {
-    throw 'ANYTERM_TEST_SPACE is not the source scratch space. Load the environment: . .\scripts\live-env.ps1'
+if (-not ($verified -contains "ANYHERD_TEST_SPACE=$($env:ANYHERD_TEST_SPACE)")) {
+    throw 'ANYHERD_TEST_SPACE is not the source scratch space. Load the environment: . .\scripts\live-env.ps1'
 }
 
-$base = $env:ANYTERM_URL
-$space = $env:ANYTERM_TEST_SPACE
-$headers = @{ Authorization = "Bearer $($env:ANYTERM_API_KEY)"; 'Anytype-Version' = '2025-11-08' }
+$base = $env:ANYHERD_URL
+$space = $env:ANYHERD_TEST_SPACE
+$headers = @{ Authorization = "Bearer $($env:ANYHERD_API_KEY)"; 'Anytype-Version' = '2025-11-08' }
 $json = 'application/json'
 
 function Get-ActiveByName([string]$name) {
@@ -62,9 +62,9 @@ if (-not $binRoot) {
 }
 
 Write-Host 'Set these before running the live tests (or let this script print them to paste):'
-Write-Host "`$env:ANYTERM_BACKUP_ROOT = '$($backupRoot.id)'"
-Write-Host "`$env:ANYTERM_BIN_ROOT = '$($binRoot.id)'"
-Write-Host "`$env:ANYTERM_BIN_TARGET = '$($binTarget.id)'"
-$env:ANYTERM_BACKUP_ROOT = [string]$backupRoot.id
-$env:ANYTERM_BIN_ROOT = [string]$binRoot.id
-$env:ANYTERM_BIN_TARGET = [string]$binTarget.id
+Write-Host "`$env:ANYHERD_BACKUP_ROOT = '$($backupRoot.id)'"
+Write-Host "`$env:ANYHERD_BIN_ROOT = '$($binRoot.id)'"
+Write-Host "`$env:ANYHERD_BIN_TARGET = '$($binTarget.id)'"
+$env:ANYHERD_BACKUP_ROOT = [string]$backupRoot.id
+$env:ANYHERD_BIN_ROOT = [string]$binRoot.id
+$env:ANYHERD_BIN_TARGET = [string]$binTarget.id

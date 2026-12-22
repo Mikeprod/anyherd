@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::ObjectId;
+use anyherd_core::ObjectId;
 
 use ratatui::{backend::TestBackend, Terminal};
 
@@ -184,7 +184,7 @@ pub(super) fn nothing_is_marked_in_types_at_startup() {
 #[test]
 pub(super) fn types_marks_the_bin_only_while_it_is_the_filter() {
     let mut state = loaded();
-    state.filter = anyterm_core::parse_filter("archived").unwrap();
+    state.filter = anyherd_core::parse_filter("archived").unwrap();
     assert!(types_screen(&state).contains("> Bin"));
 }
 

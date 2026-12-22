@@ -6,9 +6,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::future::Future;
 
-use anyterm_core::plan::Node;
-use anyterm_core::schema::PropertyDef;
-use anyterm_core::{ObjectId, ObjectSummary, ObjectType, Property, PropertyValue, Space, SpaceId};
+use anyherd_core::plan::Node;
+use anyherd_core::schema::PropertyDef;
+use anyherd_core::{ObjectId, ObjectSummary, ObjectType, Property, PropertyValue, Space, SpaceId};
 
 mod auth;
 mod dto;
@@ -216,7 +216,7 @@ pub trait Backend: Send + Sync {
         &self,
         space: &SpaceId,
         id: &ObjectId,
-    ) -> impl Future<Output = Result<Vec<anyterm_core::mention::Mention>>> + Send;
+    ) -> impl Future<Output = Result<Vec<anyherd_core::mention::Mention>>> + Send;
     /// The distinct targets of the body `link` blocks of one object, in block order.
     /// Unlike `object_node`'s refs, a target that is also a mention is listed here, so a
     /// body link and a mention to the same object are both seen. `docs/API-NOTES.md`,
@@ -234,7 +234,7 @@ pub trait Backend: Send + Sync {
         &self,
         _space: &SpaceId,
         _id: &ObjectId,
-    ) -> impl Future<Output = Result<Vec<anyterm_core::body_link::Block>>> + Send {
+    ) -> impl Future<Output = Result<Vec<anyherd_core::body_link::Block>>> + Send {
         async { Ok(Vec::new()) }
     }
     /// The objects of `space` that hold `id` in one of the `keys` properties: the
@@ -251,7 +251,7 @@ pub trait Backend: Send + Sync {
         &self,
         space: &SpaceId,
         type_key: &str,
-    ) -> impl Future<Output = Result<Vec<anyterm_core::schema::PropertyDef>>> + Send;
+    ) -> impl Future<Output = Result<Vec<anyherd_core::schema::PropertyDef>>> + Send;
     /// The property keys a type defines, in the order of its document.
     fn type_property_keys(
         &self,
@@ -369,7 +369,7 @@ pub trait Backend: Send + Sync {
         &self,
         space: &SpaceId,
         id: &ObjectId,
-    ) -> impl Future<Output = Result<BTreeMap<ObjectId, anyterm_core::body_link::LinkStyle>>> + Send
+    ) -> impl Future<Output = Result<BTreeMap<ObjectId, anyherd_core::body_link::LinkStyle>>> + Send
     {
         let _ = (space, id);
         async { Ok(BTreeMap::new()) }
@@ -384,7 +384,7 @@ pub trait Backend: Send + Sync {
         id: &ObjectId,
         token: &str,
         target: &ObjectId,
-        style: &anyterm_core::body_link::LinkStyle,
+        style: &anyherd_core::body_link::LinkStyle,
     ) -> impl Future<Output = Result<()>> + Send;
     /// Sets an `objects`-format property to a list of object ids in the same space.
     fn set_references(

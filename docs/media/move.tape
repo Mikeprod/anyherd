@@ -3,7 +3,7 @@
 # THIS WRITES to the scratch spaces. It copies two demo tasks from anyterm-test-source to
 # anyterm-test-target, and archives the originals into the source Bin ("Move and bin").
 # Needs two active tasks named demo-move-alpha and demo-move-beta in anyterm-test-source,
-# and build the debug binary first (cargo build -p anyterm). Run it once per set of demo tasks.
+# and build the debug binary first (cargo build -p anyherd). Run it once per set of demo tasks.
 # Afterwards, restore the originals from the source Bin (R) and remove the copies in the target.
 
 Output docs/media/move.gif
@@ -23,7 +23,7 @@ Type "clear"
 Enter
 Show
 
-Type "anyterm"
+Type "anyherd"
 Enter
 Sleep 2500ms
 

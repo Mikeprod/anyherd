@@ -2,7 +2,7 @@ use super::*;
 
 use std::collections::BTreeMap;
 
-use anyterm_core::PropertyValue;
+use anyherd_core::PropertyValue;
 
 use super::super::recover::stamp;
 

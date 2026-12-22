@@ -1,16 +1,16 @@
 use std::path::{Path, PathBuf};
 
+use anyherd_backend::HttpBackend;
+use anyherd_cli::config::{self, Config, Selected};
+use anyherd_cli::{list, move_cmd, profile_edit, profiles, setup};
 use anyhow::{Context, Result};
-use anyterm_backend::HttpBackend;
-use anyterm_cli::config::{self, Config, Selected};
-use anyterm_cli::{list, move_cmd, profile_edit, profiles, setup};
 use clap::{Parser, Subcommand};
 
 /// Terminal UI for Anytype.
 #[derive(Debug, Parser)]
-#[command(name = "anyterm", version, about)]
+#[command(name = "anyherd", version, about)]
 struct Cli {
-    /// Path to config.toml. Defaults to $XDG_CONFIG_HOME/anyterm/config.toml.
+    /// Path to config.toml. Defaults to $XDG_CONFIG_HOME/anyherd/config.toml.
     #[arg(long)]
     config: Option<PathBuf>,
 
@@ -65,7 +65,7 @@ enum Command {
         #[arg(long)]
         confirm: Option<usize>,
         /// Read object ids from a file, or from stdin with `-`. A line is an id, or
-        /// a row of `anyterm list` (space, id, name): rows of other spaces are skipped.
+        /// a row of `anyherd list` (space, id, name): rows of other spaces are skipped.
         /// Lines starting with `#` are comments.
         #[arg(long, value_name = "PATH")]
         ids_file: Option<String>,
@@ -239,13 +239,13 @@ async fn run_app(config: &Config, selected: &Selected) -> Result<()> {
         .unwrap_or(0);
     let profiles = opened
         .into_iter()
-        .map(|profile| anyterm_tui::ProfileBackend {
+        .map(|profile| anyherd_tui::ProfileBackend {
             name: profile.name,
             prod: profile.prod,
             backend: profile.backend,
         })
         .collect();
-    anyterm_tui::run(profiles, active).await?;
+    anyherd_tui::run(profiles, active).await?;
     Ok(())
 }
 
@@ -256,7 +256,7 @@ async fn backend_for(selected: &Selected) -> Result<HttpBackend> {
 }
 
 /// Writes the first config file at the default location, if there is none. A file that
-/// cannot be written stops anyterm: the code has no defaults to run on.
+/// cannot be written stops anyherd: the code has no defaults to run on.
 fn create_first_config(path: &Path) -> Result<()> {
     match config::create_if_missing(path) {
         Ok(true) => eprintln!("Created the config file {}.", path.display()),

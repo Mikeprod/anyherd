@@ -14,13 +14,13 @@ of the change decides what to act on.
 | `safety-rules-reviewer` | Before each commit, and before a PR | the branch diff, `CLAUDE.md`, the design safety section | no | `git` read commands, `scripts/check_architecture.py` |
 | `api-notes-verifier` | Backend code or DTOs changed | `crates/backend/src`, `docs/API-NOTES.md` | no | `git` read commands |
 | `user-docs-checker` | A feature is done and its tests pass | `docs/user/`, `README.md`, the code, `docs/ROADMAP.md` (V1 open items) | no | `git` read commands, `scripts/check_links.py` |
-| `cli-tui-parity-reviewer` | The filter, the planner, the CLI or a TUI move screen changed | filter, planner, `bin/anyterm`, the TUI review and copy screens | no | `git` read commands, `cargo test --workspace` |
+| `cli-tui-parity-reviewer` | The filter, the planner, the CLI or a TUI move screen changed | filter, planner, `bin/anyherd`, the TUI review and copy screens | no | `git` read commands, `cargo test --workspace` |
 | `docs-drift-keeper` | A module or live test file was added, moved or removed | `docs/MODULES.md`, `docs/LIVE-TESTS.md` | only those two docs | `python -I scripts/check_modules_map.py` |
 | `live-test-author` | A new live test is needed, or a live test must follow a changed flow | the live tests and the screens they drive | yes: live test files | `cargo test --workspace --no-run`, `cargo test --workspace` |
 
 What each agent refuses to do:
 
-- No agent calls Anytype, reads `ANYTERM_API_KEY`, or runs a test with `--ignored`.
+- No agent calls Anytype, reads `ANYHERD_API_KEY`, or runs a test with `--ignored`.
   Live tests run only when you ask, with the commands in `docs/LIVE-TESTS.md`.
 - The reviewers never edit a file. `docs-drift-keeper` is the only agent that edits
   docs, and only the two files above.

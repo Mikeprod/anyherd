@@ -159,8 +159,8 @@ fn a_link_line_from_the_markdown_read_shows_its_name() {
 #[test]
 fn a_note_from_the_tag_is_dimmed_and_its_markers_are_not_shown() {
     let (s, e) = (
-        anyterm_core::body_link::NOTE_START,
-        anyterm_core::body_link::NOTE_END,
+        anyherd_core::body_link::NOTE_START,
+        anyherd_core::body_link::NOTE_END,
     );
     let source = format!("See [Task](anytype://object?objectId=a) {s} (mention){e} here.");
     let lines = render(&source);
@@ -177,8 +177,8 @@ fn a_note_from_the_tag_is_dimmed_and_its_markers_are_not_shown() {
 #[test]
 fn a_link_whose_name_is_a_note_shows_the_note_dimmed_and_no_link_colour() {
     let (s, e) = (
-        anyterm_core::body_link::NOTE_START,
-        anyterm_core::body_link::NOTE_END,
+        anyherd_core::body_link::NOTE_START,
+        anyherd_core::body_link::NOTE_END,
     );
     let source = format!("[{s}(gone){e}](anytype://object?objectId=a) {s} (link block){e}");
     let lines = render(&source);
@@ -195,8 +195,8 @@ fn a_link_whose_name_is_a_note_shows_the_note_dimmed_and_no_link_colour() {
 #[test]
 fn a_mention_text_followed_by_a_note_keeps_the_text_as_a_link() {
     let (s, e) = (
-        anyterm_core::body_link::NOTE_START,
-        anyterm_core::body_link::NOTE_END,
+        anyherd_core::body_link::NOTE_START,
+        anyherd_core::body_link::NOTE_END,
     );
     let source = format!("[Task {s}(gone){e}](anytype://object?objectId=a)");
     let lines = render(&source);

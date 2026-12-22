@@ -1,6 +1,6 @@
-use anyterm_core::{ObjectId, PropertyValue};
+use anyherd_core::{ObjectId, PropertyValue};
 
-use anyterm_move::{TemplateConflict, ValueDiff};
+use anyherd_move::{TemplateConflict, ValueDiff};
 
 use crate::render::copy_view::template_lines;
 
@@ -59,8 +59,8 @@ pub(super) fn an_answered_template_is_said_to_be_copied_as_new() {
     assert_eq!(text, ["Template \"Weekly\": copied as a new one (m)."]);
 }
 
-fn default_conflict() -> anyterm_move::DefaultConflict {
-    anyterm_move::DefaultConflict {
+fn default_conflict() -> anyherd_move::DefaultConflict {
+    anyherd_move::DefaultConflict {
         source: ObjectId::new("t"),
         name: "Weekly".into(),
         type_key: "task".into(),
@@ -110,7 +110,7 @@ pub(super) fn the_default_dialog_says_how_many_more_follow() {
 
 #[test]
 pub(super) fn an_answered_default_says_what_happens() {
-    let answers = [anyterm_move::DefaultDecision {
+    let answers = [anyherd_move::DefaultDecision {
         source: ObjectId::new("t"),
         current: ObjectId::new("d-old"),
         replace: false,

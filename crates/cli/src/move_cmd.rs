@@ -1,6 +1,6 @@
-//! `anyterm move`: the plan of a move, printed with `--dry-run`, or the move
+//! `anyherd move`: the plan of a move, printed with `--dry-run`, or the move
 //! itself. The plan is the one the review gives when every dependency is accepted
-//! as Move. The move runs the same copy as the TUI (`anyterm_move::copy_run::copy_objects`),
+//! as Move. The move runs the same copy as the TUI (`anyherd_move::copy_run::copy_objects`),
 //! so the backup is taken before the first write. The command line refuses what
 //! it cannot answer: duplicates in the target and types to create (DESIGN.md
 //! section 5).
@@ -8,9 +8,9 @@
 use std::collections::BTreeMap;
 use std::io::Read;
 
+use anyherd_backend::Backend;
+use anyherd_move::{Report as ExecReport, SourceAction};
 use anyhow::{bail, Context, Result};
-use anyterm_backend::Backend;
-use anyterm_move::{Report as ExecReport, SourceAction};
 
 mod ids;
 mod plan;
@@ -62,12 +62,12 @@ pub async fn run<B: Backend>(
 }
 
 /// The names of the moved objects, by id, for the messages of a failed run.
-fn move_names(moves: &[report::MoveLine]) -> BTreeMap<anyterm_core::ObjectId, String> {
+fn move_names(moves: &[report::MoveLine]) -> BTreeMap<anyherd_core::ObjectId, String> {
     moves
         .iter()
         .map(|line| {
             (
-                anyterm_core::ObjectId::new(line.id.clone()),
+                anyherd_core::ObjectId::new(line.id.clone()),
                 line.name.clone(),
             )
         })
@@ -117,7 +117,7 @@ pub async fn execute<B: Backend>(
         .duration_since(std::time::UNIX_EPOCH)?
         .as_secs();
     let names = move_names(&prepared.report.moves);
-    let (log, result) = anyterm_move::copy_run::copy_objects(
+    let (log, result) = anyherd_move::copy_run::copy_objects(
         backend,
         &prepared.source,
         &prepared.plan,

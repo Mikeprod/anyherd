@@ -1,7 +1,7 @@
 //! Live probe: after a permanent delete, does the object list the TUI reads (the paged
 //! read, `objects_page`) drop the object at once? It is checked for a task and for two
 //! files, each read with no type filter and with the type filter of the list (a search).
-//! Ignored by default. Writes only to `ANYTERM_TEST_SPACE`, with the marker
+//! Ignored by default. Writes only to `ANYHERD_TEST_SPACE`, with the marker
 //! `list-after-delete-<stamp>`.
 
 mod common;
@@ -9,8 +9,8 @@ mod common;
 use std::collections::BTreeMap;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use anyterm_backend::{Backend, HttpBackend};
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_backend::{Backend, HttpBackend};
+use anyherd_core::{ObjectId, SpaceId};
 use common::{live_backend, Sweep, TestResult};
 
 /// Whether the paged list, read through every page with `type_key`, still holds `id`.
@@ -51,9 +51,9 @@ async fn probe(
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn the_paged_list_drops_a_permanently_deleted_object_at_once() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;

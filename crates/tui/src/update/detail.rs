@@ -2,7 +2,7 @@ use super::*;
 
 use std::time::Duration;
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
 use crate::state::{AppState, Detail, Load};
 

@@ -4,7 +4,7 @@
 # (anyterm-test-source, anyterm-test-target). The keys used write nothing: browse,
 # filter, select, open the move review and cancel it with Escape, then quit.
 # Needs the live fixtures in the source space (scripts/live-fixtures.sh).
-# Build the debug binary first (cargo build -p anyterm). Check the GIF before committing it.
+# Build the debug binary first (cargo build -p anyherd). Check the GIF before committing it.
 
 Output docs/media/tui.gif
 
@@ -23,7 +23,7 @@ Type "clear"
 Enter
 Show
 
-Type "anyterm"
+Type "anyherd"
 Enter
 Sleep 3000ms
 

@@ -1,11 +1,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 
-use anyterm_backend::{Backend, BackendError, Result};
-use anyterm_core::mention::Mention;
-use anyterm_core::plan::Node;
-use anyterm_core::schema::PropertyDef;
-use anyterm_core::{ObjectId, ObjectSummary, ObjectType, Property, PropertyValue, Space, SpaceId};
+use anyherd_backend::{Backend, BackendError, Result};
+use anyherd_core::mention::Mention;
+use anyherd_core::plan::Node;
+use anyherd_core::schema::PropertyDef;
+use anyherd_core::{ObjectId, ObjectSummary, ObjectType, Property, PropertyValue, Space, SpaceId};
 
 /// Records every restore and delete call. Ids in `not_created` answer 403
 /// `not_created_by_this_key` on a permanent delete; ids in `fail` answer a plain error.
@@ -143,7 +143,7 @@ impl Backend for Fake {
         _space: &SpaceId,
         _key: &str,
         _name: &str,
-        _properties: &[anyterm_core::schema::PropertyDef],
+        _properties: &[anyherd_core::schema::PropertyDef],
         _plural_name: Option<&str>,
     ) -> Result<()> {
         Err(unused())
@@ -178,7 +178,7 @@ impl Backend for Fake {
         _id: &ObjectId,
         _token: &str,
         _target: &ObjectId,
-        _style: &anyterm_core::body_link::LinkStyle,
+        _style: &anyherd_core::body_link::LinkStyle,
     ) -> Result<()> {
         Err(unused())
     }

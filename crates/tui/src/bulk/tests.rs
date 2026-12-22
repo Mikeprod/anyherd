@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::{ObjectId, Property, PropertyValue, SpaceId};
+use anyherd_core::{ObjectId, Property, PropertyValue, SpaceId};
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
@@ -9,7 +9,7 @@ use crate::state::{AppState, BulkStage};
 use crate::update::Cmd;
 
 use crate::state::Load;
-use anyterm_core::{ObjectSummary, SetPlan, Space};
+use anyherd_core::{ObjectSummary, SetPlan, Space};
 mod choose_tests;
 mod confirm_tests;
 mod value_tests;

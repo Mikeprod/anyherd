@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::plan::{Decision, Via};
+use anyherd_core::plan::{Decision, Via};
 
 /// `f` is a file block of `a`, the selected object.
 fn review_linking_a_file() -> Review {

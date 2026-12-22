@@ -1,12 +1,12 @@
 use super::*;
 
-use anyterm_backend::{ApiKey, HttpBackend};
+use anyherd_backend::{ApiKey, HttpBackend};
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
-use anyterm_move::log::{parse, Record};
+use anyherd_move::log::{parse, Record};
 
-use anyterm_move::SourceAction;
+use anyherd_move::SourceAction;
 
 use super::{copy_objects, unix_seconds};
 
@@ -40,7 +40,7 @@ async fn check_permanent(
     target: &str,
     originals: &[ObjectId],
     copies: &[ObjectId],
-    result: &Result<anyterm_move::Report, String>,
+    result: &Result<anyherd_move::Report, String>,
     log_text: &str,
 ) -> Result<(), String> {
     let report = result
@@ -78,21 +78,21 @@ async fn check_permanent(
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE and deletes the originals for good; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE and deletes the originals for good; needs a running Anytype"]
 pub(super) async fn the_permanent_move_deletes_the_originals_for_good_after_the_backup() {
     if super::helpers::skip_unless_set(&[
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_TARGET_SPACE",
-        "ANYTERM_API_KEY",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_TARGET_SPACE",
+        "ANYHERD_API_KEY",
     ]) {
         return;
     }
     let [source, target, key] = require_env([
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_TARGET_SPACE",
-        "ANYTERM_API_KEY",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_TARGET_SPACE",
+        "ANYHERD_API_KEY",
     ]);
-    let url = std::env::var("ANYTERM_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
+    let url = std::env::var("ANYHERD_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
     let client = reqwest::Client::new();
     let backend = HttpBackend::new(&url, VERSION, &ApiKey::new(key.clone()).unwrap()).unwrap();
     let (source_id, target_id) = (SpaceId::new(source.clone()), SpaceId::new(target.clone()));
@@ -117,7 +117,7 @@ pub(super) async fn the_permanent_move_deletes_the_originals_for_good_after_the_
     .await;
     let originals = [a.clone(), b.clone()];
     let roots = originals.to_vec();
-    let (plan, _) = anyterm_move::input::build_plan(&backend, &source_id, &target_id, &roots)
+    let (plan, _) = anyherd_move::input::build_plan(&backend, &source_id, &target_id, &roots)
         .await
         .unwrap();
     let (log, result) = copy_objects(

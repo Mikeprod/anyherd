@@ -1,12 +1,12 @@
 use super::*;
 
-use anyterm_core::plan::{
+use anyherd_core::plan::{
     plan_with_reuse, Decisions, Graph, MissingPolicy, Node, Plan, PlanError, Request,
 };
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use anyterm_core::ObjectId;
+use anyherd_core::ObjectId;
 
 impl Review {
     /// Plans the request once with no decisions. Fails when the request is invalid.
@@ -110,7 +110,7 @@ impl Review {
     /// object, Bin object, how). A mention is written as plain text in the copy;
     /// a link is not kept.
     #[must_use]
-    pub fn bin_references(&self) -> Vec<(ObjectId, ObjectId, anyterm_core::plan::Via)> {
+    pub fn bin_references(&self) -> Vec<(ObjectId, ObjectId, anyherd_core::plan::Via)> {
         let mut found = Vec::new();
         for from in &self.plan.to_move {
             for to in &self.plan.in_bin {

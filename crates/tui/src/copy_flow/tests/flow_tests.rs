@@ -1,8 +1,8 @@
 use super::*;
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
-use anyterm_move::Report;
+use anyherd_move::Report;
 
 use crossterm::event::KeyCode;
 
@@ -10,7 +10,7 @@ use crate::state::{AppState, Load};
 
 use crate::update::Cmd;
 
-use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
+use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
 
 use crate::review::Review;
 
@@ -65,11 +65,11 @@ pub(super) fn the_screen_names_the_spaces_and_falls_back_to_their_ids() {
     let mut state = state_with_review();
     assert_eq!(state.copy.as_ref().unwrap().source_name, "src");
     state.spaces = Load::Ready(vec![
-        anyterm_core::Space {
+        anyherd_core::Space {
             id: SpaceId::new("src"),
             name: "Work".into(),
         },
-        anyterm_core::Space {
+        anyherd_core::Space {
             id: SpaceId::new("dst"),
             name: "Tech".into(),
         },
@@ -138,7 +138,7 @@ pub(super) fn move_starts_the_run_with_delete_set() {
     };
     assert_eq!(
         *action,
-        anyterm_move::SourceAction::Bin,
+        anyherd_move::SourceAction::Bin,
         "m moves: the originals are archived after verify"
     );
 }
@@ -154,7 +154,7 @@ pub(super) fn move_for_good_starts_the_run_with_permanent_delete() {
     };
     assert_eq!(
         *action,
-        anyterm_move::SourceAction::Permanent,
+        anyherd_move::SourceAction::Permanent,
         "P moves and deletes the originals for good"
     );
 }
@@ -215,7 +215,7 @@ pub(super) fn the_right_count_starts_the_run_once() {
     };
     assert_eq!(
         *action,
-        anyterm_move::SourceAction::Keep,
+        anyherd_move::SourceAction::Keep,
         "k copies: the originals stay"
     );
     assert_eq!(source, &SpaceId::new("src"));

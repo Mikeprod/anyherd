@@ -8,9 +8,9 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use anyterm_backend::{ApiKey, Backend, HttpBackend};
-use anyterm_core::{ObjectId, SpaceId};
-use anyterm_move::{exec, input, FileLog, Record, SourceAction};
+use anyherd_backend::{ApiKey, Backend, HttpBackend};
+use anyherd_core::{ObjectId, SpaceId};
+use anyherd_move::{exec, input, FileLog, Record, SourceAction};
 
 use crate::runtime::logs::{list_move_logs, read_move_log};
 
@@ -118,7 +118,7 @@ async fn copy_once(
 #[tokio::test]
 #[ignore = "writes and deletes in the scratch spaces; needs a running Anytype"]
 pub(super) async fn a_live_move_log_is_listed_and_read_back_by_the_viewer() {
-    if super::helpers::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if super::helpers::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return;
     }
     let (url, key, source, target) = schema_env();
@@ -126,7 +126,7 @@ pub(super) async fn a_live_move_log_is_listed_and_read_back_by_the_viewer() {
         HttpBackend::new(&url, VERSION, &ApiKey::new(key).expect("the key")).expect("the backend");
     let stamp = unix_seconds();
     let name = format!("tui-live-log-{stamp}");
-    let dir = std::env::temp_dir().join(format!("anyterm-live-log-{stamp}"));
+    let dir = std::env::temp_dir().join(format!("anyherd-live-log-{stamp}"));
     let path = dir.join("move.jsonl");
 
     let mut made = Vec::new();

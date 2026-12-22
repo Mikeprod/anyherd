@@ -75,7 +75,7 @@ manifest, count = re.subn(r'(?m)^version = "[^"]+"', f'version = "{version}"', m
 if count != 1:
     sys.exit("could not find the version line in Cargo.toml")
 # The inter-crate path dependencies carry a version for crates.io; keep them equal to the workspace version.
-manifest, pins = re.subn(r'(?m)^(anyterm-\w+ = \{ path = "[^"]+", version = )"[^"]+"',
+manifest, pins = re.subn(r'(?m)^(anyherd-\w+ = \{ path = "[^"]+", version = )"[^"]+"',
                          lambda m: f'{m.group(1)}"{version}"', manifest)
 if pins != 5:
     sys.exit(f"expected 5 inter-crate version pins in Cargo.toml, found {pins}")
@@ -109,7 +109,7 @@ git commit -m "chore(release): $tag"
 committed=1
 
 step "Tag"
-git tag -a "$tag" -m "anyterm $tag"
+git tag -a "$tag" -m "anyherd $tag"
 
 echo
 echo "Created commit and tag $tag locally. Nothing has been pushed."

@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::body_link::{NOTE_END, NOTE_START};
+use anyherd_core::body_link::{NOTE_END, NOTE_START};
 
 use ratatui::{
     style::{Color, Modifier, Style},
@@ -116,7 +116,7 @@ fn link_name_spans(name: &str) -> Vec<Span<'static>> {
     spans
 }
 
-/// A note from `anyterm_core::body_link::tag` starting at `i`: how many characters it
+/// A note from `anyherd_core::body_link::tag` starting at `i`: how many characters it
 /// uses, markers included, when the note is closed.
 pub(super) fn note_at(chars: &[char], i: usize) -> Option<usize> {
     if chars.get(i) != Some(&NOTE_START) {

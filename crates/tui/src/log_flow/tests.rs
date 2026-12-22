@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_move::log::Record;
+use anyherd_move::log::Record;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use crate::state::Pane;

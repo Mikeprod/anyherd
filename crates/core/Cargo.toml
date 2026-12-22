@@ -2,8 +2,8 @@
 repository.workspace = true
 keywords.workspace = true
 categories.workspace = true
-name = "anyterm-core"
-description = "Pure domain types, filter parser and move planner for anyterm. No I/O."
+name = "anyherd-core"
+description = "Pure domain types, filter parser and move planner for anyherd. No I/O."
 edition.workspace = true
 version.workspace = true
 license.workspace = true

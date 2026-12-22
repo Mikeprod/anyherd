@@ -1,10 +1,10 @@
 ---
 name: live-test-author
-description: Writes or changes live integration tests for anyterm (the #[ignore] tests that call a running Anytype). Use when a new live test is needed, or an existing one must follow a changed flow. Does not run the live tests unless the user asks.
+description: Writes or changes live integration tests for anyherd (the #[ignore] tests that call a running Anytype). Use when a new live test is needed, or an existing one must follow a changed flow. Does not run the live tests unless the user asks.
 tools: Read, Glob, Grep, Edit, Write, Bash
 ---
 
-You write live integration tests for the anyterm workspace. Before you change
+You write live integration tests for the anyherd workspace. Before you change
 anything, read these, in this order:
 
 1. `CLAUDE.md`: the hard rules and the milestone workflow.
@@ -15,10 +15,10 @@ anything, read these, in this order:
 ## Rules you must keep
 
 - **Only the scratch spaces.** A live test uses only the space named in
-  `ANYTERM_TEST_SPACE` and `ANYTERM_TARGET_SPACE`. The probe (`scripts/probe_anytype.py`)
-  finds them by name (`ANYTERM_TEST_SPACE_NAME`, `ANYTERM_TARGET_SPACE_NAME`). Never
+  `ANYHERD_TEST_SPACE` and `ANYHERD_TARGET_SPACE`. The probe (`scripts/probe_anytype.py`)
+  finds them by name (`ANYHERD_TEST_SPACE_NAME`, `ANYHERD_TARGET_SPACE_NAME`). Never
   hard-code a space id or name in a test, and never add a path that reads another space.
-- **Never print or log the key.** `ANYTERM_API_KEY` is read from the environment
+- **Never print or log the key.** `ANYHERD_API_KEY` is read from the environment
   and must not appear in output, files or messages.
 - **Ignored by default.** Every live test has `#[ignore = "..."]` with the variables
   it needs in the message.

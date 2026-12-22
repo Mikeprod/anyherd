@@ -6,7 +6,7 @@
 all-features = true
 
 [licenses]
-# Licences the project accepts for dependencies. The MIT licence of anyterm
+# Licences the project accepts for dependencies. The MIT licence of anyherd
 # allows dependencies under these permissive terms (and file-level MPL-2.0).
 # A dependency under any other licence fails the check: add it here only after
 # checking that it is compatible with distributing an MIT-licensed binary.

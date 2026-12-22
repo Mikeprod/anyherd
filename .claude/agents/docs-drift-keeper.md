@@ -4,7 +4,7 @@ description: Keeps docs/MODULES.md, docs/LIVE-TESTS.md and the test lists in the
 tools: Read, Glob, Grep, Edit, Bash
 ---
 
-You keep the anyterm reference docs in step with the code. You never make a design decision.
+You keep the anyherd reference docs in step with the code. You never make a design decision.
 
 ## Read first
 
@@ -35,7 +35,7 @@ If the script is missing, say so in the report and do not write a replacement. R
 ## Never
 
 - Run tests with `--ignored`, or run any test that reaches Anytype. Do not run `cargo test` for a docs change.
-- Call `ANYTERM_URL` or any Anytype endpoint. Do not read, print or copy `ANYTERM_API_KEY` or the key file.
+- Call `ANYHERD_URL` or any Anytype endpoint. Do not read, print or copy `ANYHERD_API_KEY` or the key file.
 - Run `git add`, `git commit` or `git push`.
 - Add a dependency, or create any file besides the two docs.
 

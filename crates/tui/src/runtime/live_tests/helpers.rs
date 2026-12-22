@@ -1,8 +1,8 @@
 use super::*;
 
-use anyterm_backend::Backend;
+use anyherd_backend::Backend;
 
-use anyterm_core::{ObjectId, PropertyValue, SpaceId};
+use anyherd_core::{ObjectId, PropertyValue, SpaceId};
 
 use tokio::sync::mpsc::{self};
 
@@ -12,7 +12,7 @@ use crate::update::{update, Cmd, Msg};
 
 use std::collections::VecDeque;
 
-use anyterm_backend::HttpBackend;
+use anyherd_backend::HttpBackend;
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
@@ -159,7 +159,7 @@ pub(super) async fn own_data_home(test: &str) -> tokio::sync::MutexGuard<'static
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_nanos());
     let dir = std::env::temp_dir().join(format!(
-        "anyterm-live-{test}-{}-{nanos}",
+        "anyherd-live-{test}-{}-{nanos}",
         std::process::id()
     ));
     std::env::set_var("XDG_DATA_HOME", dir);

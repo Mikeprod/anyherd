@@ -58,7 +58,7 @@ Primary surface: **API v2** (per the user's instruction). v1 (`/v1/...`, version
 - `whoami.grant` has `all_spaces`, `permission`, `restricted`, `scoped`, `space_count`, `spaces`. Branch on `restricted` to know the space boundary.
 - Desktop alternative: Settings → API Keys → Create new. Headless: not stated.
 
-Open: whether the API key grant can be narrowed to one space, which matters for `ANYTERM_TEST_SPACE` (rule 1). `ApiKeyGrant.space_ids` suggests it can. Confirm with a live `whoami`.
+Open: whether the API key grant can be narrowed to one space, which matters for `ANYHERD_TEST_SPACE` (rule 1). `ApiKeyGrant.space_ids` suggests it can. Confirm with a live `whoami`.
 
 ## Spaces
 
@@ -197,7 +197,7 @@ Use only if a v2 route is missing. Source: the v1 reference, `https://developers
 - Shared schemas: `Object` (`archived`, `icon`, `id`, `layout`, `name`, `object`, `properties`, `snippet`, `space_id`, `type`). `PaginationMeta` (`has_more`, `limit`, `offset`, `total`). `Space` (`description`, `gateway_url`, `icon`, `id`, `name`, `network_id`, `object`). Error bodies `code`, `message`, `object`, `status`.
 - Base URL: `http://127.0.0.1:31009` (the `servers` block). Bearer scheme `bearerauth`, JWT format.
 - Differences from v2 to check before any use: the guide sends `Anytype-Version` only on the auth calls, but the spec marks it required on every v1 route. The v1 spec has no `ids` or `include` parameters, so template and block reads are not covered by v1. Field-level types for the create and update bodies are not in the spec.
-- **Not settled:** whether a v1 challenge issued from anyterm pairs a key that v2 routes accept, or whether v1 keys work on v1 routes (the 2026-12-12 run got 403 with the v2 key). A live pairing needs a 4-digit code from the desktop app, so it needs the owner present and a go-ahead before it runs.
+- **Not settled:** whether a v1 challenge issued from anyherd pairs a key that v2 routes accept, or whether v1 keys work on v1 routes (the 2026-12-12 run got 403 with the v2 key). A live pairing needs a 4-digit code from the desktop app, so it needs the owner present and a go-ahead before it runs.
 
 ## Open questions (`docs/OPEN-QUESTIONS.md`)
 
@@ -227,7 +227,7 @@ Checked against `openapi-v2.yaml` only. Nothing was run against an instance.
 
 ## Confirmed on a live instance
 
-Write probes run on the scratch space (`ANYTERM_TEST_SPACE`), 2026-12-05. Live responses, not fixtures:
+Write probes run on the scratch space (`ANYHERD_TEST_SPACE`), 2026-12-05. Live responses, not fixtures:
 
 - **W1 create**: `POST /v2/spaces/{space}/objects` with `{"type":"task","name":"spike-object-a","template":"none"}` returns 201 `{"id","type","etag"}`. The id is in the response.
 - **W5 set properties**: `PATCH /v2/spaces/{space}/objects/{id}` with `{"ops":[{"op":"set_properties","set":{"done":true,"description":"spike-text"}}]}` returns 200 `{"etag","diff_stats","warnings"}`. A checkbox value is a boolean. A property not on the type (`description` on `task`) is still stored, with a warning. `GET .../objects/{id}?include=properties` returns `{"id","type","properties":{...}}` with plain values (`done: true`, `description: "..."`), plus system fields (`created_date`, `creator`, `last_modified_date`, `origin`, `resolved_layout`).
@@ -262,7 +262,7 @@ Checked on 2026-12-05 in `scratch term`:
 
 ## M3 property writes (live, scratch space)
 
-Checked live on 2026-12-05 with `crates/backend/tests/live_write.rs` (`--ignored`), in `ANYTERM_TEST_SPACE` only. The test creates a `task` probe, writes, reads back, and archives it.
+Checked live on 2026-12-05 with `crates/backend/tests/live_write.rs` (`--ignored`), in `ANYHERD_TEST_SPACE` only. The test creates a `task` probe, writes, reads back, and archives it.
 
 - **Property formats**: `GET .../properties` returns `format` values `checkbox`, `number`, `text`, `url`, `date`, `objects`, `select`, `multi_select`. The editor's writable set (`text`, `url`, `email`, `phone`, `number`, `checkbox`) matches these names. `email` and `phone` are not in this space, so they are unconfirmed.
 - **Checkbox**: `set_properties` with a JSON boolean reads back as `true`. Confirmed.
@@ -284,11 +284,11 @@ Checked live on 2026-12-05 with `crates/backend/tests/live_write.rs` (`--ignored
 - Why `GET .../objects/{id}?format=md` returns 500 for image and file objects (suspected: binary content). Until it is known, the preview shows "No text preview" on any 5xx for this request (`Load::Unavailable`, TUI).
 - Whether `ObjectRow` carries tags, archived state and a status property. Needed for the `tag`, `archived` and `status` filter terms (DESIGN section 4). Until then the bar rejects them.
 
-These need a running Anytype and `ANYTERM_TEST_SPACE`. Do not run them on a real space (CLAUDE.md rule 1).
+These need a running Anytype and `ANYHERD_TEST_SPACE`. Do not run them on a real space (CLAUDE.md rule 1).
 
 ## Links, live (scratch space, 2026-12-06)
 
-Checked with `ANYTERM_TEST_SPACE` only. Two tasks were linked and read back.
+Checked with `ANYHERD_TEST_SPACE` only. Two tasks were linked and read back.
 
 - **Property link**: `PATCH .../objects/{id}` with `{"ops":[{"op":"set_properties","set":{"linked_projects":["<target id>"]}}]}` returns `properties_changed: 1`. The read shows `"linked_projects": ["<target id>"]`: an array of plain ID strings. Confirmed.
 - **Body link**: `PATCH` with `{"ops":[{"op":"insert_blocks","blocks":[{"type":"link","object_id":"<target id>"}]}]}` returns `blocks_added: 1` and an id in `created_blocks`. The read with `include=blocks` shows `{"id":"...","type":"link","object_id":"<target id>"}`. Confirmed.
@@ -301,7 +301,7 @@ Checked with `ANYTERM_TEST_SPACE` only. Two tasks were linked and read back.
 
 ## Copy probes, live (scratch space, 2026-12-06)
 
-Checked with `ANYTERM_TEST_SPACE` only. Every object created was archived afterwards (200), and a search for `spike-` returned nothing.
+Checked with `ANYHERD_TEST_SPACE` only. Every object created was archived afterwards (200), and a search for `spike-` returned nothing.
 
 - **Templates**: `POST .../templates` with `{"formatVersion":"2.0","kind":"template","template_for":"task","properties":{"name":...},"blocks":[...]}` returns 201 `{"id","type":"template","etag"}`. `GET .../templates?type=task` lists it, next to the space's built-in `Task` template (`default: true`).
 - **Template applied on create**: `POST .../objects` with `"template": "<template id>"` returns 201 with an extra `template` object (`id`, `name`, `source: "request"`, `blocks_added`). The object's document then holds the template's blocks (a `checkbox` in the probe). Confirmed.
@@ -336,7 +336,7 @@ Consequence for the design: a `link` block out of a moved copy must point at an 
 
 ## Types and properties, create and archive, live (scratch term, 2026-12-06)
 
-Spike for `docs/OPEN-QUESTIONS.md`, question 5. Run in `ANYTERM_TEST_SPACE` (scratch term) only, with the scoped key. Every probe name starts with `spike_`. The type and both properties were archived afterwards (`DELETE`, 200). They were still listed in the space on 2026-12-07 and were deleted then (see the archive notes below).
+Spike for `docs/OPEN-QUESTIONS.md`, question 5. Run in `ANYHERD_TEST_SPACE` (scratch term) only, with the scoped key. Every probe name starts with `spike_`. The type and both properties were archived afterwards (`DELETE`, 200). They were still listed in the space on 2026-12-07 and were deleted then (see the archive notes below).
 
 - **Dry run**: `POST .../properties?dry_run=true` and `POST .../types?dry_run=true` return 200 with the would-be `created` list and write nothing. Confirmed.
 - **Create property**: `POST /v2/spaces/{space}/properties` with `{"name":"spike prop a","key":"spike_prop_a","format":"text"}` returns 201 `{"id","key"}`. It appears in `GET .../properties`. Confirmed.
@@ -362,7 +362,7 @@ Spike for `docs/OPEN-QUESTIONS.md`, question 5. Run in `ANYTERM_TEST_SPACE` (scr
 
 ## Copy ids, live spike (2026-12-06)
 
-Question: does a copy keep the source's object id? Checked in `ANYTERM_TEST_SPACE` (scratch term) and `ANYTERM_TARGET_SPACE` (Target scratch) with the scoped key. Every object was archived afterwards and is in the Bin.
+Question: does a copy keep the source's object id? Checked in `ANYHERD_TEST_SPACE` (scratch term) and `ANYHERD_TARGET_SPACE` (Target scratch) with the scoped key. Every object was archived afterwards and is in the Bin.
 
 - **No copy route.** The v2 spec has no copy, duplicate, clone or import operation on objects. The only way to make a copy is to create a new object with `POST .../objects`.
 - **Copy into the target**: `POST` in Target scratch with the source's type, name, `done: true` and the markdown body, `template: "none"`. Returns 201 with a new id. The copy reads back with the name, the `done` value and the body. Confirmed.
@@ -381,9 +381,9 @@ Conclusion: a copy always gets a new id, in the target and in the same space. Th
 
 ## Copy and link write routes, code only (2026-12-06)
 
-Used by the copy executor (`anyterm_move::exec`). Written from the spike results above, not yet run against the live API in this form. Rule 6 holds: each route is one recorded above.
+Used by the copy executor (`anyherd_move::exec`). Written from the spike results above, not yet run against the live API in this form. Rule 6 holds: each route is one recorded above.
 
-- **Create a copy**: `POST .../objects` with `{"type","name","template":"none","properties":{...},"markdown":"..."}`. The copy spike sent the type, name, a `done` value and the markdown body with `template: none`. Whether the scalar properties go under `properties` or at the top level is **not yet checked**. The code uses `properties`, as the shortcut form lists it. Check with a live create in `ANYTERM_TEST_SPACE` before relying on it.
+- **Create a copy**: `POST .../objects` with `{"type","name","template":"none","properties":{...},"markdown":"..."}`. The copy spike sent the type, name, a `done` value and the markdown body with `template: none`. Whether the scalar properties go under `properties` or at the top level is **not yet checked**. The code uses `properties`, as the shortcut form lists it. Check with a live create in `ANYHERD_TEST_SPACE` before relying on it.
 - **Write a reference list**: `PATCH .../objects/{id}` with `{"ops":[{"op":"set_properties","set":{"<key>":["<id>", ...]}}]}`. The same shape as the confirmed `linked_projects` write (Links, live), with several ids. **Not yet checked with more than one id.**
 - **Not built**: copies of body links (`link` blocks), templates, files, collections and queries. The executor refuses a move that needs them.
 
@@ -449,7 +449,7 @@ Probes only; every one was permanently deleted (200 each).
 
 ## Preview of an archived object, live (2026-12-09)
 
-Run in `ANYTERM_TEST_SPACE` (scratch term) only. A probe `spike_bin_preview_probe` (type `task`, `template: none`, with a markdown body) was created, archived with `DELETE` (200), and read. It was then deleted with `?permanent=true` (200), and a GET afterwards returned 410.
+Run in `ANYHERD_TEST_SPACE` (scratch term) only. A probe `spike_bin_preview_probe` (type `task`, `template: none`, with a markdown body) was created, archived with `DELETE` (200), and read. It was then deleted with `?permanent=true` (200), and a GET afterwards returned 410.
 
 - **Archived in the Bin**: the probe appeared in `POST .../search` with `is_archived=true`.
 - **Markdown read**: `GET .../objects/{id}?format=md` on the archived object returns 200 with the body and a leading `# <name>` heading, the same shape as for a live object. The preview can show it.
@@ -459,7 +459,7 @@ Run in `ANYTERM_TEST_SPACE` (scratch term) only. A probe `spike_bin_preview_prob
 
 ## Bin references on the copy, live (2026-12-10)
 
-Run in `ANYTERM_TEST_SPACE` (scratch term) only. A root `spike_bin_refs_root` held a mention of an archived object and a body link to another archived object. Both targets were archived with `DELETE`, then read by `input::build_plan` with the scoped key. Nothing was written to the target space.
+Run in `ANYHERD_TEST_SPACE` (scratch term) only. A root `spike_bin_refs_root` held a mention of an archived object and a body link to another archived object. Both targets were archived with `DELETE`, then read by `input::build_plan` with the scoped key. Nothing was written to the target space.
 
 - **Plan**: only the root moves. Both archived targets are in `in_bin` and `dropped`, and neither is asked about.
 - **Recorded kinds**: `vias_of` on the root gives a `Via::Mention` to the mentioned target and a `Via::BodyLink` to the linked target. These are the kinds the copy screen lists under "Mentions of Bin objects" and "Links to Bin objects".
@@ -469,7 +469,7 @@ Run in `ANYTERM_TEST_SPACE` (scratch term) only. A root `spike_bin_refs_root` he
 
 ## Note objects have no name in search, live (2026-12-10)
 
-Run in `ANYTERM_TEST_SPACE` (scratch term) on objects created with `POST .../objects`.
+Run in `ANYHERD_TEST_SPACE` (scratch term) on objects created with `POST .../objects`.
 
 - **Task**: created with `name` and a `markdown` body, the name is the heading (`# <name>`) and search rows carry it as `name`.
 - **Note**: created with the same body, the name is not kept as a name. The `name` text appears as the first paragraph block, the markdown read has no heading, and search rows return an empty `name`. The object's properties hold no `name` key either.
@@ -479,7 +479,7 @@ Run in `ANYTERM_TEST_SPACE` (scratch term) on objects created with `POST .../obj
 
 ## Block order, live (2026-12-11)
 
-Run in `ANYTERM_TEST_SPACE` (scratch term) only. Two probes, a task and a note, were created, edited and deleted with `?permanent=true` (200 each). Nothing was written to the target space.
+Run in `ANYHERD_TEST_SPACE` (scratch term) only. Two probes, a task and a note, were created, edited and deleted with `?permanent=true` (200 each). Nothing was written to the target space.
 
 - **Schema** (`GET /v2/schemas/ops/insert_blocks`): `insert_blocks` takes `after`, `before` or `inside` (a block id, or a unique suffix), or `position` (`first` or `last`) when none is given. `after`/`before` are refused together with `position`. `GET /v2/schemas/ops/delete_block` takes `id` (or `match`) and `recursive`.
 - **`after`, live**: `PATCH` with `{"ops":[{"op":"insert_blocks","after":"<block id>","blocks":[{"type":"link","object_id":"<same-space id>"}]}]}` returns 200 and the link reads back directly after that block.
@@ -538,7 +538,7 @@ Second probe, the kinds of block a markdown body makes. Source `spike-kinds-src`
 - **Block types read back** (`?include=blocks`, flat, no children in this probe): `heading_1`, `heading_2`, `paragraph` (bold kept as `**` in the text), `bulleted_list_item`, `numbered_list_item`, `code` (text only, no language set), `quote`, `divider` (no text). Eleven blocks for eleven source lines of content.
 - **Re-insert, live**: the eleven blocks read back, with their `id` and `children` removed, were written in one `PATCH insert_blocks` into `spike-kinds-copy` in `<target-space-id>`. The copy reads back with the same eleven types and texts, in order. Confirmed. The response's `blocks_added` was empty, so the count comes from the read, not the response.
 - **Schema** (`GET /v2/schemas/ops/insert_blocks`): `insert_blocks` also takes `markdown` in place of `blocks` (parsed into flat blocks, at most 256). `blocks` takes at most 256 items; one edit applies up to 512 ops, and an error in one refuses the whole edit. The copy writes in chunks of 256.
-- **Not checked**: nested list items (the probe had none, so whether the read gives them as children is unknown); a `text` that holds a markdown link (`[text](anytype://...)`) written as a paragraph, which a Reference uses, is stored as text but has not been read back as a link; a full copy through `anyterm move` against the live spaces (the live tests have not been run for this change).
+- **Not checked**: nested list items (the probe had none, so whether the read gives them as children is unknown); a `text` that holds a markdown link (`[text](anytype://...)`) written as a paragraph, which a Reference uses, is stored as text but has not been read back as a link; a full copy through `anyherd move` against the live spaces (the live tests have not been run for this change).
 - **Spike scripts** are in the session scratch folder, not the repo. The probes were archived and permanently deleted in both spaces.
 
 ## Object icon, live spike (2026-12-18)

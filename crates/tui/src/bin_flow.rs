@@ -9,7 +9,7 @@
 
 use std::path::PathBuf;
 
-use anyterm_core::{ObjectId, ObjectSummary, SpaceId};
+use anyherd_core::{ObjectId, ObjectSummary, SpaceId};
 use crossterm::event::{KeyCode, KeyEvent};
 
 use crate::bulk::objects_word;
@@ -110,7 +110,7 @@ pub fn start(state: &mut AppState, op: BinOp) -> Vec<Cmd> {
 }
 
 /// Restores the objects, logging the restore under the data folder.
-pub async fn restore<B: anyterm_backend::Backend>(
+pub async fn restore<B: anyherd_backend::Backend>(
     backend: &B,
     space: &SpaceId,
     targets: &Targets,

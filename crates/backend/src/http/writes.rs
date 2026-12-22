@@ -3,8 +3,8 @@ use super::{Access, HttpBackend};
 use super::transport::{read_bytes, status_message};
 use crate::dto::{property_value_to_json, warning_text, EditResult};
 use crate::error::{BackendError, Result};
-use anyterm_core::schema::PropertyDef;
-use anyterm_core::{ObjectId, PropertyValue, SpaceId};
+use anyherd_core::schema::PropertyDef;
+use anyherd_core::{ObjectId, PropertyValue, SpaceId};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
@@ -246,7 +246,7 @@ impl HttpBackend {
         id: &ObjectId,
         token: &str,
         target: &ObjectId,
-        style: &anyterm_core::body_link::LinkStyle,
+        style: &anyherd_core::body_link::LinkStyle,
     ) -> Result<()> {
         let document: Value = self
             .get_json(&format!("/v2/spaces/{space}/objects/{id}?include=blocks"))

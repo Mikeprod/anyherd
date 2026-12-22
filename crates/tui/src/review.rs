@@ -4,10 +4,10 @@
 //! The user answers Move, Reference or Drop for each dependency. Each answer
 //! re-plans, so a Move can reveal the next layer of dependencies.
 
-use anyterm_core::plan::{Decision, Decisions, Graph, MissingPolicy, Plan, Request, Via};
+use anyherd_core::plan::{Decision, Decisions, Graph, MissingPolicy, Plan, Request, Via};
 use std::collections::{BTreeMap, BTreeSet};
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
 mod decide;
 mod fetch;

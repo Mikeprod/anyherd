@@ -1,11 +1,11 @@
 use super::{error, Backend};
 
-use anyterm_core::schema::{
+use anyherd_core::schema::{
     align_built_in_keys, check_type, creation_steps, with_plural_name, PropertyDef, SchemaError,
     SchemaStep,
 };
 
-use anyterm_core::SpaceId;
+use anyherd_core::SpaceId;
 
 pub use error::{BackendError, Result};
 

@@ -2,13 +2,13 @@ use super::{body_token, copy_of, source_for, Copyable, ExecError, Journal, Place
 
 use std::collections::BTreeMap;
 
-use anyterm_backend::Backend;
+use anyherd_backend::Backend;
 
-use anyterm_core::body_link;
+use anyherd_core::body_link;
 
-use anyterm_core::plan::Plan;
+use anyherd_core::plan::Plan;
 
-use anyterm_core::ObjectId;
+use anyherd_core::ObjectId;
 
 use crate::log::Record;
 

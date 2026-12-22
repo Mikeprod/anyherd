@@ -1,14 +1,14 @@
 use std::collections::BTreeMap;
 
-use anyterm_core::plan::{Node, Via};
+use anyherd_core::plan::{Node, Via};
 
-use anyterm_core::{ObjectId, PropertyValue, SpaceId};
+use anyherd_core::{ObjectId, PropertyValue, SpaceId};
 
 use crate::exec::Copyable;
 
 use super::{add_members, vias_of};
-use anyterm_core::body_link::content_of;
-use anyterm_core::mention::Mention;
+use anyherd_core::body_link::content_of;
+use anyherd_core::mention::Mention;
 
 fn copy_with(mentions: &[&str], references: &[(&str, &[&str])], body: &[&str]) -> Copyable {
     Copyable {

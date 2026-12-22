@@ -24,8 +24,8 @@ HTML = os.path.join(SITE, "html")
 COPIED_SUFFIXES = (".md", ".gif", ".png", ".svg")
 ADR_FILE = re.compile(r"^\d{4}-.*\.md$")
 API_PAGE = "api.md"
-# cargo doc --workspace writes no index at the top of target/doc, so the page points at the anyterm crate.
-API_TARGET = "api/anyterm/index.html"
+# cargo doc --workspace writes no index at the top of target/doc, so the page points at the anyherd crate.
+API_TARGET = "api/anyherd/index.html"
 
 USER_GUIDE = [
     ("Install and pair", "user/install-and-pair.md"),
@@ -126,7 +126,7 @@ def write_api_page():
 def write_book_config():
     config = (
         "[book]\n"
-        'title = "anyterm"\n'
+        'title = "anyherd"\n'
         'language = "en"\n'
         'src = "src"\n'
         "\n"

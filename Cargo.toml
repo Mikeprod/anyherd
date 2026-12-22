@@ -1,22 +1,22 @@
 [workspace]
 resolver = "2"
-members = ["crates/core", "crates/backend", "crates/move", "crates/cli", "crates/tui", "bin/anyterm"]
+members = ["crates/core", "crates/backend", "crates/move", "crates/cli", "crates/tui", "bin/anyherd"]
 
 [workspace.package]
 edition = "2021"
 version = "0.1.0-rc.1"
 license = "MIT"
-repository = "https://github.com/Mikeprod/anyterm"
+repository = "https://github.com/Mikeprod/anyherd"
 keywords = ["anytype", "tui", "terminal", "cli"]
 categories = ["command-line-utilities"]
 
 # Only crates listed in docs/DESIGN.md section 2 (plus insta from section 10).
 [workspace.dependencies]
-anyterm-core = { path = "crates/core", version = "0.1.0-rc.1" }
-anyterm-backend = { path = "crates/backend", version = "0.1.0-rc.1" }
-anyterm-move = { path = "crates/move", version = "0.1.0-rc.1" }
-anyterm-cli = { path = "crates/cli", version = "0.1.0-rc.1" }
-anyterm-tui = { path = "crates/tui", version = "0.1.0-rc.1" }
+anyherd-core = { path = "crates/core", version = "0.1.0-rc.1" }
+anyherd-backend = { path = "crates/backend", version = "0.1.0-rc.1" }
+anyherd-move = { path = "crates/move", version = "0.1.0-rc.1" }
+anyherd-cli = { path = "crates/cli", version = "0.1.0-rc.1" }
+anyherd-tui = { path = "crates/tui", version = "0.1.0-rc.1" }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 crossterm = "0.29"

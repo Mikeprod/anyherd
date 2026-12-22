@@ -2,7 +2,7 @@
 //! the move will copy, and the bytes of each file, so a move can be undone by hand.
 //! It is always on: there is no switch.
 //!
-//! Format: JSON lines at `<data>/anyterm/backups/<started>-<source>-to-<target>.jsonl`.
+//! Format: JSON lines at `<data>/anyherd/backups/<started>-<source>-to-<target>.jsonl`.
 //! One header, one `object` record per original in plan order, then an `end`
 //! record. The bytes of each file go to `<stem>.files/<index>.bin` beside it.
 //!
@@ -15,9 +15,9 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-use anyterm_backend::{Backend, BackendError};
-use anyterm_core::plan::Plan;
-use anyterm_core::{ObjectId, PropertyValue, SpaceId};
+use anyherd_backend::{Backend, BackendError};
+use anyherd_core::plan::Plan;
+use anyherd_core::{ObjectId, PropertyValue, SpaceId};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -136,13 +136,13 @@ pub struct Entry<'a> {
     pub bytes: Option<Vec<u8>>,
 }
 
-/// `<data>/anyterm/backups`, next to the move logs.
+/// `<data>/anyherd/backups`, next to the move logs.
 #[must_use]
 pub fn backup_dir(data_home: &Path) -> PathBuf {
-    data_home.join("anyterm").join("backups")
+    data_home.join("anyherd").join("backups")
 }
 
-/// `<data>/anyterm/backups/<started>-<source>-to-<target>.jsonl`, the same name
+/// `<data>/anyherd/backups/<started>-<source>-to-<target>.jsonl`, the same name
 /// as the move log, in the backups folder.
 #[must_use]
 pub fn backup_path(data_home: &Path, started: u64, source: &SpaceId, target: &SpaceId) -> PathBuf {
@@ -206,7 +206,7 @@ pub async fn write_bin<B: Backend>(
     check(path, started, space, None, ids)
 }
 
-/// `<data>/anyterm/backups/<started>-<space>-bin-delete.jsonl`: the backup taken
+/// `<data>/anyherd/backups/<started>-<space>-bin-delete.jsonl`: the backup taken
 /// before a permanent delete of the space's Bin objects.
 #[must_use]
 pub fn bin_backup_path(data_home: &Path, started: u64, space: &SpaceId) -> PathBuf {

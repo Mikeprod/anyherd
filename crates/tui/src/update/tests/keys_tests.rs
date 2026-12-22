@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
 use crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
@@ -191,7 +191,7 @@ pub(super) fn moving_stops_at_the_last_visible_object() {
 #[test]
 pub(super) fn enter_in_the_review_opens_the_step_zero_approval() {
     use crate::review::Review;
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
 
     let mut graph = Graph::new();
     graph.insert(Node {

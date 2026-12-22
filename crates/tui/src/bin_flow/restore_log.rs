@@ -5,8 +5,8 @@
 
 use std::path::{Path, PathBuf};
 
-use anyterm_core::SpaceId;
-use anyterm_move::{log_dir, restore_log_file_name, FileLog, LogError, Record};
+use anyherd_core::SpaceId;
+use anyherd_move::{log_dir, restore_log_file_name, FileLog, LogError, Record};
 
 use super::Targets;
 
@@ -16,7 +16,7 @@ pub struct RestoreLog {
 }
 
 impl RestoreLog {
-    /// Creates the log in `<data>/anyterm/moves` and writes its start record, listing
+    /// Creates the log in `<data>/anyherd/moves` and writes its start record, listing
     /// every object of the restore. An error says why nothing was restored.
     pub fn open(
         data: &Path,

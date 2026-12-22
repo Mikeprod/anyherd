@@ -2,7 +2,7 @@
 //! a body and a checked box is copied. The verify reads the copy back and compares its
 //! name, property values and body. It must pass on what the API really stores: a false
 //! mismatch would stop every real move. Ignored by default. It writes only to
-//! `ANYTERM_TEST_SPACE` (the original, kept) and `ANYTERM_TARGET_SPACE` (the copy), and
+//! `ANYHERD_TEST_SPACE` (the original, kept) and `ANYHERD_TARGET_SPACE` (the copy), and
 //! the sweep removes what it made.
 
 mod common;
@@ -11,9 +11,9 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyterm_backend::{ApiKey, Backend, HttpBackend};
-use anyterm_core::{ObjectId, PropertyValue, SpaceId};
-use anyterm_move::{exec, input, parse, FileLog, Record, SourceAction};
+use anyherd_backend::{ApiKey, Backend, HttpBackend};
+use anyherd_core::{ObjectId, PropertyValue, SpaceId};
+use anyherd_move::{exec, input, parse, FileLog, Record, SourceAction};
 
 use common::{live_env, Sweep, TestResult};
 
@@ -66,12 +66,12 @@ async fn move_task(
 }
 
 #[tokio::test]
-#[ignore = "writes and deletes in ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes and deletes in ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_copy_with_its_body_and_a_checked_box_passes_the_content_verify() -> TestResult {
     if common::skip_unless_set(&[
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_TARGET_SPACE",
-        "ANYTERM_API_KEY",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_TARGET_SPACE",
+        "ANYHERD_API_KEY",
     ]) {
         return Ok(());
     }
@@ -80,7 +80,7 @@ async fn a_copy_with_its_body_and_a_checked_box_passes_the_content_verify() -> T
     let stamp = now()?;
     let name = format!("move-live-verify-{stamp}");
     let _sweep = Sweep::from_env(&[&source, &target], name.clone())?;
-    let dir = std::env::temp_dir().join(format!("anyterm-live-verify-{stamp}"));
+    let dir = std::env::temp_dir().join(format!("anyherd-live-verify-{stamp}"));
     let path = dir.join("move.jsonl");
 
     let (_task, copy) = move_task(&backend, &source, &target, &name, stamp, &path).await?;

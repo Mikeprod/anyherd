@@ -9,16 +9,16 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use anyterm_core::body_link::{Block, LinkStyle};
-use anyterm_core::mention::Mention;
-use anyterm_core::plan::Node;
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::body_link::{Block, LinkStyle};
+use anyherd_core::mention::Mention;
+use anyherd_core::plan::Node;
+use anyherd_core::{ObjectId, SpaceId};
 use serde_json::Value;
 
 /// Builds the planner's node from `GET .../objects/{id}?include=properties,blocks`.
 ///
 /// `reference_keys` are the property keys that hold outgoing references (see
-/// `anyterm_core::props::reference_keys`). Other properties are ignored, even
+/// `anyherd_core::props::reference_keys`). Other properties are ignored, even
 /// when their value looks like an ID.
 pub(crate) fn node_from_read(
     space: &SpaceId,
@@ -91,7 +91,7 @@ fn property_refs(document: &Value, reference_keys: &BTreeSet<String>) -> Vec<Obj
         .collect()
 }
 
-/// The mentions in the text of every block, in block order (`anyterm_core::mention`).
+/// The mentions in the text of every block, in block order (`anyherd_core::mention`).
 pub(crate) fn mentions_from_read(document: &Value) -> Vec<Mention> {
     let Some(blocks) = document.get("blocks").and_then(Value::as_array) else {
         return Vec::new();
@@ -99,7 +99,7 @@ pub(crate) fn mentions_from_read(document: &Value) -> Vec<Mention> {
     blocks
         .iter()
         .filter_map(|block| block.get("text").and_then(Value::as_str))
-        .flat_map(anyterm_core::mention::parse)
+        .flat_map(anyherd_core::mention::parse)
         .collect()
 }
 
@@ -257,9 +257,9 @@ fn first_occurrences(ids: Vec<ObjectId>) -> Vec<ObjectId> {
 
 #[cfg(test)]
 mod tests {
-    use anyterm_core::body_link::LinkStyle;
-    use anyterm_core::props::reference_keys;
-    use anyterm_core::Property;
+    use anyherd_core::body_link::LinkStyle;
+    use anyherd_core::props::reference_keys;
+    use anyherd_core::Property;
     use serde_json::json;
 
     use super::*;

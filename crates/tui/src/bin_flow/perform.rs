@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use anyterm_backend::{Backend, BackendError};
-use anyterm_core::SpaceId;
+use anyherd_backend::{Backend, BackendError};
+use anyherd_core::SpaceId;
 
 use super::restore_log::RestoreLog;
 use super::{backup_before_delete, DeleteReport, RestoreReport, Targets};

@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::{parse_filter, Filter, ObjectId, ObjectType};
+use anyherd_core::{parse_filter, Filter, ObjectId, ObjectType};
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 

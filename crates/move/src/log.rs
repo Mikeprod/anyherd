@@ -91,10 +91,10 @@ pub enum LogError {
     },
 }
 
-/// `$data/anyterm/moves`, where the logs live. `data` is the user's data directory.
+/// `$data/anyherd/moves`, where the logs live. `data` is the user's data directory.
 #[must_use]
 pub fn log_dir(data: &Path) -> PathBuf {
-    data.join("anyterm").join("moves")
+    data.join("anyherd").join("moves")
 }
 
 /// `<started>-<source>-to-<target>.jsonl`, as DESIGN.md section 7 names it.
@@ -329,14 +329,14 @@ mod tests {
     #[test]
     fn the_file_name_follows_the_design() {
         let dir = log_dir(Path::new("/data"));
-        assert!(dir.ends_with("anyterm/moves") || dir.ends_with("anyterm\\moves"));
+        assert!(dir.ends_with("anyherd/moves") || dir.ends_with("anyherd\\moves"));
         assert_eq!(log_file_name(42, "src", "dst"), "42-src-to-dst.jsonl");
         assert_eq!(restore_log_file_name(42, "src"), "42-src-restore.jsonl");
     }
 
     #[test]
     fn a_file_log_appends_and_refuses_to_overwrite() {
-        let dir = std::env::temp_dir().join(format!("anyterm-move-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("anyherd-move-test-{}", std::process::id()));
         let path = dir.join("one.jsonl");
         let _ = fs::remove_dir_all(&dir);
 

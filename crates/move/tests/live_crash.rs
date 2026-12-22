@@ -1,7 +1,7 @@
 //! Live checks of crash recovery (DESIGN.md section 7, "Move log"). A crash between
 //! `copy_intent` and `copy` leaves a copy the log cannot name. The next run adopts
 //! the one matching object, or copies again when none matches. Ignored by default.
-//! Writes only to `ANYTERM_TEST_SPACE` (probe) and `ANYTERM_TARGET_SPACE` (the
+//! Writes only to `ANYHERD_TEST_SPACE` (probe) and `ANYHERD_TARGET_SPACE` (the
 //! object a crashed create would leave); both are named `move-live-crash-<stamp>`
 //! and swept by `Sweep`.
 
@@ -10,10 +10,10 @@ mod common;
 use std::collections::BTreeMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyterm_backend::Backend;
-use anyterm_core::ObjectId;
-use anyterm_move::exec::{self, ExecError};
-use anyterm_move::{input, parse, FileLog, Record};
+use anyherd_backend::Backend;
+use anyherd_core::ObjectId;
+use anyherd_move::exec::{self, ExecError};
+use anyherd_move::{input, parse, FileLog, Record};
 
 use common::{live_backend, Sweep, TestResult};
 
@@ -24,9 +24,9 @@ fn now() -> Result<u64, Failure> {
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn an_unlogged_copy_is_adopted_when_one_object_matches() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -49,7 +49,7 @@ async fn an_unlogged_copy_is_adopted_when_one_object_matches() -> TestResult {
         at: intent_at,
     }];
 
-    let path = std::env::temp_dir().join(format!("anyterm-live-crash-{stamp}.jsonl"));
+    let path = std::env::temp_dir().join(format!("anyherd-live-crash-{stamp}.jsonl"));
     let mut log = FileLog::create(&path)?;
     let report = exec::run(&backend, &mut log, &plan, &roots, &sources, &records, stamp).await?;
     assert_eq!(report.adopted, 1, "the crashed copy is adopted");
@@ -82,9 +82,9 @@ async fn an_unlogged_copy_is_adopted_when_one_object_matches() -> TestResult {
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn an_unlogged_copy_with_no_match_is_copied_again() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -103,7 +103,7 @@ async fn an_unlogged_copy_with_no_match_is_copied_again() -> TestResult {
         at: now()?,
     }];
 
-    let path = std::env::temp_dir().join(format!("anyterm-live-crash-none-{stamp}.jsonl"));
+    let path = std::env::temp_dir().join(format!("anyherd-live-crash-none-{stamp}.jsonl"));
     let mut log = FileLog::create(&path)?;
     let report = exec::run(&backend, &mut log, &plan, &roots, &sources, &records, stamp).await?;
     assert_eq!(report.adopted, 0);
@@ -120,9 +120,9 @@ async fn an_unlogged_copy_with_no_match_is_copied_again() -> TestResult {
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_second_object_of_the_same_name_is_refused_until_confirmed_after_a_crash() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -147,7 +147,7 @@ async fn a_second_object_of_the_same_name_is_refused_until_confirmed_after_a_cra
         at: intent_at,
     }];
 
-    let path = std::env::temp_dir().join(format!("anyterm-live-crash-dup-{stamp}.jsonl"));
+    let path = std::env::temp_dir().join(format!("anyherd-live-crash-dup-{stamp}.jsonl"));
     let mut log = FileLog::create(&path)?;
     let result = exec::run(&backend, &mut log, &plan, &roots, &sources, &records, stamp).await;
     assert!(

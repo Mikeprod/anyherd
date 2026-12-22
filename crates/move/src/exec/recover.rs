@@ -9,7 +9,7 @@ use super::{source_for, Backend, Copyable, ExecError, Journal, ObjectId, Plan, R
 use std::collections::BTreeMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyterm_core::PropertyValue;
+use anyherd_core::PropertyValue;
 
 use crate::log::{self, UnfinishedCopy};
 

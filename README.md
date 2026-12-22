@@ -1,13 +1,13 @@
 <div align="center">
 
-# anyterm
+# anyherd
 
 **A fast, keyboard-driven terminal app for [Anytype](https://anytype.io).**
 Browse, filter, bulk-edit and move objects between spaces, with a dry run and a backup before anything changes.
 
-[![CI](https://github.com/Mikeprod/anyterm/actions/workflows/ci.yml/badge.svg)](https://github.com/Mikeprod/anyterm/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/Mikeprod/anyterm)](https://github.com/Mikeprod/anyterm/releases)
-[![crates.io](https://img.shields.io/crates/v/anyterm)](https://crates.io/crates/anyterm)
+[![CI](https://github.com/Mikeprod/anyherd/actions/workflows/ci.yml/badge.svg)](https://github.com/Mikeprod/anyherd/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/Mikeprod/anyherd)](https://github.com/Mikeprod/anyherd/releases)
+[![crates.io](https://img.shields.io/crates/v/anyherd)](https://crates.io/crates/anyherd)
 ![Anytype API v2](https://img.shields.io/badge/Anytype%20API-v2-5B5BD6)
 ![Rust stable](https://img.shields.io/badge/Rust-stable-DEA584?logo=rust&logoColor=white)
 ![Licence MIT](https://img.shields.io/badge/licence-MIT-green)
@@ -19,13 +19,13 @@ Browse, filter, bulk-edit and move objects between spaces, with a dry run and a 
 
 ---
 
-## Why anyterm
+## Why anyherd
 
 - **Browse** the spaces, types and objects of Anytype in one screen, with a Markdown preview of the selected object.
 - **Filter** with one short syntax, in the app and on the command line: `type:task -archived`.
 - **Select and edit in bulk**: change a property on many objects at once, after a dry run that counts them.
 - **Move safely** between spaces, with the objects each one links to. You review the plan, then choose to move (archive the originals), delete them for good, or only copy.
-- **Script it**: `anyterm list` and `anyterm move` print plain text and read ids from a pipe.
+- **Script it**: `anyherd list` and `anyherd move` print plain text and read ids from a pipe.
 
 ## Preview
 
@@ -77,25 +77,25 @@ You need the **Anytype desktop app** running on the same computer.
 Install from crates.io, with the **Rust toolchain** (stable, from [rustup](https://rustup.rs)):
 
 ```sh
-cargo install anyterm
+cargo install anyherd
 ```
 
-Or download a prebuilt binary from the [latest release](https://github.com/Mikeprod/anyterm/releases). Binaries are published for Linux (x86-64, a static musl build, and ARM), macOS (Intel and Apple silicon) and Windows, with `SHA256SUMS.txt`, a software bill of materials and build provenance attestations.
+Or download a prebuilt binary from the [latest release](https://github.com/Mikeprod/anyherd/releases). Binaries are published for Linux (x86-64, a static musl build, and ARM), macOS (Intel and Apple silicon) and Windows, with `SHA256SUMS.txt`, a software bill of materials and build provenance attestations.
 
-To build from source, clone the repository and run `cargo install --path bin/anyterm`.
+To build from source, clone the repository and run `cargo install --path bin/anyherd`.
 
 ## Quick start
 
 ```sh
-anyterm auth        # approve the request in the Anytype app, then type the 4-digit code
-anyterm             # open the terminal app
+anyherd auth        # approve the request in the Anytype app, then type the 4-digit code
+anyherd             # open the terminal app
 ```
 
 On the command line:
 
 ```sh
-anyterm list --filter "type:task -archived"
-anyterm move --from Work --to Personal --dry-run obj-id-1 obj-id-2
+anyherd list --filter "type:task -archived"
+anyherd move --from Work --to Personal --dry-run obj-id-1 obj-id-2
 ```
 
 Run the move again with `--confirm <N>` (the count the dry run prints) to do it.
@@ -118,13 +118,13 @@ The full list, with the Bin, the review and the copy screen, is in [Keys](docs/u
 
 ## Safe by design
 
-Moving and deleting objects is the risky part, so anyterm is built around it:
+Moving and deleting objects is the risky part, so anyherd is built around it:
 
 - **Dry run first.** A move with no `--confirm` writes nothing. In the app, the review screen shows the whole plan before you continue.
 - **A backup before any copy.** The originals are written to a backup file first. If the backup cannot be written and checked, nothing changes. This cannot be turned off.
 - **Every copy is checked.** Before an original is archived, its copy's name, type, property values and text are compared with it. A mismatch stops the original from being touched.
 - **Archive by default.** Originals go to the source space's Bin, where you can restore them. Deleting for good (`P` in the app, `--permanent` on the command line) needs a typed count.
-- **A log of every run** in the moves folder: `%USERPROFILE%\.local\share\anyterm\moves` on Windows, `$XDG_DATA_HOME/anyterm/moves` (or `~/.local/share/anyterm/moves`) elsewhere.
+- **A log of every run** in the moves folder: `%USERPROFILE%\.local\share\anyherd\moves` on Windows, `$XDG_DATA_HOME/anyherd/moves` (or `~/.local/share/anyherd/moves`) elsewhere.
 - **Secrets stay secret.** The API key is read from the environment or a key file, and it is redacted in logs.
 
 Read [Moving objects between spaces](docs/user/move.md) before your first move, and use a test space.
@@ -145,10 +145,10 @@ Read [Moving objects between spaces](docs/user/move.md) before your first move, 
 
 ## For developers
 
-anyterm is a Cargo workspace. The dependencies point one way, so the UI never talks to Anytype directly:
+anyherd is a Cargo workspace. The dependencies point one way, so the UI never talks to Anytype directly:
 
 ```text
-bin/anyterm  ──►  tui  ──►  move  ──►  backend  ──►  core
+bin/anyherd  ──►  tui  ──►  move  ──►  backend  ──►  core
              └──►  cli  ──►  move  ──►  backend  ──►  core
 ```
 
@@ -159,7 +159,7 @@ bin/anyterm  ──►  tui  ──►  move  ──►  backend  ──►  cor
 | `move` | The move executor, move log, backup, and the copy run |
 | `cli` | The command line as a library: `list`, `move`, `profile`, `auth` |
 | `tui` | The ratatui app: state, update loop, rendering, runtime |
-| `bin/anyterm` | `main.rs`, which wires the CLI and the TUI together |
+| `bin/anyherd` | `main.rs`, which wires the CLI and the TUI together |
 
 ### Build and check
 
@@ -173,7 +173,7 @@ scripts/check.sh                           # or scripts\check.ps1 on Windows: al
 
 Snapshot tests use [insta](https://insta.rs): after an intentional UI change, run `cargo insta review`. Coverage: `scripts/coverage.sh` (needs `cargo-llvm-cov`).
 
-Live integration tests are `#[ignore]`. They need the Anytype desktop app, and `ANYTERM_TEST_SPACE` set to a **scratch** space. They never run in CI and never touch a real space. See [`docs/LIVE-TESTS.md`](docs/LIVE-TESTS.md).
+Live integration tests are `#[ignore]`. They need the Anytype desktop app, and `ANYHERD_TEST_SPACE` set to a **scratch** space. They never run in CI and never touch a real space. See [`docs/LIVE-TESTS.md`](docs/LIVE-TESTS.md).
 
 ### Where to read next
 
@@ -194,4 +194,4 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it cov
 
 ## Licence
 
-anyterm is released under the [MIT licence](LICENSE).
+anyherd is released under the [MIT licence](LICENSE).

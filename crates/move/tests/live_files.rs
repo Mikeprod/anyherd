@@ -1,6 +1,6 @@
 //! Live checks of files (DESIGN.md section 7, steps 3 and 9; `docs/OPEN-QUESTIONS.md` question 2). Ignored
-//! by default. Each test writes only to `ANYTERM_TEST_SPACE` (the source) and
-//! `ANYTERM_TARGET_SPACE` (the copies), and every object it makes carries the marker
+//! by default. Each test writes only to `ANYHERD_TEST_SPACE` (the source) and
+//! `ANYHERD_TARGET_SPACE` (the copies), and every object it makes carries the marker
 //! `files-live-<stamp>`, so the sweep removes it at the end.
 //!
 //! The three tests cover what `live_kinds.rs` does not:
@@ -15,9 +15,9 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyterm_backend::{Backend, HttpBackend};
-use anyterm_core::{mention, ObjectId, SpaceId};
-use anyterm_move::{backup, exec, input, FileLog, Record, SourceAction};
+use anyherd_backend::{Backend, HttpBackend};
+use anyherd_core::{mention, ObjectId, SpaceId};
+use anyherd_move::{backup, exec, input, FileLog, Record, SourceAction};
 use common::{live_backend, Sweep, TestResult};
 
 type Failure = Box<dyn std::error::Error>;
@@ -28,13 +28,13 @@ fn stamp() -> Result<u64, Failure> {
 
 fn log_path(kind: &str, stamp: u64) -> PathBuf {
     std::env::temp_dir()
-        .join(format!("anyterm-live-{kind}-{stamp}"))
+        .join(format!("anyherd-live-{kind}-{stamp}"))
         .join("move.jsonl")
 }
 
 /// The records of a move log.
 fn records_in(path: &Path) -> Result<Vec<Record>, Failure> {
-    Ok(anyterm_move::parse(&std::fs::read_to_string(path)?)?)
+    Ok(anyherd_move::parse(&std::fs::read_to_string(path)?)?)
 }
 
 /// The new id of each copy the log records, by the source id it came from.
@@ -64,9 +64,9 @@ async fn upload(
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_file_mentioned_by_a_task_moves_with_it_and_the_task_points_at_the_copy() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -123,9 +123,9 @@ async fn a_file_mentioned_by_a_task_moves_with_it_and_the_task_points_at_the_cop
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_moved_file_original_is_archived_after_its_copy_verifies() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -177,9 +177,9 @@ async fn a_moved_file_original_is_archived_after_its_copy_verifies() -> TestResu
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn the_bin_backup_of_an_archived_file_holds_its_bytes() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -191,7 +191,7 @@ async fn the_bin_backup_of_an_archived_file_holds_its_bytes() -> TestResult {
     let file = upload(&backend, &source, &format!("{marker}-bin.txt"), &data).await?;
     backend.delete_object(&source, &file, false).await?;
 
-    let folder = std::env::temp_dir().join(format!("anyterm-live-files-bin-{stamp}"));
+    let folder = std::env::temp_dir().join(format!("anyherd-live-files-bin-{stamp}"));
     let path = backup::bin_backup_path(&folder, stamp, &source);
     let result =
         backup::write_bin(&backend, &source, std::slice::from_ref(&file), &path, stamp).await;

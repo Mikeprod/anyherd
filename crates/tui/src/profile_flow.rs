@@ -14,7 +14,7 @@ mod tests;
 pub fn open(state: &mut AppState) {
     if state.profiles.len() < 2 {
         state.notice = Some(
-            "only one profile is configured (default). Add one in a terminal with `anyterm profile add <NAME> --url <URL>`, then restart anyterm"
+            "only one profile is configured (default). Add one in a terminal with `anyherd profile add <NAME> --url <URL>`, then restart anyherd"
                 .to_owned(),
         );
         return;
@@ -99,7 +99,7 @@ fn choose(state: &mut AppState, cursor: usize) {
     }
     if !profile.usable {
         state.notice = Some(format!(
-            "no saved API key for profile {}. Run `anyterm --profile {} auth` first.",
+            "no saved API key for profile {}. Run `anyherd --profile {} auth` first.",
             profile.name, profile.name
         ));
         return;

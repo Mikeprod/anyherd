@@ -1,7 +1,7 @@
 use super::*;
 
 use crate::state::ProfileInfo;
-use anyterm_core::SpaceId;
+use anyherd_core::SpaceId;
 
 fn profile(name: &str, prod: bool, usable: bool) -> ProfileInfo {
     ProfileInfo {
@@ -38,7 +38,7 @@ fn with_one_profile_the_picker_says_why_it_does_not_open() {
     assert!(state.profile_picker.is_none());
     let notice = state.notice.unwrap();
     assert!(notice.contains("(default)"), "{notice}");
-    assert!(notice.contains("anyterm profile add"), "{notice}");
+    assert!(notice.contains("anyherd profile add"), "{notice}");
 }
 
 #[test]
@@ -102,7 +102,7 @@ fn a_profile_without_a_key_is_refused_with_the_command_to_pair_it() {
     press(&mut state, KeyCode::Enter);
     assert!(state.profile_request.is_none());
     let notice = state.notice.unwrap();
-    assert!(notice.contains("anyterm --profile test auth"), "{notice}");
+    assert!(notice.contains("anyherd --profile test auth"), "{notice}");
     assert!(state.profile_picker.is_some(), "the picker stays open");
 }
 
@@ -154,7 +154,7 @@ fn esc_during_the_name_goes_back_to_the_list_and_does_not_switch() {
 #[test]
 fn a_switch_drops_the_old_profile_screen_and_reloads_spaces() {
     let mut state = state_with_profiles();
-    state.selected.insert(anyterm_core::ObjectId::new("o1"));
+    state.selected.insert(anyherd_core::ObjectId::new("o1"));
     state.opened.insert(SpaceId::new("s1"));
     state.review = None;
     state.objects = crate::state::Load::Ready(Vec::new());

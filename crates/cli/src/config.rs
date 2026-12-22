@@ -14,13 +14,13 @@ use anyhow::{anyhow, bail, Context, Result};
 use serde::Deserialize;
 
 /// The first config file, written on the first run. Every value is set in it, so the
-/// file is the one place the values are read from. The key is not in it: `anyterm auth`
+/// file is the one place the values are read from. The key is not in it: `anyherd auth`
 /// saves it.
-pub const NEW_CONFIG: &str = r#"# anyterm configuration. anyterm created this file on its first run.
-# Every value anyterm needs is set here. A missing value stops anyterm with an error
+pub const NEW_CONFIG: &str = r#"# anyherd configuration. anyherd created this file on its first run.
+# Every value anyherd needs is set here. A missing value stops anyherd with an error
 # that names it, so do not delete a line unless you set it again.
 #
-# The API key is not in this file. `anyterm auth` pairs with the Anytype desktop app
+# The API key is not in this file. `anyherd auth` pairs with the Anytype desktop app
 # and saves the key in the key file, next to this file. Until then, a command that
 # needs the key asks you to pair.
 
@@ -29,7 +29,7 @@ pub const NEW_CONFIG: &str = r#"# anyterm configuration. anyterm created this fi
 kind = "http"
 # Where the Anytype desktop app listens. Change it only if Anytype uses another address.
 url = "http://127.0.0.1:31009"
-# The API version anyterm asks for. Change it only if Anytype asks you to.
+# The API version anyherd asks for. Change it only if Anytype asks you to.
 api_version = "2025-11-08"
 # The file the API key is read from and saved to. Unset: `key`, next to this file.
 # key_file = "path/to/key"
@@ -58,7 +58,7 @@ pub fn create_if_missing(path: &Path) -> std::io::Result<bool> {
     Ok(true)
 }
 
-pub const ENV_API_KEY: &str = "ANYTERM_API_KEY";
+pub const ENV_API_KEY: &str = "ANYHERD_API_KEY";
 /// The name of the `[backend]` table. It cannot be used as a `[profiles.<name>]` name.
 pub const DEFAULT_PROFILE: &str = "default";
 
@@ -108,7 +108,7 @@ pub struct Selected {
     pub name: String,
     pub backend: BackendConfig,
     /// True for the profile used without `--profile`. Only it may take its key from
-    /// `ANYTERM_API_KEY`.
+    /// `ANYHERD_API_KEY`.
     pub is_default: bool,
 }
 
@@ -224,9 +224,9 @@ pub fn select(config: &Config, name: Option<&str>) -> Result<Selected> {
     })
 }
 
-/// `$XDG_CONFIG_HOME/anyterm/config.toml`, falling back to `~/.config`.
+/// `$XDG_CONFIG_HOME/anyherd/config.toml`, falling back to `~/.config`.
 pub fn default_path(xdg_config_home: Option<&str>, home: Option<&Path>) -> Option<PathBuf> {
-    anyterm_dir(xdg_config_home, home).map(|dir| dir.join("config.toml"))
+    anyherd_dir(xdg_config_home, home).map(|dir| dir.join("config.toml"))
 }
 
 /// The key file of a profile when `key_file` is unset: `key` for `default`, and
@@ -236,7 +236,7 @@ pub fn default_key_path(
     xdg_config_home: Option<&str>,
     home: Option<&Path>,
 ) -> Option<PathBuf> {
-    anyterm_dir(xdg_config_home, home).map(|dir| {
+    anyherd_dir(xdg_config_home, home).map(|dir| {
         if name == DEFAULT_PROFILE {
             dir.join("key")
         } else {
@@ -245,12 +245,12 @@ pub fn default_key_path(
     })
 }
 
-fn anyterm_dir(xdg_config_home: Option<&str>, home: Option<&Path>) -> Option<PathBuf> {
+fn anyherd_dir(xdg_config_home: Option<&str>, home: Option<&Path>) -> Option<PathBuf> {
     let base = match xdg_config_home.filter(|value| !value.is_empty()) {
         Some(value) => PathBuf::from(value),
         None => home?.join(".config"),
     };
-    Some(base.join("anyterm"))
+    Some(base.join("anyherd"))
 }
 
 /// Expands a leading `~/` to the home directory.
@@ -317,7 +317,7 @@ mod tests {
             url = "http://127.0.0.1:31012"
             api_version = "2025-11-08"
             prod = false
-            key_file = "~/.config/anyterm/key"
+            key_file = "~/.config/anyherd/key"
 
             [ui]
             theme = "dark"
@@ -452,11 +452,11 @@ mod tests {
         let home = Path::new("/home/me");
         assert_eq!(
             default_path(Some("/xdg"), Some(home)).unwrap(),
-            PathBuf::from("/xdg/anyterm/config.toml")
+            PathBuf::from("/xdg/anyherd/config.toml")
         );
         assert_eq!(
             default_path(None, Some(home)).unwrap(),
-            PathBuf::from("/home/me/.config/anyterm/config.toml")
+            PathBuf::from("/home/me/.config/anyherd/config.toml")
         );
         assert_eq!(default_path(Some(""), None), None);
     }
@@ -466,15 +466,15 @@ mod tests {
         let home = Path::new("/home/me");
         assert_eq!(
             default_key_path("default", Some("/xdg"), Some(home)).unwrap(),
-            PathBuf::from("/xdg/anyterm/key")
+            PathBuf::from("/xdg/anyherd/key")
         );
         assert_eq!(
             default_key_path("default", None, Some(home)).unwrap(),
-            PathBuf::from("/home/me/.config/anyterm/key")
+            PathBuf::from("/home/me/.config/anyherd/key")
         );
         assert_eq!(
             default_key_path("prod", Some("/xdg"), Some(home)).unwrap(),
-            PathBuf::from("/xdg/anyterm/key_prod")
+            PathBuf::from("/xdg/anyherd/key_prod")
         );
     }
 
@@ -501,7 +501,7 @@ mod tests {
     #[test]
     fn the_new_config_file_is_written_once_and_never_overwritten() {
         let dir = std::env::temp_dir().join(format!(
-            "anyterm-config-test-{}-{}",
+            "anyherd-config-test-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

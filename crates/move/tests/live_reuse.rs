@@ -1,5 +1,5 @@
 //! Live checks of reuse and of duplicate confirmation. Ignored by default. Writes
-//! only to `ANYTERM_TEST_SPACE` (probes) and `ANYTERM_TARGET_SPACE` (copies); both
+//! only to `ANYHERD_TEST_SPACE` (probes) and `ANYHERD_TARGET_SPACE` (copies); both
 //! are left in place, named `move-live-reuse-<stamp>` or `move-live-dup-<stamp>`.
 
 mod common;
@@ -7,10 +7,10 @@ mod common;
 use std::collections::BTreeMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyterm_backend::Backend;
-use anyterm_core::{ObjectId, PropertyValue};
-use anyterm_move::exec::{self, ExecError};
-use anyterm_move::{input, FileLog};
+use anyherd_backend::Backend;
+use anyherd_core::{ObjectId, PropertyValue};
+use anyherd_move::exec::{self, ExecError};
+use anyherd_move::{input, FileLog};
 
 use common::{live_backend, Sweep, TestResult};
 
@@ -19,9 +19,9 @@ fn stamp() -> Result<u64, Box<dyn std::error::Error>> {
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_second_move_of_the_same_object_reuses_the_copy() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -42,7 +42,7 @@ async fn a_second_move_of_the_same_object_reuses_the_copy() -> TestResult {
     let mut copies = Vec::new();
     for run in 0..2 {
         let (plan, sources) = input::build_plan(&backend, &source, &target, &roots).await?;
-        let path = std::env::temp_dir().join(format!("anyterm-live-reuse-{stamp}-{run}.jsonl"));
+        let path = std::env::temp_dir().join(format!("anyherd-live-reuse-{stamp}-{run}.jsonl"));
         let mut log = FileLog::create(&path)?;
         let report = exec::run(
             &backend,
@@ -63,9 +63,9 @@ async fn a_second_move_of_the_same_object_reuses_the_copy() -> TestResult {
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_same_named_object_in_the_target_is_refused_until_confirmed() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -91,7 +91,7 @@ async fn a_same_named_object_in_the_target_is_refused_until_confirmed() -> TestR
         "both same-named objects are listed"
     );
 
-    let refused_path = std::env::temp_dir().join(format!("anyterm-live-dup-{stamp}-refused.jsonl"));
+    let refused_path = std::env::temp_dir().join(format!("anyherd-live-dup-{stamp}-refused.jsonl"));
     let mut log = FileLog::create(&refused_path)?;
     let refused = exec::run(&backend, &mut log, &plan, &roots, &sources, &[], stamp).await;
     assert!(
@@ -99,7 +99,7 @@ async fn a_same_named_object_in_the_target_is_refused_until_confirmed() -> TestR
         "the run stops before any copy is made: {refused:?}"
     );
 
-    let path = std::env::temp_dir().join(format!("anyterm-live-dup-{stamp}.jsonl"));
+    let path = std::env::temp_dir().join(format!("anyherd-live-dup-{stamp}.jsonl"));
     let mut log = FileLog::create(&path)?;
     let report = exec::run_confirmed(
         &backend,

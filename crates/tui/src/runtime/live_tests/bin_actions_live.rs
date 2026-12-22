@@ -1,21 +1,21 @@
 //! Live checks of the Bin actions `R` (restore) and `D` (permanent delete) against
 //! a running Anytype instance. They write, but only inside the space named by
-//! `ANYTERM_TEST_SPACE` (CLAUDE.md rule 1). They call the functions the screen
+//! `ANYHERD_TEST_SPACE` (CLAUDE.md rule 1). They call the functions the screen
 //! calls (`bin_flow::restore`, `bin_flow::delete_for_good`), not a copy of their loop.
 //!
 //! Run only when asked (docs/LIVE-TESTS.md):
 //!     cargo test --workspace -- --ignored --test-threads=1 bin_actions_live
 //!
-//! Needs `ANYTERM_TEST_SPACE` and `ANYTERM_API_KEY`. Without them the test is skipped if it is unset. Each test creates one probe of type `task`, archives it
+//! Needs `ANYHERD_TEST_SPACE` and `ANYHERD_API_KEY`. Without them the test is skipped if it is unset. Each test creates one probe of type `task`, archives it
 //! itself, and acts only on that probe's id. Cleanup runs even when an assertion
 //! fails, and the result is checked, so no probe stays in the Bin.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
-use anyterm_backend::{ApiKey, Backend, HttpBackend};
-use anyterm_core::{ObjectId, SpaceId};
-use anyterm_move::backup;
+use anyherd_backend::{ApiKey, Backend, HttpBackend};
+use anyherd_core::{ObjectId, SpaceId};
+use anyherd_move::backup;
 use reqwest::{Method, StatusCode};
 use serde_json::{json, Value};
 
@@ -25,7 +25,7 @@ use crate::bin_flow::{delete_for_good, restore, DeleteReport, RestoreReport, Tar
 use crate::runtime::copy_run::unix_seconds;
 
 const VERSION: &str = "2025-11-08";
-const PROBE_PREFIX: &str = "anyterm bin-action probe";
+const PROBE_PREFIX: &str = "anyherd bin-action probe";
 
 /// A probe this run created. The only way to act on an object in these tests is
 /// through a `Probe`, and a `Probe` is only made by `Live::create_probe`, so every
@@ -162,7 +162,7 @@ impl DataHome {
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |elapsed| elapsed.as_nanos());
         let dir = std::env::temp_dir().join(format!(
-            "anyterm-live-bin-{test}-{}-{nanos}",
+            "anyherd-live-bin-{test}-{}-{nanos}",
             std::process::id()
         ));
         let previous = std::env::var_os("XDG_DATA_HOME");
@@ -202,13 +202,13 @@ fn check(ok: bool, what: &str) -> Result<(), String> {
 }
 
 fn api_url() -> String {
-    std::env::var("ANYTERM_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into())
+    std::env::var("ANYHERD_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into())
 }
 
 /// Connects with the variables the test needs. Panics, naming the variable, when
 /// one is unset (`require_env`), so a run without the environment fails.
 fn connect() -> Live {
-    let [space, key] = require_env(["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]);
+    let [space, key] = require_env(["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]);
     Live::connect(api_url(), space, key)
         .unwrap_or_else(|error| panic!("the live client could not start: {error}"))
 }
@@ -283,9 +283,9 @@ fn check_backup(data: &DataHome, space: &SpaceId, id: &ObjectId) -> Result<(), S
 }
 
 #[tokio::test]
-#[ignore = "restores a probe in ANYTERM_TEST_SPACE; needs a running Anytype"]
+#[ignore = "restores a probe in ANYHERD_TEST_SPACE; needs a running Anytype"]
 async fn restore_brings_a_test_archived_probe_out_of_the_bin() {
-    if super::helpers::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if super::helpers::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return;
     }
     let live = connect();
@@ -306,9 +306,9 @@ async fn restore_brings_a_test_archived_probe_out_of_the_bin() {
 }
 
 #[tokio::test]
-#[ignore = "permanently deletes a probe in ANYTERM_TEST_SPACE after a backup; needs a running Anytype"]
+#[ignore = "permanently deletes a probe in ANYHERD_TEST_SPACE after a backup; needs a running Anytype"]
 async fn delete_for_good_backs_up_and_removes_a_test_archived_probe() {
-    if super::helpers::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if super::helpers::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return;
     }
     let live = connect();

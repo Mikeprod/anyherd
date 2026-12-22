@@ -2,10 +2,10 @@ use super::*;
 use crate::review::Review;
 use crate::schema_flow::{SchemaScreen, Stage};
 use crate::state::{AppState, Load, Pane};
-use anyterm_core::plan::Decision;
-use anyterm_core::schema::SchemaStep;
-use anyterm_core::ObjectId;
-use anyterm_core::{ObjectSummary, ObjectType, Space, SpaceId};
+use anyherd_core::plan::Decision;
+use anyherd_core::schema::SchemaStep;
+use anyherd_core::ObjectId;
+use anyherd_core::{ObjectSummary, ObjectType, Space, SpaceId};
 use ratatui::{backend::TestBackend, Terminal};
 use ratatui::{
     layout::Rect,

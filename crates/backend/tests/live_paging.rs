@@ -1,13 +1,13 @@
 //! Live timing and completeness check of the object list paging. It creates
-//! `ANYTERM_BENCH_COUNT` objects (default 101; 500 for the full timing) in `ANYTERM_TEST_SPACE`, reads the
+//! `ANYHERD_BENCH_COUNT` objects (default 101; 500 for the full timing) in `ANYHERD_TEST_SPACE`, reads the
 //! space's list page by page and in one go, prints the timings, then deletes the
 //! objects it made, permanently. It writes, but only inside the scratch space
 //! (CLAUDE.md rule 1).
 //!
 //! Run only when asked:
-//!     cargo test -p anyterm-backend --test live_paging -- --ignored --nocapture
+//!     cargo test -p anyherd-backend --test live_paging -- --ignored --nocapture
 //!
-//! Needs `ANYTERM_API_KEY` and `ANYTERM_TEST_SPACE`. Without them the test is skipped if it is unset. `ANYTERM_BENCH_COUNT` must be at least 101, so the list
+//! Needs `ANYHERD_API_KEY` and `ANYHERD_TEST_SPACE`. Without them the test is skipped if it is unset. `ANYHERD_BENCH_COUNT` must be at least 101, so the list
 //! spans more than one page.
 //!
 //! The test fails when a page is larger than 100, when paging does not end, or when
@@ -19,8 +19,8 @@ use common::skip_unless_set;
 use std::collections::{BTreeMap, HashSet};
 use std::time::Instant;
 
-use anyterm_backend::{ApiKey, Backend, HttpBackend};
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_backend::{ApiKey, Backend, HttpBackend};
+use anyherd_core::{ObjectId, SpaceId};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -38,9 +38,9 @@ const DELETE_ATTEMPTS: u32 = 3;
 
 /// Fails, naming the first variable that is unset.
 fn env_config() -> Result<(String, String, String), String> {
-    let space = required("ANYTERM_TEST_SPACE")?;
-    let key = required("ANYTERM_API_KEY")?;
-    let url = std::env::var("ANYTERM_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
+    let space = required("ANYHERD_TEST_SPACE")?;
+    let key = required("ANYHERD_API_KEY")?;
+    let url = std::env::var("ANYHERD_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
     Ok((url, space, key))
 }
 
@@ -50,15 +50,15 @@ fn required(name: &str) -> Result<String, String> {
 }
 
 fn object_count() -> Result<usize, String> {
-    let count = match std::env::var("ANYTERM_BENCH_COUNT") {
+    let count = match std::env::var("ANYHERD_BENCH_COUNT") {
         Ok(raw) => raw
             .parse()
-            .map_err(|_| format!("ANYTERM_BENCH_COUNT must be a number, got '{raw}'"))?,
+            .map_err(|_| format!("ANYHERD_BENCH_COUNT must be a number, got '{raw}'"))?,
         Err(_) => DEFAULT_COUNT,
     };
     if count < MIN_COUNT {
         return Err(format!(
-            "ANYTERM_BENCH_COUNT is {count}; use at least {MIN_COUNT} so the list spans two pages"
+            "ANYHERD_BENCH_COUNT is {count}; use at least {MIN_COUNT} so the list spans two pages"
         ));
     }
     Ok(count)
@@ -103,7 +103,7 @@ async fn delete_with_retry(
     backend: &HttpBackend,
     space: &SpaceId,
     id: &ObjectId,
-) -> Result<(), anyterm_backend::BackendError> {
+) -> Result<(), anyherd_backend::BackendError> {
     for attempt in 1..DELETE_ATTEMPTS {
         match backend.delete_object(space, id, true).await {
             Ok(()) => return Ok(()),
@@ -192,9 +192,9 @@ fn check_page_size(len: usize) -> Result<(), String> {
 }
 
 #[tokio::test]
-#[ignore = "SLOW (about 2.5 min): writes 101 objects to ANYTERM_TEST_SPACE, paced at 1 write/s; needs a running Anytype"]
+#[ignore = "SLOW (about 2.5 min): writes 101 objects to ANYHERD_TEST_SPACE, paced at 1 write/s; needs a running Anytype"]
 async fn object_list_paging_is_timed_in_the_scratch_space() -> TestResult {
-    if skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (url, space, key) = env_config()?;

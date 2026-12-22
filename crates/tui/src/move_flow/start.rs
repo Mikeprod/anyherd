@@ -2,9 +2,9 @@ use super::*;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use anyterm_core::plan::{Decisions, Graph};
+use anyherd_core::plan::{Decisions, Graph};
 
-use anyterm_core::{ObjectId, Space};
+use anyherd_core::{ObjectId, Space};
 
 use crossterm::event::{KeyCode, KeyEvent};
 

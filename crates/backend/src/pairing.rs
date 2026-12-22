@@ -109,14 +109,14 @@ mod tests {
         });
 
         let pairing = Pairing::new(&base, "2025-11-08").unwrap();
-        assert_eq!(pairing.start("anyterm").await.unwrap(), "c-1");
+        assert_eq!(pairing.start("anyherd").await.unwrap(), "c-1");
         let paired = pairing.finish("c-1", "1234").await.unwrap();
         assert_eq!(paired.grant.permission, "readwrite");
         assert!(paired.grant.all_spaces);
 
         let requests = server.join().unwrap();
         assert!(requests[0].starts_with("POST /v2/auth/challenges HTTP/1.1"));
-        assert!(requests[0].contains(r#"{"app_name":"anyterm"}"#));
+        assert!(requests[0].contains(r#"{"app_name":"anyherd"}"#));
         assert!(requests[1].starts_with("POST /v2/auth/api_keys HTTP/1.1"));
         assert!(requests[1].contains(r#""challenge_id":"c-1""#));
         assert!(requests[1].contains(r#""code":"1234""#));

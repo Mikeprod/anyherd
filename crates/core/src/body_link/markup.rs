@@ -6,7 +6,7 @@ use crate::ObjectId;
 pub(super) const OPEN: &str = "<link object_id=\"";
 pub(super) const CLOSE: &str = "</link>";
 pub(super) const MARKER: &str = "](anytype://object?objectId=";
-pub(super) const TOKEN_PREFIX: &str = "ANYTERM-BODY-LINK-";
+pub(super) const TOKEN_PREFIX: &str = "ANYHERD-BODY-LINK-";
 
 /// How many characters of a block's text are searched for in the markdown.
 pub(super) const ANCHOR_CHARS: usize = 30;

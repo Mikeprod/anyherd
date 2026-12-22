@@ -10,7 +10,7 @@ use ratatui::{
 
 use crate::markdown;
 
-use anyterm_core::ObjectSummary;
+use anyherd_core::ObjectSummary;
 
 use crate::state::{AppState, Detail, Load, Pane};
 

@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something in anyterm does not work as described in the docs
+about: Something in anyherd does not work as described in the docs
 labels: bug
 ---
 
@@ -16,7 +16,7 @@ labels: bug
 
 ## Environment
 
-- anyterm version (`anyterm --version`):
+- anyherd version (`anyherd --version`):
 - Operating system and version:
 - Anytype app version and whether it was the desktop or headless API:
 

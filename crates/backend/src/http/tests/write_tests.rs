@@ -3,8 +3,8 @@ use super::*;
 use std::collections::BTreeMap;
 
 use crate::error::BackendError;
-use anyterm_core::schema::PropertyDef;
-use anyterm_core::{ObjectId, PropertyValue, SpaceId};
+use anyherd_core::schema::PropertyDef;
+use anyherd_core::{ObjectId, PropertyValue, SpaceId};
 
 use serde_json::Value;
 

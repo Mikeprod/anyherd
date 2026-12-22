@@ -3,7 +3,7 @@ use super::*;
 
 use std::fs::{self};
 
-use anyterm_backend::{ApiKey, BackendError, Grant};
+use anyherd_backend::{ApiKey, BackendError, Grant};
 
 use std::io::Cursor;
 
@@ -93,7 +93,7 @@ fn rejected_code_asks_for_a_new_approval() {
 
 #[test]
 fn saved_key_round_trips_and_is_private() {
-    let dir = std::env::temp_dir().join(format!("anyterm-test-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("anyherd-test-{}", std::process::id()));
     let path = dir.join("key");
     let key = ApiKey::new("anytype_test_key").unwrap();
 
@@ -113,7 +113,7 @@ fn saved_key_round_trips_and_is_private() {
 
 #[test]
 fn blank_key_file_counts_as_missing() {
-    let dir = std::env::temp_dir().join(format!("anyterm-blank-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("anyherd-blank-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     let path = dir.join("key");
     fs::write(&path, "  \n").unwrap();

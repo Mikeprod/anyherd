@@ -2,15 +2,15 @@ use super::add_members;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use anyterm_backend::Backend;
+use anyherd_backend::Backend;
 
-use anyterm_core::plan::{Node, Plan};
+use anyherd_core::plan::{Node, Plan};
 
-use anyterm_core::props;
+use anyherd_core::props;
 
-use anyterm_core::{body_link, mention};
+use anyherd_core::{body_link, mention};
 
-use anyterm_core::{ObjectId, PropertyValue, SpaceId};
+use anyherd_core::{ObjectId, PropertyValue, SpaceId};
 
 use crate::exec::{has_markdown_body, Copyable, ExecError, TemplateData};
 

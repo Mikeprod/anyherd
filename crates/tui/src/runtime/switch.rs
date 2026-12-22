@@ -2,7 +2,7 @@
 //! runs on the current profile. Results still queued from that profile are dropped,
 //! so none of them reaches the new profile's screen. Keys and clicks are kept.
 
-use anyterm_backend::Backend;
+use anyherd_backend::Backend;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
 
 use super::backends::Backends;

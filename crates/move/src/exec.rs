@@ -1,16 +1,16 @@
 //! The move executor for objects (DESIGN.md section 7, steps 4, 7 and 8).
 //!
 //! Step 0 (types and properties) runs before this, through
-//! `anyterm_backend::apply_schema_steps`. This module creates the copies, rewrites
+//! `anyherd_backend::apply_schema_steps`. This module creates the copies, rewrites
 //! their links to the copies, and verifies the target. It does not delete
 //! anything here: step 9 (archiving the originals) is `delete.rs`, called only by
 //! `run_and_delete` after verify. Templates are copied by `template_copy.rs`.
 //!
 //! Every record is appended to the journal before the write it describes.
 
-use anyterm_backend::Backend;
-use anyterm_core::plan::Plan;
-use anyterm_core::ObjectId;
+use anyherd_backend::Backend;
+use anyherd_core::plan::Plan;
+use anyherd_core::ObjectId;
 
 use crate::log::Record;
 use crate::{collection_copy, file_copy, query_copy};

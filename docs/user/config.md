@@ -1,21 +1,21 @@
 # Configuration
 
-anyterm creates its configuration file on the first run, in the default location below. The file holds every value anyterm needs, each with a comment that says what it does. anyterm has no built-in values: a value missing from the file stops anyterm with an error that names it. Edit the file to change a value, or to talk to more than one Anytype instance (for example a test instance and a real one). The API key is not in this file: `anyterm auth` saves it in the key file.
+anyherd creates its configuration file on the first run, in the default location below. The file holds every value anyherd needs, each with a comment that says what it does. anyherd has no built-in values: a value missing from the file stops anyherd with an error that names it. Edit the file to change a value, or to talk to more than one Anytype instance (for example a test instance and a real one). The API key is not in this file: `anyherd auth` saves it in the key file.
 
 ## Where the file is
 
 | Platform | Default file |
 |---|---|
-| Windows | `%USERPROFILE%\.config\anyterm\config.toml` |
-| Linux and macOS | `~/.config/anyterm/config.toml`, or `$XDG_CONFIG_HOME/anyterm/config.toml` when that variable is set |
+| Windows | `%USERPROFILE%\.config\anyherd\config.toml` |
+| Linux and macOS | `~/.config/anyherd/config.toml`, or `$XDG_CONFIG_HOME/anyherd/config.toml` when that variable is set |
 
-To use another file, start anyterm with `--config`:
+To use another file, start anyherd with `--config`:
 
 ```sh
-anyterm --config path/to/config.toml
+anyherd --config path/to/config.toml
 ```
 
-If you name a file that does not exist, anyterm stops with an error. If the default file does not exist, anyterm writes it with the values shown in the first-run file, and then uses them. An existing file is never overwritten. If the default file cannot be written, anyterm stops with an error. An empty file, or a file without a value anyterm needs, also stops anyterm with an error that names the table and the value.
+If you name a file that does not exist, anyherd stops with an error. If the default file does not exist, anyherd writes it with the values shown in the first-run file, and then uses them. An existing file is never overwritten. If the default file cannot be written, anyherd stops with an error. An empty file, or a file without a value anyherd needs, also stops anyherd with an error that names the table and the value.
 
 ## One instance: the `[backend]` table
 
@@ -31,9 +31,9 @@ prod = false
 
 | Key | Required | Meaning |
 |---|---|---|
-| `kind` | yes | The only value accepted in this version is `"http"`. Any other value stops anyterm with an error. |
+| `kind` | yes | The only value accepted in this version is `"http"`. Any other value stops anyherd with an error. |
 | `url` | yes | Where the Anytype desktop app listens. Set `http://127.0.0.1:31009` unless Anytype uses another address. |
-| `api_version` | yes | The API version anyterm asks for. Set `2025-11-08` unless Anytype asks you to change it. |
+| `api_version` | yes | The API version anyherd asks for. Set `2025-11-08` unless Anytype asks you to change it. |
 | `prod` | yes | `false` or `true`. `true` marks the profile as the real data. In the app, switching to it asks for its name first. See below. |
 | `key_file` | no | The file the API key is read from and saved to. Unset: `key`, next to the config file. `~/` is expanded. |
 
@@ -63,8 +63,8 @@ prod = true
 Choose a profile on the command line with `--profile`, and switch in the app with `p`:
 
 ```sh
-anyterm --profile test list --filter "type:task"
-anyterm --profile prod auth
+anyherd --profile test list --filter "type:task"
+anyherd --profile prod auth
 ```
 
 `--profile default` means `[backend]`, even when `default_profile` names another profile.
@@ -78,7 +78,7 @@ When a profile has no `key_file`, its key is saved next to the config file:
 | `default` (`[backend]`) | `<config folder>/key` |
 | any other | `<config folder>/key_<name>`, for example `key_test` |
 
-Pair each profile once, with `anyterm --profile <name> auth`. A profile without a saved key is listed in the app, marked `(no key)`, and cannot be switched to until it is paired.
+Pair each profile once, with `anyherd --profile <name> auth`. A profile without a saved key is listed in the app, marked `(no key)`, and cannot be switched to until it is paired.
 
 The app opens every profile that has a saved key when it starts. It does not pair a second one on start-up.
 
@@ -86,7 +86,7 @@ The app opens every profile that has a saved key when it starts. It does not pai
 
 | Variable | Effect |
 |---|---|
-| `ANYTERM_API_KEY` | The API key of the default profile, used before its key file. It does not apply to any other profile, so a profile named with `--profile` always uses its own key file. See [Install and pair](install-and-pair.md). |
+| `ANYHERD_API_KEY` | The API key of the default profile, used before its key file. It does not apply to any other profile, so a profile named with `--profile` always uses its own key file. See [Install and pair](install-and-pair.md). |
 | `XDG_CONFIG_HOME` | Changes the configuration folder on Linux and macOS. |
 | `XDG_DATA_HOME` | Changes the folder for move logs and backups. See [Moving objects between spaces](move.md#where-the-logs-and-backups-are). |
 

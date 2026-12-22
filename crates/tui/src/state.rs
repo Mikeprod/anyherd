@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use ratatui::layout::Rect;
 
-use anyterm_core::{
+use anyherd_core::{
     Filter, ObjectId, ObjectSummary, ObjectType, Property, PropertyValue, SetPlan, Space, SpaceId,
 };
 
@@ -182,7 +182,7 @@ pub struct AppState {
     /// The removed objects the current list load has seen so far.
     pub removed_seen: BTreeSet<ObjectId>,
     /// The label of each object without a name, from the start of its body
-    /// (`anyterm_core::snippet`). Notes have no name in the API.
+    /// (`anyherd_core::snippet`). Notes have no name in the API.
     pub labels: BTreeMap<ObjectId, String>,
     pub selected_object: usize,
     /// The selected object's preview: its description and its body.

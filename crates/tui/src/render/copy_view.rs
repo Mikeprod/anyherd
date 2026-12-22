@@ -8,7 +8,7 @@ use ratatui::{
     Frame,
 };
 
-use anyterm_core::plan::Via;
+use anyherd_core::plan::Via;
 
 use crate::copy_flow::{progress_text, BinReference, CopyAction, CopyScreen, CopyStage};
 
@@ -231,7 +231,7 @@ fn stage_lines(screen: &CopyScreen, count: usize) -> Vec<Line<'static>> {
 
 /// The moved files the target already holds with the same bytes. They are not asked
 /// about: each row says it is held. Empty when there are none (ADR-0037).
-pub(super) fn reused_lines(reused: &[anyterm_move::ReusedFile]) -> Vec<Line<'static>> {
+pub(super) fn reused_lines(reused: &[anyherd_move::ReusedFile]) -> Vec<Line<'static>> {
     let yellow = Style::new().fg(Color::Yellow);
     let mut lines: Vec<Line<'static>> = reused
         .iter()
@@ -256,7 +256,7 @@ pub(super) fn reused_lines(reused: &[anyterm_move::ReusedFile]) -> Vec<Line<'sta
 /// the keys that answer them. With `compare`, what differs from each object they
 /// would sit beside. Empty when there are none.
 pub(super) fn duplicate_lines(
-    duplicates: &[anyterm_move::Duplicate],
+    duplicates: &[anyherd_move::Duplicate],
     confirmed: bool,
     compare: bool,
 ) -> Vec<Line<'static>> {
@@ -299,7 +299,7 @@ pub(super) const COMPARE_LINES: usize = 16;
 
 /// Each duplicate against each object it matches: the values the move sets that
 /// differ, and the body lines that differ. Equal bodies are said so.
-pub(super) fn comparison_lines(duplicates: &[anyterm_move::Duplicate]) -> Vec<Line<'static>> {
+pub(super) fn comparison_lines(duplicates: &[anyherd_move::Duplicate]) -> Vec<Line<'static>> {
     let dim = Style::new().fg(Color::DarkGray);
     let red = Style::new().fg(Color::Red);
     let mut lines = Vec::new();
@@ -335,8 +335,8 @@ pub(super) fn comparison_lines(duplicates: &[anyterm_move::Duplicate]) -> Vec<Li
 /// The comparison of a duplicate with one object it matches. A file has no body to
 /// compare; a same-named file here has other bytes, since same-bytes files are reused.
 fn contents_lines(
-    duplicate: &anyterm_move::Duplicate,
-    existing: &anyterm_move::Candidate,
+    duplicate: &anyherd_move::Duplicate,
+    existing: &anyherd_move::Candidate,
 ) -> Vec<Line<'static>> {
     let dim = Style::new().fg(Color::DarkGray);
     let green = Style::new().fg(Color::Green);
@@ -375,12 +375,12 @@ fn contents_lines(
 /// and the moved template that would replace it. Once every default is answered, one
 /// line per default says what was kept or replaced. Empty when there are none.
 pub(super) fn default_lines(
-    conflicts: &[anyterm_move::DefaultConflict],
-    answers: &[anyterm_move::DefaultDecision],
+    conflicts: &[anyherd_move::DefaultConflict],
+    answers: &[anyherd_move::DefaultDecision],
 ) -> Vec<Line<'static>> {
     let dim = Style::new().fg(Color::DarkGray);
     let green = Style::new().fg(Color::Green);
-    let answer_of = |conflict: &anyterm_move::DefaultConflict| {
+    let answer_of = |conflict: &anyherd_move::DefaultConflict| {
         answers
             .iter()
             .find(|answer| answer.source == conflict.source)
@@ -420,9 +420,9 @@ pub(super) fn default_lines(
 
 /// The first default that waits for its answer, if any: the one the dialog asks about.
 pub(super) fn pending_default_conflict<'a>(
-    conflicts: &'a [anyterm_move::DefaultConflict],
-    answers: &[anyterm_move::DefaultDecision],
-) -> Option<&'a anyterm_move::DefaultConflict> {
+    conflicts: &'a [anyherd_move::DefaultConflict],
+    answers: &[anyherd_move::DefaultDecision],
+) -> Option<&'a anyherd_move::DefaultConflict> {
     conflicts.iter().find(|conflict| {
         !answers
             .iter()
@@ -434,7 +434,7 @@ pub(super) fn pending_default_conflict<'a>(
 /// with what `y` and `n` do. `open` counts the defaults still to answer, this one
 /// included. Nothing is cut to the width.
 pub(super) fn default_dialog_lines(
-    conflict: &anyterm_move::DefaultConflict,
+    conflict: &anyherd_move::DefaultConflict,
     open: usize,
 ) -> Vec<Line<'static>> {
     let dim = Style::new().fg(Color::DarkGray);
@@ -475,8 +475,8 @@ pub(super) fn default_dialog_lines(
 pub(super) fn render_default_dialog(
     frame: &mut Frame,
     area: Rect,
-    conflicts: &[anyterm_move::DefaultConflict],
-    answers: &[anyterm_move::DefaultDecision],
+    conflicts: &[anyherd_move::DefaultConflict],
+    answers: &[anyherd_move::DefaultDecision],
 ) {
     let Some(conflict) = pending_default_conflict(conflicts, answers) else {
         return;
@@ -509,8 +509,8 @@ pub(super) const TEMPLATE_LINES: usize = 12;
 /// and the target's, the values that differ, and the keys that answer it. Once every
 /// template is answered, one line per template says so. Empty when there are none.
 pub(super) fn template_lines(
-    conflicts: &[anyterm_move::TemplateConflict],
-    as_new: &[anyterm_core::ObjectId],
+    conflicts: &[anyherd_move::TemplateConflict],
+    as_new: &[anyherd_core::ObjectId],
 ) -> Vec<Line<'static>> {
     let dim = Style::new().fg(Color::DarkGray);
     let green = Style::new().fg(Color::Green);

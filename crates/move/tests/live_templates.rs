@@ -1,6 +1,6 @@
 //! Live copies of tasks that link to a template through `source_object` (DESIGN.md
 //! section 7, step 5; `docs/OPEN-QUESTIONS.md`, question 12). Ignored by default. Writes only to
-//! `ANYTERM_TEST_SPACE` and `ANYTERM_TARGET_SPACE`. Every object carries the marker
+//! `ANYHERD_TEST_SPACE` and `ANYHERD_TARGET_SPACE`. Every object carries the marker
 //! name. The sweep does not cover templates, so each test deletes its own marked
 //! templates from both spaces before it asserts.
 
@@ -10,11 +10,11 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyterm_backend::{Backend, HttpBackend};
-use anyterm_core::plan::hold_out;
-use anyterm_core::{ObjectId, PropertyValue, SpaceId};
-use anyterm_move::exec::Copyable;
-use anyterm_move::{exec, input, FileLog, Record};
+use anyherd_backend::{Backend, HttpBackend};
+use anyherd_core::plan::hold_out;
+use anyherd_core::{ObjectId, PropertyValue, SpaceId};
+use anyherd_move::exec::Copyable;
+use anyherd_move::{exec, input, FileLog, Record};
 use common::{live_backend, Sweep, TestResult};
 
 type Failure = Box<dyn std::error::Error>;
@@ -25,12 +25,12 @@ fn stamp() -> Result<u64, Failure> {
 
 fn log_path(kind: &str, stamp: u64) -> PathBuf {
     std::env::temp_dir()
-        .join(format!("anyterm-live-{kind}-{stamp}"))
+        .join(format!("anyherd-live-{kind}-{stamp}"))
         .join("move.jsonl")
 }
 
 fn records_in(path: &Path) -> Result<Vec<Record>, Failure> {
-    Ok(anyterm_move::parse(&std::fs::read_to_string(path)?)?)
+    Ok(anyherd_move::parse(&std::fs::read_to_string(path)?)?)
 }
 
 /// The new id of each copy the log records, by the source id it came from.
@@ -135,9 +135,9 @@ async fn read_copied_task(
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_task_moves_with_its_template_and_links_to_the_copy() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -191,9 +191,9 @@ async fn a_task_moves_with_its_template_and_links_to_the_copy() -> TestResult {
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_task_reuses_an_identical_template_in_the_target() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -262,9 +262,9 @@ async fn a_task_reuses_an_identical_template_in_the_target() -> TestResult {
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_held_out_template_is_not_copied_and_the_task_copy_has_no_link() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;

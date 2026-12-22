@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::schema::order_steps;
+use anyherd_core::schema::order_steps;
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 

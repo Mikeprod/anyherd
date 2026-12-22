@@ -1,8 +1,8 @@
 use super::*;
 
-use anyterm_core::SpaceId;
+use anyherd_core::SpaceId;
 
-use anyterm_move::Report;
+use anyherd_move::Report;
 
 use crossterm::event::KeyCode;
 
@@ -62,7 +62,7 @@ pub(super) fn a_result_for_another_target_is_ignored() {
     assert!(state.copy.is_some());
 }
 
-fn report_with_deleted(deleted: Vec<anyterm_core::ObjectId>) -> Report {
+fn report_with_deleted(deleted: Vec<anyherd_core::ObjectId>) -> Report {
     Report {
         backup: None,
         copied: 1,
@@ -83,7 +83,7 @@ pub(super) fn a_finished_run_that_removed_originals_asks_for_a_reload() {
         &mut state,
         SpaceId::new("dst"),
         "/log.jsonl".into(),
-        Ok(report_with_deleted(vec![anyterm_core::ObjectId::new("a")])),
+        Ok(report_with_deleted(vec![anyherd_core::ObjectId::new("a")])),
     );
     assert!(removed, "the source list has lost an object");
 }
@@ -120,7 +120,7 @@ pub(super) fn a_stale_finish_asks_for_no_reload() {
         &mut state,
         SpaceId::new("dst"),
         "/log.jsonl".into(),
-        Ok(report_with_deleted(vec![anyterm_core::ObjectId::new("a")])),
+        Ok(report_with_deleted(vec![anyherd_core::ObjectId::new("a")])),
     );
     assert!(!removed, "no run was in flight");
 }
@@ -131,7 +131,7 @@ pub(super) fn the_source_list_is_reloaded_through_update_when_a_permanent_move_f
     let mut state = running_state();
     update(
         &mut state,
-        Msg::SpacesLoaded(Ok(vec![anyterm_core::Space {
+        Msg::SpacesLoaded(Ok(vec![anyherd_core::Space {
             id: SpaceId::new("src"),
             name: "Work".into(),
         }])),
@@ -141,7 +141,7 @@ pub(super) fn the_source_list_is_reloaded_through_update_when_a_permanent_move_f
         Msg::CopyFinished {
             target: SpaceId::new("dst"),
             log: "/log.jsonl".into(),
-            result: Ok(report_with_deleted(vec![anyterm_core::ObjectId::new("a")])),
+            result: Ok(report_with_deleted(vec![anyherd_core::ObjectId::new("a")])),
         },
     );
     assert!(
@@ -152,24 +152,24 @@ pub(super) fn the_source_list_is_reloaded_through_update_when_a_permanent_move_f
 }
 
 /// The source space, as the list sees it once its spaces have loaded.
-fn work_space() -> anyterm_core::Space {
-    anyterm_core::Space {
+fn work_space() -> anyherd_core::Space {
+    anyherd_core::Space {
         id: SpaceId::new("src"),
         name: "Work".into(),
     }
 }
 
-fn file_type() -> anyterm_core::ObjectType {
-    anyterm_core::ObjectType {
+fn file_type() -> anyherd_core::ObjectType {
+    anyherd_core::ObjectType {
         key: "file".into(),
         name: "File".into(),
     }
 }
 
 /// A file in the source space.
-fn file_summary(id: &str) -> anyterm_core::ObjectSummary {
-    anyterm_core::ObjectSummary {
-        id: anyterm_core::ObjectId::new(id),
+fn file_summary(id: &str) -> anyherd_core::ObjectSummary {
+    anyherd_core::ObjectSummary {
+        id: anyherd_core::ObjectId::new(id),
         space: SpaceId::new("src"),
         name: id.into(),
         type_key: "file".into(),
@@ -190,7 +190,7 @@ pub(super) fn a_filtered_list_drops_the_moved_file_after_the_reload_page_arrives
         Msg::CopyFinished {
             target: SpaceId::new("dst"),
             log: "/log.jsonl".into(),
-            result: Ok(report_with_deleted(vec![anyterm_core::ObjectId::new(
+            result: Ok(report_with_deleted(vec![anyherd_core::ObjectId::new(
                 "moved",
             )])),
         },
@@ -213,7 +213,7 @@ pub(super) fn a_filtered_list_drops_the_moved_file_after_the_reload_page_arrives
             type_key,
             generation,
             offset,
-            result: Ok(anyterm_backend::ObjectPage {
+            result: Ok(anyherd_backend::ObjectPage {
                 items: vec![file_summary("kept")],
                 next: None,
             }),
@@ -230,22 +230,22 @@ pub(super) fn a_filtered_list_drops_the_moved_file_after_the_reload_page_arrives
 }
 
 /// A file-filtered list with `moved` and `kept`, after a permanent move of `moved`.
-fn finished_move_of_a_filtered_file() -> (crate::state::AppState, anyterm_core::ObjectSummary) {
+fn finished_move_of_a_filtered_file() -> (crate::state::AppState, anyherd_core::ObjectSummary) {
     use crate::update::{update, Msg};
     let mut state = running_state();
     update(
         &mut state,
-        Msg::SpacesLoaded(Ok(vec![anyterm_core::Space {
+        Msg::SpacesLoaded(Ok(vec![anyherd_core::Space {
             id: SpaceId::new("src"),
             name: "Work".into(),
         }])),
     );
-    state.type_filter = Some(anyterm_core::ObjectType {
+    state.type_filter = Some(anyherd_core::ObjectType {
         key: "file".into(),
         name: "File".into(),
     });
-    let object = |id: &str| anyterm_core::ObjectSummary {
-        id: anyterm_core::ObjectId::new(id),
+    let object = |id: &str| anyherd_core::ObjectSummary {
+        id: anyherd_core::ObjectId::new(id),
         space: SpaceId::new("src"),
         name: id.into(),
         type_key: "file".into(),
@@ -258,7 +258,7 @@ fn finished_move_of_a_filtered_file() -> (crate::state::AppState, anyterm_core::
         Msg::CopyFinished {
             target: SpaceId::new("dst"),
             log: "/log.jsonl".into(),
-            result: Ok(report_with_deleted(vec![anyterm_core::ObjectId::new(
+            result: Ok(report_with_deleted(vec![anyherd_core::ObjectId::new(
                 "moved",
             )])),
         },
@@ -295,11 +295,11 @@ pub(super) fn a_reload_that_still_lists_the_moved_object_keeps_it_hidden() {
             type_key: Some("file".into()),
             generation,
             offset: 0,
-            result: Ok(anyterm_backend::ObjectPage {
+            result: Ok(anyherd_backend::ObjectPage {
                 items: vec![
                     moved.clone(),
-                    anyterm_core::ObjectSummary {
-                        id: anyterm_core::ObjectId::new("kept"),
+                    anyherd_core::ObjectSummary {
+                        id: anyherd_core::ObjectId::new("kept"),
                         ..moved.clone()
                     },
                 ],
@@ -310,7 +310,7 @@ pub(super) fn a_reload_that_still_lists_the_moved_object_keeps_it_hidden() {
     assert_eq!(listed_names(&state), ["kept"]);
     assert!(state
         .removed_objects
-        .contains(&anyterm_core::ObjectId::new("moved")));
+        .contains(&anyherd_core::ObjectId::new("moved")));
 }
 
 #[test]
@@ -325,9 +325,9 @@ pub(super) fn a_complete_reload_without_the_moved_object_forgets_it() {
             type_key: Some("file".into()),
             generation,
             offset: 0,
-            result: Ok(anyterm_backend::ObjectPage {
-                items: vec![anyterm_core::ObjectSummary {
-                    id: anyterm_core::ObjectId::new("kept"),
+            result: Ok(anyherd_backend::ObjectPage {
+                items: vec![anyherd_core::ObjectSummary {
+                    id: anyherd_core::ObjectId::new("kept"),
                     ..moved
                 }],
                 next: None,

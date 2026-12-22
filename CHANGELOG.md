@@ -1,10 +1,14 @@
 # Changelog
 
-All notable changes to anyterm are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+All notable changes to anyherd are recorded here. It was called anyterm before version 0.2.0, and the older entries keep that name. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
 Add entries under `## [Unreleased]` as changes merge. `scripts/release.ps1` moves that section under the new version when you cut a release, and the release workflow publishes that section as the release notes.
 
 ## [Unreleased]
+
+### Changed
+
+- **Breaking:** anyterm is now called **anyherd**. The command is `anyherd`, the crates.io package is `anyherd` and the variable for the key is `ANYHERD_API_KEY`. The configuration and key folder is now `~/.config/anyherd`, and the move logs and backups are in `~/.local/share/anyherd`. anyherd does not read the old folders: move them once, before the first run. See [Coming from anyterm](docs/user/install-and-pair.md#coming-from-anyterm).
 
 ## [0.1.0-rc.1] - 2026-12-21
 

@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::{ObjectId, Space, SpaceId};
+use anyherd_core::{ObjectId, Space, SpaceId};
 
 use ratatui::{backend::TestBackend, Terminal};
 
@@ -25,7 +25,7 @@ pub(super) fn snapshot_move_target_picker() {
 
 #[test]
 pub(super) fn snapshot_review_list() {
-    use anyterm_core::plan::{Graph, Node, Request};
+    use anyherd_core::plan::{Graph, Node, Request};
 
     let node = |id: &str, space: &str, refs: &[&str]| Node {
         id: ObjectId::new(id),
@@ -63,7 +63,7 @@ pub(super) fn snapshot_help_overlay() {
 #[test]
 pub(super) fn snapshot_bulk_dry_run() {
     use crate::state::{BulkEdit, BulkStage};
-    use anyterm_core::{PlanRow, PropertyValue, SetPlan};
+    use anyherd_core::{PlanRow, PropertyValue, SetPlan};
 
     let mut state = loaded();
     state.bulk = Some(BulkEdit {
@@ -95,7 +95,7 @@ pub(super) fn snapshot_bulk_dry_run() {
 #[test]
 pub(super) fn snapshot_bulk_picker() {
     use crate::state::{BulkEdit, BulkStage};
-    use anyterm_core::Property;
+    use anyherd_core::Property;
 
     let property = |key: &str, name: &str, format: &str| Property {
         key: key.into(),
@@ -175,7 +175,7 @@ pub(super) fn snapshot_move_log_list() {
 #[test]
 pub(super) fn snapshot_move_log_records() {
     use crate::log_flow::{LogScreen, OpenLog};
-    use anyterm_move::log::Record;
+    use anyherd_move::log::Record;
     let mut state = loaded();
     state.log = Some(LogScreen {
         list: Load::Loading,
@@ -248,8 +248,8 @@ pub(super) fn snapshot_schema_approval() {
                             key: "task".into(),
                             name: "Task".into(),
                             properties: vec![
-                                anyterm_core::schema::PropertyDef::new("done", "checkbox"),
-                                anyterm_core::schema::PropertyDef::new("due", "date"),
+                                anyherd_core::schema::PropertyDef::new("done", "checkbox"),
+                                anyherd_core::schema::PropertyDef::new("due", "date"),
                             ],
                             plural_name: None,
                         },

@@ -1,4 +1,4 @@
-# CLAUDE.md: anyterm
+# CLAUDE.md: anyherd
 
 Terminal UI for Anytype: browse, filter, select, bulk-edit, and move objects between spaces with their dependencies.
 
@@ -35,11 +35,11 @@ scripts/coverage.ps1                        # line coverage (needs cargo-llvm-co
 scripts/coverage.sh                         # the same, for bash or zsh (--no-html skips the HTML report)
 ```
 
-Live integration tests are `#[ignore]` and need `ANYTERM_TEST_SPACE` (a scratch space) and a running Anytype instance. Run them only when the user asks, and follow `docs/LIVE-TESTS.md` for the setup (`scripts/live-env.ps1` and `scripts/live-fixtures.ps1` in PowerShell, `scripts/live-env.sh` and `scripts/live-fixtures.sh` in bash or zsh).
+Live integration tests are `#[ignore]` and need `ANYHERD_TEST_SPACE` (a scratch space) and a running Anytype instance. Run them only when the user asks, and follow `docs/LIVE-TESTS.md` for the setup (`scripts/live-env.ps1` and `scripts/live-fixtures.ps1` in PowerShell, `scripts/live-env.sh` and `scripts/live-fixtures.sh` in bash or zsh).
 
 ## Hard rules
 
-1. **Never touch a real space in tests or during development.** Integration tests may only use the space named in `ANYTERM_TEST_SPACE`. If that variable is unset, skip the test.
+1. **Never touch a real space in tests or during development.** Integration tests may only use the space named in `ANYHERD_TEST_SPACE`. If that variable is unset, skip the test.
 2. **Never delete source objects without a passing verify** in the same run. The executor must check this in code, not only in the UI.
 3. **Dry run is the default** for every bulk action. Do not add a path that skips the plan.
 4. **No IO in `core` or in `update`/`render`.** The planner, filter parser and TUI state logic must stay pure so they can be tested without a backend.
@@ -57,7 +57,7 @@ Live integration tests are `#[ignore]` and need `ANYTERM_TEST_SPACE` (a scratch 
 - Amend, do not pile up. When a commit that is not yet merged needs a correction (a missed file, a typo, a wrong description, a failing check), change that commit instead of adding a new commit that edits the same content. Amend the last commit with `git commit --amend`. For an older commit, use `git commit --fixup=<sha>` and then `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash <base>`. Reword the message when the description no longer matches the change. Each commit must still hold one logical change after the edit. Rewrite history only on your own feature branch, push it with `git push --force-with-lease`, and never rewrite `main`. A correction that belongs to a separate change still gets its own commit.
 - Keep functions small. If a function needs a comment to explain what it does, rename it.
 - Comments carry no dates. Dates of decisions and observations go in `docs/adr` or `docs/API-NOTES.md`. Mention an ADR in a comment only when the behaviour is unexpected for a developer and the ADR explains why it is that way.
-- Changelog: any change a user of anyterm would notice (a feature, a fix, a changed key, flag, config key or message, a removal) adds an entry under `## [Unreleased]` in `CHANGELOG.md` in the same change. Docs-only, CI-only and internal refactors do not need one. Write the entry for a user, not for the reviewer. CI fails a pull request that does not touch `CHANGELOG.md` unless it has the `no-changelog` label. See `docs/RELEASE.md`.
+- Changelog: any change a user of anyherd would notice (a feature, a fix, a changed key, flag, config key or message, a removal) adds an entry under `## [Unreleased]` in `CHANGELOG.md` in the same change. Docs-only, CI-only and internal refactors do not need one. Write the entry for a user, not for the reviewer. CI fails a pull request that does not touch `CHANGELOG.md` unless it has the `no-changelog` label. See `docs/RELEASE.md`.
 - Branches: every fix or feature starts on its own branch cut from the latest `main`. Never commit on `main` directly. Name the branch by type and topic, for example `fix/<topic>` or `feat/<topic>`. Merge it back into `main` through a pull request.
 
 ## Workflow for each milestone
@@ -73,7 +73,7 @@ Live integration tests are `#[ignore]` and need `ANYTERM_TEST_SPACE` (a scratch 
 ## Documentation
 
 - When a new feature is implemented and its tests pass, the user docs in `docs/user/` (and `README.md` if it mentions the feature) must describe it in the same change: keys, CLI flags, config keys, messages and paths, as the code now does.
-- Check the docs against the code, not the design. Take key names from `crates/tui/src/render/help.rs` and the key handlers, flags from `anyterm --help`, and messages from the source that prints them.
+- Check the docs against the code, not the design. Take key names from `crates/tui/src/render/help.rs` and the key handlers, flags from `anyherd --help`, and messages from the source that prints them.
 - A part whose manual check is still open (the V1 open items in `docs/ROADMAP.md`) gets a status note in the user doc, as `docs/user/tui.md` does for the log viewer.
 - Do not document a config key or feature the code does not read or build.
 - Run the link and anchor check on the user docs before reporting the change as done.
@@ -82,8 +82,8 @@ Live integration tests are `#[ignore]` and need `ANYTERM_TEST_SPACE` (a scratch 
 
 When the user asks to check move logs, backups or Bin-restore logs, go straight to the folder below. Do not search the disk or the repo for them.
 
-- Windows: `%USERPROFILE%\.local\share\anyterm\` (`moves\` for move logs, `backups\` for backups).
-- Linux and macOS: `$XDG_DATA_HOME/anyterm/` when set, otherwise `~/.local/share/anyterm/`.
+- Windows: `%USERPROFILE%\.local\share\anyherd\` (`moves\` for move logs, `backups\` for backups).
+- Linux and macOS: `$XDG_DATA_HOME/anyherd/` when set, otherwise `~/.local/share/anyherd/`.
 
 The folder is documented in `docs/user/move.md` ("Where the logs and backups are"). Read that section only if the folder is missing or empty.
 

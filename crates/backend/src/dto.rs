@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use anyterm_core::{ObjectId, ObjectSummary, ObjectType, Property, PropertyValue, Space, SpaceId};
+use anyherd_core::{ObjectId, ObjectSummary, ObjectType, Property, PropertyValue, Space, SpaceId};
 use serde::Deserialize;
 use serde_json::Value;
 #[cfg(test)]
@@ -51,7 +51,7 @@ pub fn defined_keys(document: &Value) -> Vec<String> {
 }
 
 /// The key and format of each property a type defines (`type_settings.property_definitions`).
-pub fn defined_properties(document: &Value) -> Vec<anyterm_core::schema::PropertyDef> {
+pub fn defined_properties(document: &Value) -> Vec<anyherd_core::schema::PropertyDef> {
     document["type_settings"]["property_definitions"]
         .as_array()
         .into_iter()
@@ -59,7 +59,7 @@ pub fn defined_properties(document: &Value) -> Vec<anyterm_core::schema::Propert
         .filter_map(|entry| {
             let key = entry["property"].as_str()?;
             let format = entry["format"].as_str()?;
-            let definition = anyterm_core::schema::PropertyDef::new(key, format);
+            let definition = anyherd_core::schema::PropertyDef::new(key, format);
             Some(match entry["section"].as_str() {
                 Some(section) => definition.with_section(section),
                 None => definition,

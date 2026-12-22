@@ -1,17 +1,17 @@
 use super::*;
 
-use anyterm_backend::Backend;
+use anyherd_backend::Backend;
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
-use anyterm_backend::{ApiKey, HttpBackend};
+use anyherd_backend::{ApiKey, HttpBackend};
 
 use super::{copy_objects, unix_seconds};
 
 #[tokio::test]
 #[ignore = "writes a type, a property and objects to the scratch spaces; needs a running Anytype"]
 pub(super) async fn the_approval_creates_the_missing_type_and_property_and_then_copies() {
-    if super::helpers::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if super::helpers::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return;
     }
     let (url, key, source, target) = schema_env();
@@ -33,7 +33,7 @@ pub(super) async fn the_approval_creates_the_missing_type_and_property_and_then_
                 &source,
                 &type_key,
                 "Move live type",
-                std::slice::from_ref(&anyterm_core::schema::PropertyDef::new(&prop, "date")),
+                std::slice::from_ref(&anyherd_core::schema::PropertyDef::new(&prop, "date")),
                 None,
             )
             .await
@@ -94,7 +94,7 @@ async fn create_clash_fixtures(
             source,
             type_key,
             "Move live clash",
-            std::slice::from_ref(&anyterm_core::schema::PropertyDef::new(prop, "date")),
+            std::slice::from_ref(&anyherd_core::schema::PropertyDef::new(prop, "date")),
             None,
         )
         .await
@@ -108,7 +108,7 @@ async fn create_clash_fixtures(
             target,
             type_key,
             "Move live clash",
-            std::slice::from_ref(&anyterm_core::schema::PropertyDef::new(prop, "text")),
+            std::slice::from_ref(&anyherd_core::schema::PropertyDef::new(prop, "text")),
             None,
         )
         .await
@@ -139,7 +139,7 @@ async fn create_clash_fixtures(
 #[tokio::test]
 #[ignore = "writes a type, a property and objects to the scratch spaces; needs a running Anytype"]
 pub(super) async fn a_clashing_type_is_held_out_and_the_rest_is_copied() {
-    if super::helpers::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if super::helpers::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return;
     }
     let (url, key, source, target) = schema_env();
@@ -169,21 +169,21 @@ pub(super) async fn a_clashing_type_is_held_out_and_the_rest_is_copied() {
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 pub(super) async fn the_copy_from_the_plan_writes_the_copy_and_its_log() {
     if super::helpers::skip_unless_set(&[
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_TARGET_SPACE",
-        "ANYTERM_API_KEY",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_TARGET_SPACE",
+        "ANYHERD_API_KEY",
     ]) {
         return;
     }
     let [source, target, key] = require_env([
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_TARGET_SPACE",
-        "ANYTERM_API_KEY",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_TARGET_SPACE",
+        "ANYHERD_API_KEY",
     ]);
-    let url = std::env::var("ANYTERM_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
+    let url = std::env::var("ANYHERD_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
     let client = reqwest::Client::new();
     let backend = HttpBackend::new(&url, VERSION, &ApiKey::new(key.clone()).unwrap()).unwrap();
     let (source_id, target_id) = (SpaceId::new(source.clone()), SpaceId::new(target.clone()));
@@ -191,7 +191,7 @@ pub(super) async fn the_copy_from_the_plan_writes_the_copy_and_its_log() {
     let _data = own_data_home("copy").await;
     let probe = create_probe(&client, &url, &source, &key, "copy flow probe").await;
     let roots = std::slice::from_ref(&probe);
-    let (plan, _) = anyterm_move::input::build_plan(&backend, &source_id, &target_id, roots)
+    let (plan, _) = anyherd_move::input::build_plan(&backend, &source_id, &target_id, roots)
         .await
         .unwrap();
     let (log, result) = copy_objects(
@@ -202,7 +202,7 @@ pub(super) async fn the_copy_from_the_plan_writes_the_copy_and_its_log() {
         &[],
         &Default::default(),
         unix_seconds(),
-        anyterm_move::SourceAction::Keep,
+        anyherd_move::SourceAction::Keep,
         &mut |_: usize, _: usize| {},
     )
     .await;
@@ -213,11 +213,11 @@ pub(super) async fn the_copy_from_the_plan_writes_the_copy_and_its_log() {
     let copies: Vec<ObjectId> = if result.is_ok() {
         std::fs::read_to_string(&log)
             .ok()
-            .and_then(|text| anyterm_move::log::parse(&text).ok())
+            .and_then(|text| anyherd_move::log::parse(&text).ok())
             .unwrap_or_default()
             .iter()
             .filter_map(|record| match record {
-                anyterm_move::log::Record::Copy { new, .. } => Some(ObjectId::new(new.clone())),
+                anyherd_move::log::Record::Copy { new, .. } => Some(ObjectId::new(new.clone())),
                 _ => None,
             })
             .collect()

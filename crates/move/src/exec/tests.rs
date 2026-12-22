@@ -2,19 +2,19 @@ use super::*;
 
 use std::collections::BTreeMap;
 
-use anyterm_backend::BackendError;
+use anyherd_backend::BackendError;
 
-use anyterm_core::mention::Mention;
+use anyherd_core::mention::Mention;
 
-use anyterm_core::plan::Plan;
+use anyherd_core::plan::Plan;
 
-use anyterm_core::{ObjectId, PropertyValue, SpaceId};
+use anyherd_core::{ObjectId, PropertyValue, SpaceId};
 
 use crate::log::Record;
 
 use std::sync::Mutex;
 
-use anyterm_core::plan::Node;
+use anyherd_core::plan::Node;
 
 mod backup_tests;
 mod block_copy_tests;
@@ -96,7 +96,7 @@ fn source_with_mentions(value: &str, mentions: &[(&str, &str)]) -> Copyable {
     // The block read returns each mention with its markup in the text.
     let marked: Vec<String> = mentions
         .iter()
-        .map(|(object, text)| anyterm_core::mention::markup(&id(object), text))
+        .map(|(object, text)| anyherd_core::mention::markup(&id(object), text))
         .collect();
     copy.blocks = vec![serde_json::json!({
         "type": "paragraph",
@@ -144,9 +144,9 @@ struct FakeState {
     /// The targets of each object's `link` blocks, in the order they were added.
     links: BTreeMap<ObjectId, Vec<ObjectId>>,
     /// The style of each source link block, by source object and target.
-    link_styles: BTreeMap<ObjectId, BTreeMap<ObjectId, anyterm_core::body_link::LinkStyle>>,
+    link_styles: BTreeMap<ObjectId, BTreeMap<ObjectId, anyherd_core::body_link::LinkStyle>>,
     /// The style each body link was placed with, in order.
-    placed_styles: Vec<anyterm_core::body_link::LinkStyle>,
+    placed_styles: Vec<anyherd_core::body_link::LinkStyle>,
     /// The blocks each object was written with, in order, as given.
     written: BTreeMap<ObjectId, Vec<serde_json::Value>>,
     /// The emoji icon each copy was given, by copy id.

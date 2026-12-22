@@ -2,15 +2,15 @@ use super::*;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use anyterm_core::plan::{Decisions, Graph};
+use anyherd_core::plan::{Decisions, Graph};
 
 use crate::review::Review;
 
 use super::setup::advance;
 
-use anyterm_core::plan::{Decision, Node, Via};
+use anyherd_core::plan::{Decision, Node, Via};
 
-use anyterm_core::{ObjectId, Space, SpaceId};
+use anyherd_core::{ObjectId, Space, SpaceId};
 
 use crossterm::event::{KeyCode, KeyEvent};
 
@@ -18,7 +18,7 @@ use crate::state::AppState;
 
 use crate::update::Cmd;
 
-use anyterm_core::ObjectSummary;
+use anyherd_core::ObjectSummary;
 use crossterm::event::KeyModifiers;
 
 fn oid(s: &str) -> ObjectId {

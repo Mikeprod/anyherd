@@ -1,8 +1,8 @@
 use super::*;
 
-use anyterm_core::schema::SchemaStep;
+use anyherd_core::schema::SchemaStep;
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
 use crossterm::event::{KeyCode, KeyEvent};
 
@@ -12,7 +12,7 @@ use crate::state::AppState;
 
 use crossterm::event::KeyModifiers;
 
-use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
+use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
 mod approval_tests;
 mod creation_tests;
 

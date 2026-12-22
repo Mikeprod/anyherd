@@ -2,13 +2,13 @@ use super::{read_copyable, reference_keys};
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use anyterm_backend::Backend;
+use anyherd_backend::Backend;
 
-use anyterm_core::plan::{
+use anyherd_core::plan::{
     self, Decision, Decisions, Graph, MissingPolicy, Node, Plan, Request, Via,
 };
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
 use crate::exec::{Copyable, ExecError};
 
@@ -205,7 +205,7 @@ pub async fn links_of<B: Backend>(
     links.extend(body_links.into_iter().map(|target| (target, Via::BodyLink)));
     let blocks = backend.object_blocks(space, id).await?;
     links.extend(
-        anyterm_backend::file_block_targets(&blocks)
+        anyherd_backend::file_block_targets(&blocks)
             .into_iter()
             .map(|target| (target, Via::FileBlock)),
     );
@@ -227,7 +227,7 @@ pub async fn links_of<B: Backend>(
 pub fn vias_of(copy: &Copyable) -> Vec<(ObjectId, Via)> {
     let mut links = Vec::new();
     links.extend(
-        anyterm_backend::file_block_targets(&copy.blocks)
+        anyherd_backend::file_block_targets(&copy.blocks)
             .into_iter()
             .map(|target| (target, Via::FileBlock)),
     );
@@ -260,6 +260,6 @@ pub(super) fn outgoing(copy: &Copyable) -> Vec<ObjectId> {
         .chain(copy.members.iter())
         .cloned()
         .collect();
-    refs.extend(anyterm_backend::file_block_targets(&copy.blocks));
+    refs.extend(anyherd_backend::file_block_targets(&copy.blocks));
     refs
 }

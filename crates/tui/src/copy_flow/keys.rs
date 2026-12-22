@@ -1,8 +1,8 @@
 use super::*;
 
-use anyterm_core::ObjectId;
+use anyherd_core::ObjectId;
 
-use anyterm_move::DefaultDecision;
+use anyherd_move::DefaultDecision;
 
 use crossterm::event::{KeyCode, KeyEvent};
 

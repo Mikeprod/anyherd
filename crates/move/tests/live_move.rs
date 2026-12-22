@@ -1,6 +1,6 @@
 //! Live move of linked tasks from the scratch space to the target scratch space.
-//! Ignored by default. Writes only to `ANYTERM_TEST_SPACE` (create) and
-//! `ANYTERM_TARGET_SPACE` (copies), and leaves the source objects in place:
+//! Ignored by default. Writes only to `ANYHERD_TEST_SPACE` (create) and
+//! `ANYHERD_TARGET_SPACE` (copies), and leaves the source objects in place:
 //! deleting the source is milestone M6.
 
 mod common;
@@ -8,9 +8,9 @@ mod common;
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyterm_backend::{plan_type_creation, Backend, HttpBackend};
-use anyterm_core::{ObjectId, PropertyValue, SpaceId};
-use anyterm_move::{exec, input, FileLog, Record};
+use anyherd_backend::{plan_type_creation, Backend, HttpBackend};
+use anyherd_core::{ObjectId, PropertyValue, SpaceId};
+use anyherd_move::{exec, input, FileLog, Record};
 
 use common::{live_backend, Sweep, TestResult};
 
@@ -34,9 +34,9 @@ async fn create_task(
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn moves_linked_tasks_from_the_scratch_space_to_the_target() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -69,14 +69,14 @@ async fn moves_linked_tasks_from_the_scratch_space_to_the_target() -> TestResult
         "step 0 would change the target: {steps:?}"
     );
 
-    let dir = std::env::temp_dir().join(format!("anyterm-live-move-{stamp}"));
+    let dir = std::env::temp_dir().join(format!("anyherd-live-move-{stamp}"));
     let path = dir.join("move.jsonl");
     let mut log = FileLog::create(&path)?;
     let report = exec::run(&backend, &mut log, &plan, &roots, &sources, &[], stamp).await?;
     println!("move log: {}", path.display());
     println!("report: {report:?}");
 
-    let records = anyterm_move::parse(&std::fs::read_to_string(&path)?)?;
+    let records = anyherd_move::parse(&std::fs::read_to_string(&path)?)?;
     assert!(records
         .iter()
         .any(|r| matches!(r, Record::Verify { passed: true, .. })));

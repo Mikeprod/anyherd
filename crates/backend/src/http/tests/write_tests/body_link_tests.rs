@@ -1,7 +1,7 @@
 use super::*;
 
-use anyterm_core::body_link::LinkStyle;
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::body_link::LinkStyle;
+use anyherd_core::{ObjectId, SpaceId};
 
 use serde_json::{json, Value};
 
@@ -16,7 +16,7 @@ pub(super) async fn place_body_link_inserts_the_link_before_the_token_and_delete
             vec![
                 (
                     200,
-                    r#"{"id":"o1","blocks":[{"id":"p1","type":"paragraph","text":"Intro"},{"id":"t1","type":"paragraph","text":"ANYTERM-BODY-LINK-0"}]}"#,
+                    r#"{"id":"o1","blocks":[{"id":"p1","type":"paragraph","text":"Intro"},{"id":"t1","type":"paragraph","text":"ANYHERD-BODY-LINK-0"}]}"#,
                 ),
                 (200, r#"{"etag":"e1","diff_stats":{},"warnings":[]}"#),
             ],
@@ -27,7 +27,7 @@ pub(super) async fn place_body_link_inserts_the_link_before_the_token_and_delete
         .place_body_link(
             &SpaceId::new("s1"),
             &ObjectId::new("o1"),
-            "ANYTERM-BODY-LINK-0",
+            "ANYHERD-BODY-LINK-0",
             &ObjectId::new("t2"),
             &LinkStyle::default(),
         )
@@ -57,7 +57,7 @@ pub(super) async fn place_body_link_sends_the_card_style_the_source_block_had() 
             vec![
                 (
                     200,
-                    r#"{"id":"o1","blocks":[{"id":"t1","type":"paragraph","text":"ANYTERM-BODY-LINK-0"}]}"#,
+                    r#"{"id":"o1","blocks":[{"id":"t1","type":"paragraph","text":"ANYHERD-BODY-LINK-0"}]}"#,
                 ),
                 (200, r#"{"etag":"e1","diff_stats":{},"warnings":[]}"#),
             ],
@@ -72,7 +72,7 @@ pub(super) async fn place_body_link_sends_the_card_style_the_source_block_had() 
         .place_body_link(
             &SpaceId::new("s1"),
             &ObjectId::new("o1"),
-            "ANYTERM-BODY-LINK-0",
+            "ANYHERD-BODY-LINK-0",
             &ObjectId::new("t2"),
             &style,
         )
@@ -105,7 +105,7 @@ pub(super) async fn place_body_link_does_nothing_when_the_link_is_already_there(
         .place_body_link(
             &SpaceId::new("s1"),
             &ObjectId::new("o1"),
-            "ANYTERM-BODY-LINK-0",
+            "ANYHERD-BODY-LINK-0",
             &ObjectId::new("t2"),
             &LinkStyle::default(),
         )
@@ -127,7 +127,7 @@ pub(super) async fn place_body_link_refuses_when_there_is_no_token_and_no_link()
         .place_body_link(
             &SpaceId::new("s1"),
             &ObjectId::new("o1"),
-            "ANYTERM-BODY-LINK-0",
+            "ANYHERD-BODY-LINK-0",
             &ObjectId::new("t2"),
             &LinkStyle::default(),
         )

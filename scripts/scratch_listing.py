@@ -18,20 +18,20 @@ import urllib.request
 
 def load_spaces():
     """The two scratch spaces as {id: name}, from the live environment."""
-    source = os.environ.get("ANYTERM_TEST_SPACE")
-    target = os.environ.get("ANYTERM_TARGET_SPACE")
+    source = os.environ.get("ANYHERD_TEST_SPACE")
+    target = os.environ.get("ANYHERD_TARGET_SPACE")
     if not source or not target:
         sys.exit("Load the live environment first: . ./scripts/live-env.sh")
     return {
-        source: os.environ.get("ANYTERM_TEST_SPACE_NAME", "anyterm-test-source"),
-        target: os.environ.get("ANYTERM_TARGET_SPACE_NAME", "anyterm-test-target"),
+        source: os.environ.get("ANYHERD_TEST_SPACE_NAME", "anyterm-test-source"),
+        target: os.environ.get("ANYHERD_TARGET_SPACE_NAME", "anyterm-test-target"),
     }
 
 
-BASE = os.environ.get("ANYTERM_URL", "http://127.0.0.1:31009").rstrip("/")
+BASE = os.environ.get("ANYHERD_URL", "http://127.0.0.1:31009").rstrip("/")
 SPACES = load_spaces()
-KEY = os.environ.get("ANYTERM_API_KEY") or open(
-    os.path.expanduser("~/.config/anyterm/key"), encoding="utf-8"
+KEY = os.environ.get("ANYHERD_API_KEY") or open(
+    os.path.expanduser("~/.config/anyherd/key"), encoding="utf-8"
 ).read().strip()
 HEADERS = {"Authorization": "Bearer " + KEY, "Anytype-Version": "2025-11-08"}
 

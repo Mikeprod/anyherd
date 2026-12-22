@@ -1,4 +1,4 @@
-# anyterm roadmap
+# anyherd roadmap
 
 This file is the plan and its status. It says what is done, what is waiting, and what
 has not run live yet. It does not decide anything: decisions are in `docs/adr/`, and the
@@ -57,7 +57,7 @@ These must close before V1 is released. Each row names where its decision lives.
 | Mixed selection move run | Done | Run by hand 2026-12-20. One task and one file, selected together and moved to the target scratch space in one run: both copied, and the copy screen counts add up |
 | Move log of a run | Done | Checked 2026-12-20 on `1797793971-lj6qsa-to-stoaya.jsonl`: `plan` first, `copy_intent` and `copy` for the file and the task, `verify` with `"passed":true`. The file's copy id and the task's copy id are both in `stoaya` |
 | Branch merge | Done | The CI and release work merged into `main` (2026-12-20), the last change before the v1 release (ADR-0033). Its conflicts in `.gitattributes`, `CLAUDE.md`, `README.md` and `docs/DESIGN.md` were resolved in that merge. Merged work branches were deleted (2026-12-20) |
-| Crate responsibilities: CLI split | Done | Phase 2 of `docs/SPLIT-ROADMAP.md`, merged into `main` by fast-forward. The command line is in `crates/cli` and does not depend on the TUI (ADR-0035). `cargo tree -p anyterm-cli` lists no `ratatui` or `crossterm`. Live CLI tests passed 2026-12-20 |
+| Crate responsibilities: CLI split | Done | Phase 2 of `docs/SPLIT-ROADMAP.md`, merged into `main` by fast-forward. The command line is in `crates/cli` and does not depend on the TUI (ADR-0035). `cargo tree -p anyherd-cli` lists no `ratatui` or `crossterm`. Live CLI tests passed 2026-12-20 |
 
 ## Verification debt
 
@@ -114,15 +114,15 @@ The steps marked **ask** need the user's answers before their phase starts. Noth
 Each move and each permanent Bin delete writes a backup before it touches a source, and
 nothing can be turned off (DESIGN.md section 8). The code is in `crates/move/src/backup.rs`:
 `backup_dir`, `backup_path`, `bin_backup_path`, `write_entries` and `check` (the read-back
-check), under `<data>/anyterm/backups/`.
+check), under `<data>/anyherd/backups/`.
 
 The CLI uses it only indirectly:
 
-- `anyterm move` prints `Backup: <path>` (`bin/anyterm/src/move_cmd.rs`, around L201). That is the only backup output.
+- `anyherd move` prints `Backup: <path>` (`bin/anyherd/src/move_cmd.rs`, around L201). That is the only backup output.
 - There is no CLI command to list, check, read or restore a backup.
-- `docs/user/move.md` says for `--permanent`: "anyterm has no command to restore from it yet."
+- `docs/user/move.md` says for `--permanent`: "anyherd has no command to restore from it yet."
   The TUI Bin view (`R`) restores only from the Bin, not from a backup file.
-- The `--permanent` help text (`bin/anyterm/src/main.rs`, around L68) says "Nothing is left to
+- The `--permanent` help text (`bin/anyherd/src/main.rs`, around L68) says "Nothing is left to
   restore". That holds only for Anytype; the backup file is then the one remaining copy.
 
 So a user who runs `move --permanent` has a file they cannot inspect or use from the CLI.
@@ -131,18 +131,18 @@ So a user who runs `move --permanent` has a file they cannot inspect or use from
 
 Goal: see and verify backups from the command line. These commands read files only.
 
-1. `anyterm backups list`: one line per file in the backups folder, with its start time, source,
+1. `anyherd backups list`: one line per file in the backups folder, with its start time, source,
    target (or `bin-delete` for a Bin backup), object count, and whether it passes `backup::check`.
-2. `anyterm backups show <file>`: the header, the object list (name and id, not the bytes) and
+2. `anyherd backups show <file>`: the header, the object list (name and id, not the bytes) and
    the file sizes. `<file>` is a path or a name in the backups folder.
-3. `anyterm backups check <file>`: run `backup::check` and report. Exit 0 when it passes, non-zero otherwise.
-4. Add a `backups` subcommand to `bin/anyterm/src/main.rs`, with the helpers in a `backup_cmd`
+3. `anyherd backups check <file>`: run `backup::check` and report. Exit 0 when it passes, non-zero otherwise.
+4. Add a `backups` subcommand to `bin/anyherd/src/main.rs`, with the helpers in a `backup_cmd`
    module. If the CLI split (`docs/SPLIT-ROADMAP.md`, phase 2) is done first, the module goes in `crates/cli`.
-5. Expose what the commands need from `anyterm_move::backup` (for example a function that lists
+5. Expose what the commands need from `anyherd_move::backup` (for example a function that lists
    the folder and reads a header). Keep it IO-free where possible; file reads stay in the move crate.
 
 Notes:
-- The folder comes from `anyterm_move::backup::backup_dir` and honours `XDG_DATA_HOME`, as the move log does.
+- The folder comes from `anyherd_move::backup::backup_dir` and honours `XDG_DATA_HOME`, as the move log does.
 - Plain text output, as the other commands print. **Ask:** whether `--json` is wanted for scripts.
   It is not in the design, so do not add it without a decision.
 
@@ -167,10 +167,10 @@ Questions the user must answer first:
 
 Build order once answered:
 
-1. Planner for restore in `anyterm-move` (pure: backup records in, a plan out), unit tests first.
+1. Planner for restore in `anyherd-move` (pure: backup records in, a plan out), unit tests first.
 2. Executor that creates each object from the backup, writes its own log (a `restore` record kind,
    in the move log's JSON-lines style), and checks each created object.
-3. `anyterm restore <file> [--to <space>] [--confirm N]`. Dry run is the default, as in `move`:
+3. `anyherd restore <file> [--to <space>] [--confirm N]`. Dry run is the default, as in `move`:
    `--dry-run` prints the plan and writes nothing, and a run without a matching `--confirm N` also
    prints the plan and stops.
 4. Bin-delete backups (`*-bin-delete.jsonl`, target `null`) need their own rule, since the move
@@ -195,7 +195,7 @@ What Anytype offers (checked 2026-12-12):
 - **Third party:** `anyback` exports whole spaces or selected objects as `.zip`. It is not official,
   and its layout is not documented.
 
-What it means for anyterm:
+What it means for anyherd:
 
 - A lossless export must read the block tree and keep mention and link ids, as the copy path does.
   `?format=md` loses mention ids (`docs/API-NOTES.md`, "Mentions, live").
@@ -205,12 +205,12 @@ What it means for anyterm:
 
 Proposed design (for the user to confirm):
 
-1. **Command:** `anyterm export --space <name-or-id> [--space ...] --out <dir>`. `--out` is required.
+1. **Command:** `anyherd export --space <name-or-id> [--space ...] --out <dir>`. `--out` is required.
    `--all-spaces` exports every space, one folder per space.
 2. **Layout:** `<out>/<space-name>/` with one Markdown file per object (`<object-name>--<id>.md`), a
    `files/` folder when `--include-files` is set, and a `manifest.json` per space listing each
    object's id, type key, name, property values and file. Non-Markdown content is kept in the
-   manifest, so anyterm can read it back.
+   manifest, so anyherd can read it back.
 3. **Scope flags**, named after Anytype's checkboxes: `--include-archived`, `--include-files`,
    `--include-linked` (off by default). Chats are never exported.
 4. **Formats:** Markdown and `manifest.json` in v1. No zip in v1; `--zip` can come later.
@@ -222,7 +222,7 @@ Proposed design (for the user to confirm):
 
 Open questions for the user:
 
-1. **Compatibility target.** (a) Markdown and JSON that other tools read, with anyterm reading its own
+1. **Compatibility target.** (a) Markdown and JSON that other tools read, with anyherd reading its own
    export back, or (b) a file Anytype's Import can read (Any-Block or Protobuf)? This plan does (a).
    (b) needs the middleware or a verified schema, and a spike first.
 2. **Multiple spaces.** One folder per space (proposed), or one archive per space?
@@ -235,18 +235,18 @@ Build order:
 2. Pure part (object-to-Markdown, manifest writer) with unit tests first. No IO in the pure functions.
 3. Executor: reads each selected space through `Backend`, writes files, checks each file's size,
    writes `export-report.json`.
-4. `anyterm export` in `bin/anyterm` (or `crates/cli` after the split).
+4. `anyherd export` in `bin/anyherd` (or `crates/cli` after the split).
 5. Tests: unit tests with the fake backend and temporary folders; one `#[ignore]` live export of
-   a scratch space, gated by `ANYTERM_TEST_SPACE`.
+   a scratch space, gated by `ANYHERD_TEST_SPACE`.
 6. Docs: `docs/user/cli.md` and a new `docs/user/export.md`, with flags, layout and limits taken from
-   `anyterm export --help`. Say plainly that Markdown drops relations and types unless the manifest holds them.
+   `anyherd export --help`. Say plainly that Markdown drops relations and types unless the manifest holds them.
 
 ### Phase 3: tests
 
 - Unit tests with the fake backend in `crates/move` for the restore planner and executor.
-- CLI tests in `bin/anyterm/src/backup_cmd/tests.rs` for `list`, `show` and `check`, using temporary
+- CLI tests in `bin/anyherd/src/backup_cmd/tests.rs` for `list`, `show` and `check`, using temporary
   folders under `XDG_DATA_HOME`. Never the user's real data folder.
-- One `#[ignore]` live test for `restore`, against the scratch space only, gated by `ANYTERM_TEST_SPACE`.
+- One `#[ignore]` live test for `restore`, against the scratch space only, gated by `ANYHERD_TEST_SPACE`.
   Follow `docs/LIVE-TESTS.md`. Run it only when the user asks.
 
 ### Phase 4: documentation
@@ -254,7 +254,7 @@ Build order:
 When a phase is built and its tests pass, the same change updates:
 
 - `docs/user/cli.md`: the `backups` subcommands, and `restore` after phase 2, with flags and exit codes.
-- `docs/user/move.md`: remove "anyterm has no command to restore from it yet" once `restore` exists.
+- `docs/user/move.md`: remove "anyherd has no command to restore from it yet" once `restore` exists.
   Fix "Where the logs and backups are" if the folder rules change.
 - `docs/user/glossary.md` and `docs/user/troubleshooting.md` for new messages or paths.
 - `docs/adr/`: one record per restore or export decision, from `docs/adr/TEMPLATE.md`. `docs/DESIGN.md`
@@ -267,12 +267,12 @@ When a phase is built and its tests pass, the same change updates:
 - `cargo build --workspace`, `cargo test --workspace`, `cargo clippy --workspace -- -D warnings`,
   `cargo fmt --all --check`, `python -I scripts/check_modules_map.py`.
 - Manual, on scratch spaces and a temporary `XDG_DATA_HOME`: run a real move between scratch spaces,
-  then `anyterm backups list`, `show` and `check`. A `--dry-run` writes no backup. After phase 2,
+  then `anyherd backups list`, `show` and `check`. A `--dry-run` writes no backup. After phase 2,
   restore the backup into a scratch space and compare names and bodies.
 
 ### Order and dependencies
 
-- Phase 1 waits for the CLI split (`docs/SPLIT-ROADMAP.md`, phase 2). The split is part of V1 and comes first, so the new commands go in `crates/cli`, not `bin/anyterm`.
+- Phase 1 waits for the CLI split (`docs/SPLIT-ROADMAP.md`, phase 2). The split is part of V1 and comes first, so the new commands go in `crates/cli`, not `bin/anyherd`.
 - Phase 1 needs no other answers.
 - Phase 2 waits for the five restore answers.
 - Phase 2B waits for its three answers and its spike. The spike is read-only, so it can run once answered.
@@ -281,11 +281,11 @@ When a phase is built and its tests pass, the same change updates:
 
 **Proposal only. Nothing here is decided.** Versions and order need the user's approval. Each scope
 change that makes a decision needs its own ADR. The "v1 API support" row above is the Anytype API
-version, not an anyterm release.
+version, not an anyherd release.
 
 | Release | Scope | Gate |
 |---|---|---|
-| **1.0** (V1) | M7 closed. Close the V1 open items: the mixed selection move run, the move log check, the CI and release merge (ADR-0033). Separate the crate responsibilities: the CLI split and the TUI decoupling it needs (`docs/SPLIT-ROADMAP.md`, phase 2) | All V1 open items Done; `cargo tree -p anyterm-cli` lists no `ratatui` or `crossterm` |
+| **1.0** (V1) | M7 closed. Close the V1 open items: the mixed selection move run, the move log check, the CI and release merge (ADR-0033). Separate the crate responsibilities: the CLI split and the TUI decoupling it needs (`docs/SPLIT-ROADMAP.md`, phase 2) | All V1 open items Done; `cargo tree -p anyherd-cli` lists no `ratatui` or `crossterm` |
 | **1.0.x** (fixes) | Icon lost on a failed write (ADR-0016). Verify of a body with mentions (its own row, currently after V1). Live runs still owed: the body link `Reference` in a full move, the Bin restore log, reading an archived object. Re-run the scratch-space fixtures before them | Each fix has a test and a live run where the debt table names one |
 | **1.1** (backups, read-only) | Backup Phase 1: `backups list`, `show`, `check`, in `crates/cli` | The CLI split is done (in 1.0) |
 | **1.2** (restore) | Backup Phase 2 and its Bin-backup rule | The five restore answers, and a restore ADR |

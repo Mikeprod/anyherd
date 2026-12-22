@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use anyterm_core::plan::{Decisions, Graph};
+use anyherd_core::plan::{Decisions, Graph};
 
-use anyterm_core::{ObjectId, Space, SpaceId};
+use anyherd_core::{ObjectId, Space, SpaceId};
 
 /// The target picker. `roots` are fixed when it opens.
 #[derive(Debug, Clone, PartialEq)]

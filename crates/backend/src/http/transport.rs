@@ -19,7 +19,7 @@ pub(super) const TIMEOUT: Duration = Duration::from_secs(10);
 pub(super) const VERSION_HEADER: HeaderName = HeaderName::from_static("anytype-version");
 
 /// The boundary of the one multipart body this client sends (file uploads).
-pub(super) const FILE_BOUNDARY: &str = "anyterm-file-boundary";
+pub(super) const FILE_BOUNDARY: &str = "anyherd-file-boundary";
 
 /// A `multipart/form-data` body with one `file` part holding `data`, named `name`.
 /// Refused when the data contains the boundary, since the body would then be cut short.

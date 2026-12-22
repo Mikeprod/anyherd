@@ -5,13 +5,13 @@ use std::cmp::Ordering;
 use std::ffi::OsStr;
 use std::path::Path;
 
-use anyterm_move::log::{log_dir, parse, Record};
+use anyherd_move::log::{log_dir, parse, Record};
 
 use crate::log_flow::{LogEntry, LogSummary};
 
 use super::copy_run::data_home;
 
-/// The logs in `$XDG_DATA_HOME/anyterm/moves` (or `~/.local/share`), newest first.
+/// The logs in `$XDG_DATA_HOME/anyherd/moves` (or `~/.local/share`), newest first.
 pub(super) fn read_move_logs() -> Result<Vec<LogEntry>, String> {
     let data = data_home().ok_or("no data folder: set XDG_DATA_HOME or HOME")?;
     list_move_logs(&log_dir(&data))
@@ -99,7 +99,7 @@ mod tests {
     /// is given the folder directly, so the test never reads the user's logs.
     fn scratch(name: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("anyterm-logs-test-{}-{name}", std::process::id()));
+            std::env::temp_dir().join(format!("anyherd-logs-test-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -144,7 +144,7 @@ mod tests {
     #[test]
     fn a_missing_folder_has_no_logs() {
         let dir =
-            std::env::temp_dir().join(format!("anyterm-logs-test-{}-missing", std::process::id()));
+            std::env::temp_dir().join(format!("anyherd-logs-test-{}-missing", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(list_move_logs(&dir), Ok(vec![]));
     }

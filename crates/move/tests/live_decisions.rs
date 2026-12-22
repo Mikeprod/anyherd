@@ -1,7 +1,7 @@
 //! Live review decisions on a move's dependencies: Drop, Reference and Move, each
 //! set on the plan the way the review sets it (DESIGN.md section 7, step 3).
-//! Ignored by default. Writes only to `ANYTERM_TEST_SPACE` (the probes) and
-//! `ANYTERM_TARGET_SPACE` (the copies). Each test names its objects with its own
+//! Ignored by default. Writes only to `ANYHERD_TEST_SPACE` (the probes) and
+//! `ANYHERD_TARGET_SPACE` (the copies). Each test names its objects with its own
 //! marker (`decide-live-drop-...`, `decide-live-reference-...`,
 //! `decide-live-move-...`), so one test's cleanup never matches another's objects.
 //! Sources stay in place: deleting the source is milestone M6.
@@ -14,9 +14,9 @@ mod common;
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyterm_backend::{Backend, HttpBackend};
-use anyterm_core::{mention, ObjectId, PropertyValue, SpaceId};
-use anyterm_move::{exec, input, FileLog, Record};
+use anyherd_backend::{Backend, HttpBackend};
+use anyherd_core::{mention, ObjectId, PropertyValue, SpaceId};
+use anyherd_move::{exec, input, FileLog, Record};
 
 use common::{live_backend, Sweep, TestResult};
 
@@ -84,14 +84,14 @@ fn copied(records: &[Record], old: &ObjectId) -> bool {
 }
 
 fn records_in(path: &std::path::Path) -> Result<Vec<Record>, Failure> {
-    Ok(anyterm_move::parse(&std::fs::read_to_string(path)?)?)
+    Ok(anyherd_move::parse(&std::fs::read_to_string(path)?)?)
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs ANYTERM_API_KEY and a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs ANYHERD_API_KEY and a running Anytype"]
 async fn a_dependency_decided_drop_is_removed_from_the_copy_and_stays_in_the_source() -> TestResult
 {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -117,7 +117,7 @@ async fn a_dependency_decided_drop_is_removed_from_the_copy_and_stays_in_the_sou
     plan.dropped = vec![b.clone()];
 
     let path = std::env::temp_dir()
-        .join(format!("anyterm-live-decide-drop-{stamp}"))
+        .join(format!("anyherd-live-decide-drop-{stamp}"))
         .join("move.jsonl");
     let mut log = FileLog::create(&path)?;
     let report = exec::run(&backend, &mut log, &plan, &roots, &sources, &[], stamp).await?;
@@ -166,9 +166,9 @@ async fn check_reference_copy(
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs ANYTERM_API_KEY and a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs ANYHERD_API_KEY and a running Anytype"]
 async fn a_mention_decided_reference_is_kept_as_text_in_the_copy() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -204,7 +204,7 @@ async fn a_mention_decided_reference_is_kept_as_text_in_the_copy() -> TestResult
     plan.references = vec![kept.clone()];
 
     let path = std::env::temp_dir()
-        .join(format!("anyterm-live-decide-reference-{stamp}"))
+        .join(format!("anyherd-live-decide-reference-{stamp}"))
         .join("move.jsonl");
     let mut log = FileLog::create(&path)?;
     let report = exec::run(&backend, &mut log, &plan, &roots, &sources, &[], stamp).await?;
@@ -256,7 +256,7 @@ async fn move_with_reference_mention(
     plan.references = vec![kept.clone()];
 
     let path = std::env::temp_dir()
-        .join(format!("anyterm-live-reference-edit-{stamp}"))
+        .join(format!("anyherd-live-reference-edit-{stamp}"))
         .join("move.jsonl");
     let mut log = FileLog::create(&path)?;
     exec::run(backend, &mut log, &plan, &roots, &sources, &[], stamp).await?;
@@ -265,9 +265,9 @@ async fn move_with_reference_mention(
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs ANYTERM_API_KEY and a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs ANYHERD_API_KEY and a running Anytype"]
 async fn a_copy_with_a_reference_mention_accepts_a_later_edit() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     // Regression: a `<mention>` in the copy to an object of the source is unresolved in
@@ -295,9 +295,9 @@ async fn a_copy_with_a_reference_mention_accepts_a_later_edit() -> TestResult {
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs ANYTERM_API_KEY and a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs ANYHERD_API_KEY and a running Anytype"]
 async fn a_dependency_decided_move_is_copied_and_the_link_points_at_its_copy() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -328,7 +328,7 @@ async fn a_dependency_decided_move_is_copied_and_the_link_points_at_its_copy() -
     assert!(plan.to_move.contains(&b), "b is a dependency of a");
 
     let path = std::env::temp_dir()
-        .join(format!("anyterm-live-decide-move-{stamp}"))
+        .join(format!("anyherd-live-decide-move-{stamp}"))
         .join("move.jsonl");
     let mut log = FileLog::create(&path)?;
     let report = exec::run(&backend, &mut log, &plan, &roots, &sources, &[], stamp).await?;

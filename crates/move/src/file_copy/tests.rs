@@ -2,22 +2,22 @@ use super::*;
 
 use std::collections::BTreeMap;
 
-use anyterm_backend::Backend;
+use anyherd_backend::Backend;
 
-use anyterm_core::plan::Plan;
+use anyherd_core::plan::Plan;
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
 use crate::exec::{Copyable, ExecError};
 
 use std::collections::BTreeSet;
 use std::sync::Mutex;
 
-use anyterm_backend::{BackendError, Result};
-use anyterm_core::mention::Mention;
-use anyterm_core::plan::Node;
-use anyterm_core::schema::PropertyDef;
-use anyterm_core::{ObjectSummary, ObjectType, Property, PropertyValue, Space};
+use anyherd_backend::{BackendError, Result};
+use anyherd_core::mention::Mention;
+use anyherd_core::plan::Node;
+use anyherd_core::schema::PropertyDef;
+use anyherd_core::{ObjectSummary, ObjectType, Property, PropertyValue, Space};
 
 fn id(value: &str) -> ObjectId {
     ObjectId::new(value)
@@ -172,7 +172,7 @@ impl Backend for FakeFiles {
         _: &SpaceId,
         _: &str,
         _: &str,
-        _: &[anyterm_core::schema::PropertyDef],
+        _: &[anyherd_core::schema::PropertyDef],
         _: Option<&str>,
     ) -> Result<()> {
         not_used("create_type")
@@ -206,7 +206,7 @@ impl Backend for FakeFiles {
         _: &ObjectId,
         _: &str,
         _: &ObjectId,
-        _: &anyterm_core::body_link::LinkStyle,
+        _: &anyherd_core::body_link::LinkStyle,
     ) -> Result<()> {
         not_used("place_body_link")
     }

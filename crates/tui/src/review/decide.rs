@@ -1,8 +1,8 @@
 use super::*;
 
-use anyterm_core::plan::Decision;
+use anyherd_core::plan::Decision;
 
-use anyterm_core::ObjectId;
+use anyherd_core::ObjectId;
 
 impl Review {
     /// Records `decision` for `id` and plans again. A selected object ignores it:

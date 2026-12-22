@@ -1,10 +1,10 @@
 //! Live check of outgoing links against a running Anytype instance. It writes,
-//! but only inside the space named by `ANYTERM_TEST_SPACE` (CLAUDE.md rule 1).
+//! but only inside the space named by `ANYHERD_TEST_SPACE` (CLAUDE.md rule 1).
 //!
 //! Run only when asked:
-//!     cargo test -p anyterm-backend --test `live_links` -- --ignored --nocapture
+//!     cargo test -p anyherd-backend --test `live_links` -- --ignored --nocapture
 //!
-//! Needs `ANYTERM_API_KEY` and `ANYTERM_TEST_SPACE`. Without them the test is skipped if it is unset. It creates two `task` probes, links the first to the second through a property
+//! Needs `ANYHERD_API_KEY` and `ANYHERD_TEST_SPACE`. Without them the test is skipped if it is unset. It creates two `task` probes, links the first to the second through a property
 //! and a body block, reads both back through `object_node`, then archives and
 //! deletes them permanently.
 
@@ -12,9 +12,9 @@ mod common;
 use common::skip_unless_set;
 use std::collections::BTreeSet;
 
-use anyterm_backend::{ApiKey, Backend, HttpBackend};
-use anyterm_core::props::reference_keys;
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_backend::{ApiKey, Backend, HttpBackend};
+use anyherd_core::props::reference_keys;
+use anyherd_core::{ObjectId, SpaceId};
 use serde_json::{json, Value};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -23,9 +23,9 @@ const VERSION: &str = "2025-11-08";
 
 /// Fails, naming the first variable that is unset.
 fn env_config() -> Result<(String, String, String), String> {
-    let space = required("ANYTERM_TEST_SPACE")?;
-    let key = required("ANYTERM_API_KEY")?;
-    let url = std::env::var("ANYTERM_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
+    let space = required("ANYHERD_TEST_SPACE")?;
+    let key = required("ANYHERD_API_KEY")?;
+    let url = std::env::var("ANYHERD_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
     Ok((url, space, key))
 }
 
@@ -104,9 +104,9 @@ async fn archive(
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE; needs a running Anytype"]
 async fn outgoing_links_round_trip_in_the_scratch_space() -> TestResult {
-    if skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (url, space, key) = env_config()?;
@@ -114,8 +114,8 @@ async fn outgoing_links_round_trip_in_the_scratch_space() -> TestResult {
     let backend = HttpBackend::new(&url, VERSION, &ApiKey::new(key.clone())?)?;
     let scratch = SpaceId::new(space.clone());
 
-    let from = create_probe(&client, &url, &space, &key, "anyterm links probe a").await?;
-    let to = create_probe(&client, &url, &space, &key, "anyterm links probe b").await?;
+    let from = create_probe(&client, &url, &space, &key, "anyherd links probe a").await?;
+    let to = create_probe(&client, &url, &space, &key, "anyherd links probe b").await?;
     println!("probes: {from} -> {to} in space {space}");
 
     let result = exercise(&client, &url, &space, &key, &backend, &scratch, &from, &to).await;

@@ -47,7 +47,7 @@ $text = [System.IO.File]::ReadAllText($manifest)
 if (-not [regex]::IsMatch($text, '(?m)^version = "[^"]+"')) { throw 'Could not find the version line in Cargo.toml.' }
 $updated = [regex]::Replace($text, '(?m)^version = "[^"]+"', "version = `"$Version`"", 1)
 # The inter-crate path dependencies carry a version for crates.io; keep them equal to the workspace version.
-$pinPattern = '(?m)^(anyterm-\w+ = \{ path = "[^"]+", version = )"[^"]+"'
+$pinPattern = '(?m)^(anyherd-\w+ = \{ path = "[^"]+", version = )"[^"]+"'
 $pinned = [regex]::Matches($updated, $pinPattern).Count
 if ($pinned -ne 5) { throw "Expected 5 inter-crate version pins in Cargo.toml, found $pinned." }
 $updated = [regex]::Replace($updated, $pinPattern, ('${1}"' + $Version + '"'))
@@ -66,7 +66,7 @@ Invoke-Step 'Module map' { python -I scripts/check_modules_map.py }
 Invoke-Step 'Release notes' { python -I scripts/changelog_notes.py $Version > $null }
 
 Invoke-Step 'Commit' { git add Cargo.toml Cargo.lock CHANGELOG.md; git commit -m "chore(release): $tag" }
-Invoke-Step 'Tag' { git tag -a $tag -m "anyterm $tag" }
+Invoke-Step 'Tag' { git tag -a $tag -m "anyherd $tag" }
 
 Write-Host ''
 Write-Host "Created commit and tag $tag locally. Nothing has been pushed."

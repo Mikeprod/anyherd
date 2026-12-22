@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_backend::{apply_schema_steps, plan_type_creation, Backend, BackendError};
+use anyherd_backend::{apply_schema_steps, plan_type_creation, Backend, BackendError};
 
 use tokio::sync::mpsc::UnboundedSender;
 
@@ -9,10 +9,10 @@ use crate::schema_flow::{describe_refusal, TypeSteps};
 
 use crate::update::{Cmd, Msg, ObjectFailure};
 
-use anyterm_core::plan::Plan;
-use anyterm_core::schema::SchemaStep;
-use anyterm_core::{ObjectId, SpaceId};
-use anyterm_move::{DefaultDecision, SourceAction};
+use anyherd_core::plan::Plan;
+use anyherd_core::schema::SchemaStep;
+use anyherd_core::{ObjectId, SpaceId};
+use anyherd_move::{DefaultDecision, SourceAction};
 
 /// Runs one command against the backend and returns the reply. A long command
 /// may send earlier messages through `tx` first (the copy's progress).
@@ -343,7 +343,7 @@ async fn match_templates<B: Backend>(
 ) -> Result<Vec<(ObjectId, ObjectId)>, ObjectFailure> {
     let mut identical = Vec::new();
     for id in ids {
-        let twin = anyterm_move::identical_template(backend, source, target, id)
+        let twin = anyherd_move::identical_template(backend, source, target, id)
             .await
             .map_err(|error| ObjectFailure {
                 object: Some(id.clone()),
@@ -360,7 +360,7 @@ async fn match_templates<B: Backend>(
 mod tests {
     use super::*;
 
-    use anyterm_backend::{ApiKey, HttpBackend};
+    use anyherd_backend::{ApiKey, HttpBackend};
 
     #[tokio::test]
     async fn a_refused_connection_reads_as_anytype_not_running() {

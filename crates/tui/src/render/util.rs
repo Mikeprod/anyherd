@@ -1,6 +1,6 @@
 use ratatui::layout::Rect;
 
-use anyterm_core::ObjectId;
+use anyherd_core::ObjectId;
 
 use crate::state::AppState;
 
@@ -45,7 +45,7 @@ pub(super) fn object_label(state: &AppState, id: &ObjectId) -> String {
 }
 
 /// The space's name, or its id when the spaces are not loaded or do not have it.
-pub(super) fn space_label(state: &AppState, id: &anyterm_core::SpaceId) -> String {
+pub(super) fn space_label(state: &AppState, id: &anyherd_core::SpaceId) -> String {
     state
         .spaces
         .ready()

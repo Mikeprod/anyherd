@@ -1,4 +1,4 @@
-//! Edits to `config.toml` for `anyterm profile add`, `default` and `remove`. These
+//! Edits to `config.toml` for `anyherd profile add`, `default` and `remove`. These
 //! functions take the file's text and return the new text, so they do no IO. `toml_edit`
 //! keeps the comments and layout of everything the edit does not touch. Every result is
 //! parsed and validated with the app's own rules before it is returned, so a write can
@@ -114,7 +114,7 @@ fn checked(doc: DocumentMut) -> Result<String> {
 mod tests {
     use super::*;
 
-    const BASE: &str = "# my anyterm config\n[backend]\nkind = \"http\"\nurl = \"http://127.0.0.1:31009\"\napi_version = \"2025-11-08\"\nprod = false\n\n[ui]\ntheme = \"dark\"\n";
+    const BASE: &str = "# my anyherd config\n[backend]\nkind = \"http\"\nurl = \"http://127.0.0.1:31009\"\napi_version = \"2025-11-08\"\nprod = false\n\n[ui]\ntheme = \"dark\"\n";
 
     fn new(name: &str, prod: bool) -> NewProfile {
         NewProfile {
@@ -127,7 +127,7 @@ mod tests {
     #[test]
     fn add_creates_the_table_and_keeps_the_comments_and_other_tables() {
         let text = add(BASE, &new("test", false)).unwrap();
-        assert!(text.contains("# my anyterm config"), "{text}");
+        assert!(text.contains("# my anyherd config"), "{text}");
         assert!(text.contains("[ui]\ntheme = \"dark\""), "{text}");
         let parsed = config::parse(&text).unwrap();
         assert_eq!(parsed.profiles["test"].url, "http://127.0.0.1:31012");
@@ -200,7 +200,7 @@ mod tests {
         let removed = remove(&added, "test").unwrap();
         assert!(!removed.was_default);
         assert!(!removed.text.contains("31012"), "{}", removed.text);
-        assert!(removed.text.contains("# my anyterm config"));
+        assert!(removed.text.contains("# my anyherd config"));
         assert!(config::parse(&removed.text).unwrap().profiles.is_empty());
     }
 

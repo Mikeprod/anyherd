@@ -1,9 +1,9 @@
 //! The schema step 0 the command line checks: the creations and the refused types.
 
+use anyherd_backend::{plan_type_creation, Backend};
+use anyherd_core::schema::{SchemaError, SchemaStep};
+use anyherd_move::Copyable;
 use anyhow::Result;
-use anyterm_backend::{plan_type_creation, Backend};
-use anyterm_core::schema::{SchemaError, SchemaStep};
-use anyterm_move::Copyable;
 
 /// What step 0 finds for the types the move copies: the creations the approval
 /// screen would ask about, and each refused type (key, reason).
@@ -15,8 +15,8 @@ pub(super) struct SchemaCheck {
 /// Step 0 for each type the move copies, once each, in plan order.
 pub(super) async fn schema_check<B: Backend>(
     backend: &B,
-    source: &anyterm_core::SpaceId,
-    target: &anyterm_core::SpaceId,
+    source: &anyherd_core::SpaceId,
+    target: &anyherd_core::SpaceId,
     sources: &[Copyable],
 ) -> Result<SchemaCheck> {
     let mut keys: Vec<&str> = Vec::new();

@@ -2,9 +2,9 @@ use super::*;
 
 use crate::update::ObjectFailure;
 
-use anyterm_core::plan::{Decision, Graph, MissingPolicy, Node, Request, Via};
+use anyherd_core::plan::{Decision, Graph, MissingPolicy, Node, Request, Via};
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
 use crossterm::event::{KeyCode, KeyEvent};
 
@@ -38,7 +38,7 @@ pub fn mark_archived(state: &mut AppState, space: &SpaceId, archived: Vec<Object
 pub fn mark_links(
     state: &mut AppState,
     space: &SpaceId,
-    links: Vec<(ObjectId, Vec<(ObjectId, anyterm_core::plan::Via)>)>,
+    links: Vec<(ObjectId, Vec<(ObjectId, anyherd_core::plan::Via)>)>,
 ) {
     if let Some(load) = state.move_load.as_mut() {
         if &load.source == space {

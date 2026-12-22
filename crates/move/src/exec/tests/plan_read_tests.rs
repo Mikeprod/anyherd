@@ -3,11 +3,11 @@
 
 use super::*;
 
-use anyterm_core::mention;
+use anyherd_core::mention;
 
-use anyterm_core::plan::{Node, Plan};
+use anyherd_core::plan::{Node, Plan};
 
-use anyterm_core::SpaceId;
+use anyherd_core::SpaceId;
 
 use crate::exec::ExecError;
 

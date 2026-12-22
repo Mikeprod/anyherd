@@ -56,7 +56,7 @@ def directories():
 
 
 def section_base(crate_path):
-    """`crates/tui` -> `crates/tui/src`; `bin/anyterm` -> `bin/anyterm/src`."""
+    """`crates/tui` -> `crates/tui/src`; `bin/anyherd` -> `bin/anyherd/src`."""
     return crate_path + "/src"
 
 

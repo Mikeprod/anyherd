@@ -8,8 +8,8 @@ use super::{source_for, Backend, Copyable, ExecError, Journal, ObjectId, Plan};
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use anyterm_core::props::reference_keys;
-use anyterm_core::{ObjectSummary, SpaceId};
+use anyherd_core::props::reference_keys;
+use anyherd_core::{ObjectSummary, SpaceId};
 
 use crate::log::Record;
 

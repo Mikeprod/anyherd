@@ -6,7 +6,7 @@ use crate::state::{AppState, BulkStage};
 
 use crate::update::Cmd;
 
-use anyterm_core::ObjectId;
+use anyherd_core::ObjectId;
 
 /// The notice for a write that stopped part way. It names the object the write failed
 /// on, by its name, never by its id.

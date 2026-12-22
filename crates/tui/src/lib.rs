@@ -1,4 +1,4 @@
-//! Terminal UI. Depends on `anyterm-backend` and `anyterm-core`; never the reverse.
+//! Terminal UI. Depends on `anyherd-backend` and `anyherd-core`; never the reverse.
 //!
 //! Elm-style: `update` is pure and returns `Cmd`s, `render` is pure, and
 //! `runtime` performs the side effects and feeds results back as `Msg`s.

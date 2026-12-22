@@ -1,4 +1,4 @@
-# anyterm: design
+# anyherd: design
 
 This file describes the system as it is built. It does not record how it got there.
 
@@ -39,14 +39,14 @@ Non-goals (v1)
 The UI never talks to Anytype directly.
 
 ```
-anyterm/
+anyherd/
   crates/
     core/      domain types, filter language, move planner (pure, no IO)
     backend/   Backend trait and the HTTP implementation
     move/      move executor, move log, backup, and the copy run
     cli/       command-line library: list, move, profiles, setup, config (no TUI, ADR-0035)
     tui/       ratatui app: state, update loop, rendering, runtime
-  bin/anyterm/ main.rs: the command-line parsing; wires the CLI and the TUI together
+  bin/anyherd/ main.rs: the command-line parsing; wires the CLI and the TUI together
   docs/        this design, the decision records, the roadmap, API notes, user docs
 ```
 
@@ -78,7 +78,7 @@ Crates in use are the approved list (ADR-0003).
 
 ## 3. Domain model
 
-The types below are in `anyterm-core`, `crates/core/src/lib.rs`.
+The types below are in `anyherd-core`, `crates/core/src/lib.rs`.
 
 ```rust
 pub struct Space { pub id: SpaceId, pub name: String }
@@ -119,8 +119,8 @@ type:task  name:roadmap  -archived  space:Work  type=task
 - The selection is always a subset of the visible objects. Bulk actions never act on hidden
   objects.
 
-The same filter string drives the filter bar and `anyterm list --filter` (ADR-0005). The
-parser is in `anyterm_core::filter` and is covered by table tests.
+The same filter string drives the filter bar and `anyherd list --filter` (ADR-0005). The
+parser is in `anyherd_core::filter` and is covered by table tests.
 
 ## 5. Screens and keybindings
 
@@ -169,16 +169,16 @@ Their rules are in section 7.
 
 ### Command line
 
-`anyterm move` runs the same planner and executor as the TUI, without the screens
+`anyherd move` runs the same planner and executor as the TUI, without the screens
 (ADR-0006).
 
-- `anyterm move --from <space> --to <space> <object-id>... --dry-run` prints the plan and
+- `anyherd move --from <space> --to <space> <object-id>... --dry-run` prints the plan and
   writes nothing.
 - Without `--dry-run`, it needs `--confirm N`, where N is the number of objects the plan
   moves.
 - `--permanent` deletes the originals for good (ADR-0019). `--ids-file <path>` or
   `--ids-file -` reads the ids.
-- `anyterm list [--filter <FILTER>]` lists objects, one tab-separated line each
+- `anyherd list [--filter <FILTER>]` lists objects, one tab-separated line each
   (space, id, name).
 
 ## 6. State and update loop
@@ -202,7 +202,7 @@ The exact variants are in `crates/tui/src/update/msg.rs`.
 
 ## 7. Move flow
 
-The planner (`anyterm_core::plan`) and the executor (`anyterm_move`) are separate. The
+The planner (`anyherd_core::plan`) and the executor (`anyherd_move`) are separate. The
 planner never performs IO. Step numbers are the ones the code comments cite, so keep them.
 
 1. **Select.** Select objects, press `m`, then pick the target space.
@@ -266,7 +266,7 @@ log as copied. On failure the run stops, keeps the source objects, and shows the
 message "nothing was deleted". Sources are never deleted after a failed verify. An unfinished
 copy found on the next run is recovered as ADR-0016 describes.
 
-**Move log.** JSON lines in `$XDG_DATA_HOME/anyterm/moves/`, one record per action, each
+**Move log.** JSON lines in `$XDG_DATA_HOME/anyherd/moves/`, one record per action, each
 synced before its side effect, created with `create_new` (ADR-0016). The log viewer lists the
 moves, newest first, and reads one log's records.
 
@@ -279,14 +279,14 @@ moves, newest first, and reads one log's records.
   the command line.
 - A backup is always taken before a move and before a permanent delete. It has no off switch
   (ADR-0017).
-- The API key is read from `ANYTERM_API_KEY` or a key file, never logged, and redacted in
+- The API key is read from `ANYHERD_API_KEY` or a key file, never logged, and redacted in
   `tracing` output (ADR-0020, ADR-0021).
-- Integration tests touch only the scratch space named in `ANYTERM_TEST_SPACE` (ADR-0020).
+- Integration tests touch only the scratch space named in `ANYHERD_TEST_SPACE` (ADR-0020).
 
 ## 9. Configuration
 
-`$XDG_CONFIG_HOME/anyterm/config.toml`. The first run writes the file with every value set.
-A missing value stops anyterm with an error naming the table and the key. The code has no
+`$XDG_CONFIG_HOME/anyherd/config.toml`. The first run writes the file with every value set.
+A missing value stops anyherd with an error naming the table and the key. The code has no
 defaults for these values (ADR-0021).
 
 ```toml
@@ -296,11 +296,11 @@ default_profile = "prod"      # used without --profile; unset means [backend]
 kind = "http"                 # http | grpc (grpc is not built)
 url = "http://127.0.0.1:31009"
 api_version = "2025-11-08"    # [verify] the v2 header value; v1 is not supported (ADR-0023)
-key_file = "~/.config/anyterm/key"
+key_file = "~/.config/anyherd/key"
 
 [profiles.test]
 url = "http://127.0.0.1:31012"
-key_file = "~/.config/anyterm/key_test"   # default: key_<name> next to config.toml
+key_file = "~/.config/anyherd/key_test"   # default: key_<name> next to config.toml
 
 [profiles.prod]
 url = "http://127.0.0.1:31009"
@@ -313,7 +313,7 @@ default_on_missing_dependency = "ask"  # ask | move | reference | drop
 theme = "dark"
 ```
 
-Key resolution: `ANYTERM_API_KEY` (default profile only), then the profile's key file, then
+Key resolution: `ANYHERD_API_KEY` (default profile only), then the profile's key file, then
 first-run pairing when stdin is a terminal (ADR-0021). A profile takes `url`, `kind`,
 `api_version` and `prod` from `[backend]` unless it sets them. `key_file` is never inherited.
 

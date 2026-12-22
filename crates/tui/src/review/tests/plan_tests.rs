@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::plan::{Decision, MissingPolicy, PlanError};
+use anyherd_core::plan::{Decision, MissingPolicy, PlanError};
 
 #[test]
 pub(super) fn open_lists_undecided_dependencies_with_a_suggestion() {

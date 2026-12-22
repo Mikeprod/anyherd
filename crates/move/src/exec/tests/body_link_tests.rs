@@ -45,14 +45,14 @@ pub(super) async fn a_moved_body_link_leaves_no_text_in_the_copy() {
 
     let copy_a = copy_named(&journal, "a");
     let body = fake.body_of(&copy_a);
-    assert_eq!(body, "ANYTERM-BODY-LINK-0", "{body:?}");
+    assert_eq!(body, "ANYHERD-BODY-LINK-0", "{body:?}");
     assert_eq!(fake.body_links_of(&copy_a).len(), 1);
 }
 
 #[tokio::test]
 pub(super) async fn a_body_link_keeps_the_card_style_of_its_source_block() {
     let fake = Fake::default();
-    let card = anyterm_core::body_link::LinkStyle {
+    let card = anyherd_core::body_link::LinkStyle {
         card_style: Some("card".into()),
         icon_size: Some("small".into()),
     };

@@ -1,22 +1,22 @@
-use anyterm_core::plan::Plan;
+use anyherd_core::plan::Plan;
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
-use anyterm_move::{
+use anyherd_move::{
     DefaultConflict, DefaultDecision, Duplicate, ReusedFile, SourceAction, TemplateConflict,
 };
 
 use crate::schema_flow::Held;
 
-/// The names of the objects a copy run may mention, by id (defined in `anyterm_move`).
-pub use anyterm_move::copy_run::ObjectNames;
+/// The names of the objects a copy run may mention, by id (defined in `anyherd_move`).
+pub use anyherd_move::copy_run::ObjectNames;
 
 /// One reference from a moved object to an object in the Bin, by name.
 #[derive(Debug, Clone, PartialEq)]
 pub struct BinReference {
     pub from: String,
     pub to: String,
-    pub via: anyterm_core::plan::Via,
+    pub via: anyherd_core::plan::Via,
 }
 
 /// The copy screen, opened by `open`. It is modal.

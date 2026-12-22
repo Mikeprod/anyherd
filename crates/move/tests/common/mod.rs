@@ -1,7 +1,7 @@
 //! Cleanup for the live move tests. A `Sweep` archives and then deletes every
 //! object in the given scratch spaces whose name contains its marker, when it is
 //! dropped. That is at the end of the test, after a panic too, so no test leaves
-//! objects behind. Only `ANYTERM_TEST_SPACE` and `ANYTERM_TARGET_SPACE` are ever
+//! objects behind. Only `ANYHERD_TEST_SPACE` and `ANYHERD_TARGET_SPACE` are ever
 //! passed in, and the marker must be long enough to name one test's objects.
 //!
 //! The live environment is read here too: `require_env`, `live_env` and
@@ -12,8 +12,8 @@
 
 use std::time::Duration;
 
-use anyterm_backend::{ApiKey, HttpBackend};
-use anyterm_core::SpaceId;
+use anyherd_backend::{ApiKey, HttpBackend};
+use anyherd_core::SpaceId;
 
 const VERSION: &str = "2025-11-08";
 const MIN_MARKER: usize = 12;
@@ -41,11 +41,11 @@ pub fn require_env<const N: usize>(names: [&str; N]) -> Result<[String; N], Stri
 /// The source and target spaces, the API address and the key, all from the environment.
 pub fn live_env() -> Result<(SpaceId, SpaceId, String, String), String> {
     let [source, target, key] = require_env([
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_TARGET_SPACE",
-        "ANYTERM_API_KEY",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_TARGET_SPACE",
+        "ANYHERD_API_KEY",
     ])?;
-    let url = std::env::var("ANYTERM_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
+    let url = std::env::var("ANYHERD_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
     Ok((SpaceId::new(source), SpaceId::new(target), url, key))
 }
 
@@ -65,15 +65,15 @@ pub struct Sweep {
 }
 
 impl Sweep {
-    /// Fails when `ANYTERM_API_KEY` is unset, naming it.
+    /// Fails when `ANYHERD_API_KEY` is unset, naming it.
     pub fn from_env(spaces: &[&SpaceId], marker: String) -> Result<Self, String> {
         if marker.len() < MIN_MARKER {
             return Err(format!(
                 "a marker this short could match other objects: {marker:?}"
             ));
         }
-        let [key] = require_env(["ANYTERM_API_KEY"])?;
-        let url = std::env::var("ANYTERM_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
+        let [key] = require_env(["ANYHERD_API_KEY"])?;
+        let url = std::env::var("ANYHERD_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
         Ok(Self {
             url,
             key,

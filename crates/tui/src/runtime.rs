@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use anyterm_backend::Backend;
+use anyherd_backend::Backend;
 use crossterm::event::{DisableMouseCapture, EnableMouseCapture};
 use tokio::sync::mpsc::{self};
 
@@ -21,8 +21,8 @@ mod perform;
 mod switch;
 
 #[cfg(test)]
-use anyterm_move::copy_run::copy_objects;
-use anyterm_move::copy_run::copy_objects_decided;
+use anyherd_move::copy_run::copy_objects;
+use anyherd_move::copy_run::copy_objects_decided;
 use backends::Backends;
 use copy_run::*;
 use event_loop::*;

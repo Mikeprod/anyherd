@@ -5,7 +5,7 @@
 //! - `the_request_limit_is_measured_with_reads` lists spaces with `limit=1` 500 times,
 //!   unpaced. Reads only. It fails on any 429, printing its `Retry-After` and body.
 //! - `the_write_limit_is_measured_in_the_scratch_space` creates tasks in
-//!   `ANYTERM_TEST_SPACE` and reports the same things for writes. It also asks whether a
+//!   `ANYHERD_TEST_SPACE` and reports the same things for writes. It also asks whether a
 //!   read is limited straight after a write 429. Every object it creates is deleted permanently, and the test fails if any of them cannot be removed.
 //!
 //! Both send their requests with no pacing and no retry, so the limit shows as the API
@@ -14,10 +14,10 @@
 //! are printed for you to read; a test fails only when no 429 appears at all.
 //!
 //! Run only when asked. It takes several minutes:
-//!     cargo test -p anyterm-backend --test `live_rate_limit` -- --ignored --nocapture
+//!     cargo test -p anyherd-backend --test `live_rate_limit` -- --ignored --nocapture
 //!
-//! Needs `ANYTERM_API_KEY`. The write test also needs `ANYTERM_TEST_SPACE`, the scratch
-//! space. `ANYTERM_URL` is optional (default <http://127.0.0.1:31009>).
+//! Needs `ANYHERD_API_KEY`. The write test also needs `ANYHERD_TEST_SPACE`, the scratch
+//! space. `ANYHERD_URL` is optional (default <http://127.0.0.1:31009>).
 
 mod common;
 use common::skip_unless_set;
@@ -63,7 +63,7 @@ struct Probe {
 impl Probe {
     fn new(url: String, key: &str) -> Result<Self, Box<dyn std::error::Error>> {
         let mut authorization = HeaderValue::from_str(&format!("Bearer {key}"))
-            .map_err(|_| "ANYTERM_API_KEY is not a valid header value")?;
+            .map_err(|_| "ANYHERD_API_KEY is not a valid header value")?;
         authorization.set_sensitive(true);
         let mut headers = HeaderMap::new();
         headers.insert(AUTHORIZATION, authorization);
@@ -118,8 +118,8 @@ fn required(name: &str) -> Result<String, String> {
 }
 
 fn env_config() -> Result<(String, String), String> {
-    let key = required("ANYTERM_API_KEY")?;
-    let url = std::env::var("ANYTERM_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
+    let key = required("ANYHERD_API_KEY")?;
+    let url = std::env::var("ANYHERD_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
     Ok((url, key))
 }
 
@@ -162,7 +162,7 @@ fn name_for(index: usize) -> String {
 #[tokio::test]
 #[ignore = "reads the space list 500 times unpaced; fails on any 429"]
 async fn the_request_limit_is_measured_with_reads() -> TestResult {
-    if skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (url, key) = env_config()?;
@@ -294,13 +294,13 @@ async fn remove_all(probe: &Probe, space: &str, ids: &[String]) -> Vec<String> {
 }
 
 #[tokio::test]
-#[ignore = "SLOW (several minutes): probes the write limit by creating objects in ANYTERM_TEST_SPACE"]
+#[ignore = "SLOW (several minutes): probes the write limit by creating objects in ANYHERD_TEST_SPACE"]
 async fn the_write_limit_is_measured_in_the_scratch_space() -> TestResult {
-    if skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (url, key) = env_config()?;
-    let space = required("ANYTERM_TEST_SPACE")?;
+    let space = required("ANYHERD_TEST_SPACE")?;
     let probe = Probe::new(url, &key)?;
     let mut made: Vec<String> = Vec::new();
 

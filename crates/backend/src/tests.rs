@@ -1,8 +1,8 @@
 use super::*;
 
-use anyterm_core::schema::{PropertyDef, SchemaStep};
+use anyherd_core::schema::{PropertyDef, SchemaStep};
 
-use anyterm_core::SpaceId;
+use anyherd_core::SpaceId;
 
 pub use auth::ApiKey;
 

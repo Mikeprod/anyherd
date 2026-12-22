@@ -1,12 +1,12 @@
 use super::*;
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
 use ratatui::{backend::TestBackend, Terminal};
 
 #[test]
 pub(super) fn the_copy_screen_says_what_it_copies_and_asks_for_the_count() {
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
 
     let mut graph = Graph::new();
     graph.insert(Node {
@@ -25,7 +25,7 @@ pub(super) fn the_copy_screen_says_what_it_copies_and_asks_for_the_count() {
     crate::copy_flow::open(&mut state, &[]);
     crate::copy_flow::on_duplicates(
         &mut state,
-        anyterm_core::SpaceId::new("dst"),
+        anyherd_core::SpaceId::new("dst"),
         Ok(crate::copy_flow::TargetChecks::duplicates(vec![])),
     );
     state.copy.as_mut().unwrap().action = Some(crate::copy_flow::CopyAction::Copy);
@@ -46,7 +46,7 @@ pub(super) fn the_copy_screen_says_what_it_copies_and_asks_for_the_count() {
 #[test]
 pub(super) fn the_confirm_prompt_names_the_chosen_action() {
     use crate::copy_flow::CopyAction;
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
 
     let mut graph = Graph::new();
     graph.insert(Node {
@@ -87,7 +87,7 @@ pub(super) fn the_confirm_prompt_names_the_chosen_action() {
 
 #[test]
 pub(super) fn the_count_is_asked_for_only_after_an_action_is_chosen() {
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
 
     let mut graph = Graph::new();
     graph.insert(Node {
@@ -106,7 +106,7 @@ pub(super) fn the_count_is_asked_for_only_after_an_action_is_chosen() {
     crate::copy_flow::open(&mut state, &[]);
     crate::copy_flow::on_duplicates(
         &mut state,
-        anyterm_core::SpaceId::new("dst"),
+        anyherd_core::SpaceId::new("dst"),
         Ok(crate::copy_flow::TargetChecks::duplicates(vec![])),
     );
     let mut terminal = Terminal::new(TestBackend::new(100, 16)).unwrap();
@@ -118,7 +118,7 @@ pub(super) fn the_count_is_asked_for_only_after_an_action_is_chosen() {
 
 #[test]
 pub(super) fn the_copy_screen_counts_bin_links_apart_from_the_dropped_links() {
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
 
     let node = |id: &str, refs: &[&str]| Node {
         id: ObjectId::new(id),
@@ -161,7 +161,7 @@ pub(super) fn the_copy_screen_counts_bin_links_apart_from_the_dropped_links() {
 
 #[test]
 pub(super) fn the_copy_screen_names_each_mention_of_a_bin_object() {
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request, Via};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request, Via};
 
     let node = |id: &str, refs: &[&str]| Node {
         id: ObjectId::new(id),
@@ -199,7 +199,7 @@ pub(super) fn the_copy_screen_names_each_mention_of_a_bin_object() {
 
 #[test]
 pub(super) fn the_copy_screen_names_each_link_to_a_bin_object() {
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request, Via};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request, Via};
 
     let node = |id: &str, refs: &[&str]| Node {
         id: ObjectId::new(id),
@@ -237,7 +237,7 @@ pub(super) fn the_copy_screen_names_each_link_to_a_bin_object() {
 
 #[test]
 pub(super) fn the_copy_screen_shows_the_count_while_it_runs() {
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
 
     let mut graph = Graph::new();
     for name in ["a", "b"] {
@@ -313,8 +313,8 @@ pub(super) fn the_bin_list_names_every_object_one_to_a_line() {
 
 #[test]
 pub(super) fn the_count_prompt_stays_visible_when_there_are_duplicates() {
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
-    use anyterm_move::Duplicate;
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
+    use anyherd_move::Duplicate;
 
     let mut graph = Graph::new();
     graph.insert(Node {
@@ -348,7 +348,7 @@ pub(super) fn the_count_prompt_stays_visible_when_there_are_duplicates() {
                 body: String::new(),
                 values: Default::default(),
                 existing: ["x", "y"]
-                    .map(|id| anyterm_move::Candidate {
+                    .map(|id| anyherd_move::Candidate {
                         id: ObjectId::new(id),
                         body: String::new(),
                         values: Default::default(),
@@ -404,7 +404,7 @@ pub(super) fn the_chosen_action_is_the_highlighted_choice_of_the_three() {
 #[test]
 pub(super) fn a_reused_file_is_a_yellow_held_row() {
     use crate::render::copy_view::reused_lines;
-    use anyterm_move::ReusedFile;
+    use anyherd_move::ReusedFile;
 
     let file = ReusedFile {
         source: ObjectId::new("a"),
@@ -425,7 +425,7 @@ pub(super) fn a_reused_file_is_a_yellow_held_row() {
 #[test]
 pub(super) fn a_file_duplicate_is_a_different_file_and_says_so_in_the_comparison() {
     use crate::render::copy_view::duplicate_lines;
-    use anyterm_move::{Candidate, Duplicate};
+    use anyherd_move::{Candidate, Duplicate};
 
     let duplicate = |type_key: &str| Duplicate {
         source: ObjectId::new("a"),
