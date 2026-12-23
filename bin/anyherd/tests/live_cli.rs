@@ -19,11 +19,11 @@ type TestResult = Result<(), Failure>;
 /// The scratch spaces by name, as `scripts/probe_anytype.py` finds them. The names come
 /// from the environment, so each developer can use their own scratch spaces.
 fn source_name() -> String {
-    std::env::var("ANYHERD_TEST_SPACE_NAME").unwrap_or_else(|_| "anyterm-test-source".into())
+    std::env::var("ANYHERD_TEST_SPACE_NAME").unwrap_or_else(|_| "anyherd-test-source".into())
 }
 
 fn target_name() -> String {
-    std::env::var("ANYHERD_TARGET_SPACE_NAME").unwrap_or_else(|_| "anyterm-test-target".into())
+    std::env::var("ANYHERD_TARGET_SPACE_NAME").unwrap_or_else(|_| "anyherd-test-target".into())
 }
 
 fn required(name: &str) -> Result<String, String> {
@@ -87,13 +87,13 @@ fn list_by_name_prints_the_fixture_once_with_its_space() -> TestResult {
     let config = config_file("list-name")?;
     let backup_root = required("ANYHERD_BACKUP_ROOT")?;
 
-    let found = list(&config, "name:anyterm-fixture-backup-root")?;
+    let found = list(&config, "name:anyherd-fixture-backup-root")?;
     let source = source_name();
 
     assert_eq!(
         non_empty_lines(&found),
         vec![format!(
-            "{source}\t{backup_root}\tanyterm-fixture-backup-root"
+            "{source}\t{backup_root}\tanyherd-fixture-backup-root"
         )],
         "one line, in the source space"
     );
@@ -109,12 +109,12 @@ fn list_with_a_type_term_resolves_the_type_in_each_space() -> TestResult {
     let config = config_file("list-type")?;
     let root = required("ANYHERD_BIN_ROOT")?;
 
-    let found = list(&config, "type:task name:anyterm-fixture-bin-root")?;
+    let found = list(&config, "type:task name:anyherd-fixture-bin-root")?;
     let source = source_name();
 
     assert_eq!(
         non_empty_lines(&found),
-        vec![format!("{source}\t{root}\tanyterm-fixture-bin-root")]
+        vec![format!("{source}\t{root}\tanyherd-fixture-bin-root")]
     );
     Ok(())
 }
@@ -132,14 +132,14 @@ fn list_archived_shows_the_bin_and_the_active_list_does_not() -> TestResult {
     let config = config_file("list-archived")?;
     let bin_target = required("ANYHERD_BIN_TARGET")?;
 
-    let in_bin = list(&config, "archived name:anyterm-fixture-bin-target")?;
-    let active = list(&config, "name:anyterm-fixture-bin-target")?;
+    let in_bin = list(&config, "archived name:anyherd-fixture-bin-target")?;
+    let active = list(&config, "name:anyherd-fixture-bin-target")?;
 
     let source = source_name();
     assert_eq!(
         non_empty_lines(&in_bin),
         vec![format!(
-            "{source}\t{bin_target}\tanyterm-fixture-bin-target"
+            "{source}\t{bin_target}\tanyherd-fixture-bin-target"
         )],
         "the Bin lists the archived fixture"
     );
@@ -183,7 +183,7 @@ fn check_dry_run_plan(plan: &str, root: &str, bin_target: &str) {
         "one object moves: {plan}"
     );
     assert!(
-        plan.contains("  anyterm-fixture-bin-root  task  selected"),
+        plan.contains("  anyherd-fixture-bin-root  task  selected"),
         "the root moves as selected: {plan}"
     );
     assert!(
@@ -245,7 +245,7 @@ fn dry_run_plans_the_root_by_name_and_writes_nothing() -> TestResult {
     assert!(
         non_empty_lines(&list(
             &config,
-            &format!("{target_filter} name:anyterm-fixture-bin-root")
+            &format!("{target_filter} name:anyherd-fixture-bin-root")
         )?)
         .is_empty(),
         "no copy of the root exists in the target"

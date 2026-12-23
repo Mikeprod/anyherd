@@ -37,12 +37,12 @@ function New-Task([string]$name) {
 }
 
 # 1. Backup root: any ordinary object of the source space.
-$backupName = 'anyterm-fixture-backup-root'
+$backupName = 'anyherd-fixture-backup-root'
 $backupRoot = (Get-ActiveByName $backupName)
 if (-not $backupRoot) { $backupRoot = @{ id = (New-Task $backupName) } }
 
 # 2. Bin target: an object archived into the source Bin.
-$binName = 'anyterm-fixture-bin-target'
+$binName = 'anyherd-fixture-bin-target'
 $binTarget = (Get-BinByName $binName)
 if (-not $binTarget) {
     $id = (New-Task $binName)
@@ -51,7 +51,7 @@ if (-not $binTarget) {
 }
 
 # 3. Bin root: an ordinary object whose body mentions the archived object.
-$rootName = 'anyterm-fixture-bin-root'
+$rootName = 'anyherd-fixture-bin-root'
 $binRoot = (Get-ActiveByName $rootName)
 if (-not $binRoot) {
     $id = (New-Task $rootName)

@@ -22,8 +22,8 @@ sys.path.insert(0, SCRIPTS)
 import probe_anytype as probe  # noqa: E402
 
 KEY = "test-key-not-real"
-SOURCE = {"id": "src-1", "name": "anyterm-test-source"}
-TARGET = {"id": "tgt-1", "name": "anyterm-test-target"}
+SOURCE = {"id": "src-1", "name": "anyherd-test-source"}
+TARGET = {"id": "tgt-1", "name": "anyherd-test-target"}
 
 
 class Stub(BaseHTTPRequestHandler):
@@ -203,23 +203,23 @@ class ProbeTests(unittest.TestCase):
         url = self.start(lambda _: json_page([TARGET]))
         status, _, err = self.run_probe(ANYHERD_URL=url)
         self.assertEqual(status, 1)
-        self.assertIn("No space named 'anyterm-test-source'", err)
+        self.assertIn("No space named 'anyherd-test-source'", err)
         self.assertIn("ANYHERD_TEST_SPACE_NAME", err)
 
     def test_two_spaces_with_one_name_are_refused(self):
-        twin = {"id": "src-2", "name": "anyterm-test-source"}
+        twin = {"id": "src-2", "name": "anyherd-test-source"}
         url = self.start(lambda _: json_page([SOURCE, twin, TARGET]))
         status, out, err = self.run_probe(ANYHERD_URL=url)
         self.assertEqual(status, 1)
-        self.assertIn("2 spaces are named 'anyterm-test-source'", err)
+        self.assertIn("2 spaces are named 'anyherd-test-source'", err)
         self.assertEqual(out, "")
 
     def test_source_and_target_names_for_the_same_space_are_refused(self):
         url = self.start(lambda _: json_page([SOURCE]))
         status, out, err = self.run_probe(
             ANYHERD_URL=url,
-            ANYHERD_TEST_SPACE_NAME="anyterm-test-source",
-            ANYHERD_TARGET_SPACE_NAME="anyterm-test-source",
+            ANYHERD_TEST_SPACE_NAME="anyherd-test-source",
+            ANYHERD_TARGET_SPACE_NAME="anyherd-test-source",
         )
         self.assertEqual(status, 1)
         self.assertIn("same space", err)

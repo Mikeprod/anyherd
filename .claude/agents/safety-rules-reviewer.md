@@ -30,7 +30,7 @@ Review the added lines (`+`) only. Quote file and line for each finding.
    returns early with `ok` when a variable is unset.
 2. **Delete only what the run created.** Flag any archive or delete call whose id
    does not come from the test's own creates. Flag any act on a name starting with
-   `anyterm-fixture-`. Flag any delete that is not gated by a passing verify (section 8).
+   `anyherd-fixture-`. Flag any delete that is not gated by a passing verify (section 8).
 3. **Dry run is the default.** Flag any bulk path that skips the plan, and any change
    to `require_dry_run` or to the `--dry-run` / `--confirm` handling in
    `bin/anyherd/src/main.rs` and `bin/anyherd/src/move_cmd.rs`.

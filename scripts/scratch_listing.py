@@ -23,8 +23,8 @@ def load_spaces():
     if not source or not target:
         sys.exit("Load the live environment first: . ./scripts/live-env.sh")
     return {
-        source: os.environ.get("ANYHERD_TEST_SPACE_NAME", "anyterm-test-source"),
-        target: os.environ.get("ANYHERD_TARGET_SPACE_NAME", "anyterm-test-target"),
+        source: os.environ.get("ANYHERD_TEST_SPACE_NAME", "anyherd-test-source"),
+        target: os.environ.get("ANYHERD_TARGET_SPACE_NAME", "anyherd-test-target"),
     }
 
 

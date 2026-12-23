@@ -61,7 +61,7 @@ _anyherd_live_fixtures() {
     fi
 
     # 1. Backup root: any ordinary object of the source space.
-    local backup_name='anyterm-fixture-backup-root'
+    local backup_name='anyherd-fixture-backup-root'
     local backup_id
     backup_id="$(_anyherd_active_id_by_name "$backup_name")" || return 1
     if [ -z "$backup_id" ]; then
@@ -69,7 +69,7 @@ _anyherd_live_fixtures() {
     fi
 
     # 2. Bin target: an object archived into the source Bin.
-    local bin_name='anyterm-fixture-bin-target'
+    local bin_name='anyherd-fixture-bin-target'
     local bin_target_id
     bin_target_id="$(_anyherd_archived_id_by_name "$bin_name")" || return 1
     if [ -z "$bin_target_id" ]; then
@@ -78,7 +78,7 @@ _anyherd_live_fixtures() {
     fi
 
     # 3. Bin root: an ordinary object whose body mentions the archived object.
-    local root_name='anyterm-fixture-bin-root'
+    local root_name='anyherd-fixture-bin-root'
     local bin_root_id
     bin_root_id="$(_anyherd_active_id_by_name "$root_name")" || return 1
     if [ -z "$bin_root_id" ]; then

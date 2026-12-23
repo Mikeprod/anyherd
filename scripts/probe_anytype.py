@@ -13,8 +13,8 @@ Environment:
     ANYHERD_URL            API base URL (default http://127.0.0.1:31009)
     ANYHERD_API_KEY        the key; without it the key file is read
     ANYHERD_KEY_FILE       key file (default ~/.config/anyherd/key)
-    ANYHERD_TEST_SPACE_NAME    name of the source scratch space (default anyterm-test-source)
-    ANYHERD_TARGET_SPACE_NAME  name of the target scratch space (default anyterm-test-target)
+    ANYHERD_TEST_SPACE_NAME    name of the source scratch space (default anyherd-test-source)
+    ANYHERD_TARGET_SPACE_NAME  name of the target scratch space (default anyherd-test-target)
 
 On success it prints one line per value to stdout, for example:
     ANYHERD_URL=http://127.0.0.1:31009
@@ -33,8 +33,8 @@ import urllib.request
 
 DEFAULT_URL = "http://127.0.0.1:31009"
 DEFAULT_KEY_FILE = os.path.join("~", ".config", "anyherd", "key")
-DEFAULT_SOURCE_NAME = "anyterm-test-source"
-DEFAULT_TARGET_NAME = "anyterm-test-target"
+DEFAULT_SOURCE_NAME = "anyherd-test-source"
+DEFAULT_TARGET_NAME = "anyherd-test-target"
 API_VERSION = "2025-11-08"
 PAGE_SIZE = 100
 TIMEOUT_SECONDS = 5

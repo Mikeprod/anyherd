@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Lists the anyterm-fixture-* objects in the source scratch space, active and
+# Lists the anyherd-fixture-* objects in the source scratch space, active and
 # in the Bin. With --yes it deletes them permanently. Without it, it only lists.
 # Run after loading the environment:
 #   . ./scripts/live-env.sh
 #   ./scripts/clear-live-fixtures.sh          # list only
 #   ./scripts/clear-live-fixtures.sh --yes    # delete permanently
 # The fixtures come back with scripts/live-fixtures.sh.
-# It writes only to ANYHERD_TEST_SPACE, and only to objects whose name starts with anyterm-fixture-.
+# It writes only to ANYHERD_TEST_SPACE, and only to objects whose name starts with anyherd-fixture-.
 # Needs curl and python3 ($PYTHON overrides it).
 
 _anyherd_api() { # METHOD PATH [JSON]: prints the response body, fails on an HTTP error
@@ -23,7 +23,7 @@ _anyherd_fixture_rows() { # prints "state id name" for each fixture object, acti
     archived="$(_anyherd_api POST "/v2/spaces/$ANYHERD_TEST_SPACE/search?limit=100" '{"filter":"is_archived=true"}')" || return 1
     "$_clear_python" -I -c '
 import json, sys
-prefix = "anyterm-fixture-"
+prefix = "anyherd-fixture-"
 for state, body in (("active", sys.argv[1]), ("archived", sys.argv[2])):
     for obj in json.loads(body)["data"]:
         if (obj.get("name") or "").startswith(prefix):
@@ -54,7 +54,7 @@ _anyherd_clear_fixtures() {
     if [ -n "$rows" ]; then
         count="$(printf '%s\n' "$rows" | wc -l | tr -d ' ')"
     fi
-    echo "space $ANYHERD_TEST_SPACE: $count anyterm-fixture-* object(s)"
+    echo "space $ANYHERD_TEST_SPACE: $count anyherd-fixture-* object(s)"
     if [ "$count" -eq 0 ]; then
         return 0
     fi
@@ -81,7 +81,7 @@ _anyherd_clear_fixtures() {
     if [ -n "$rows" ]; then
         count="$(printf '%s\n' "$rows" | wc -l | tr -d ' ')"
     fi
-    echo "space $ANYHERD_TEST_SPACE: $count anyterm-fixture-* object(s) left"
+    echo "space $ANYHERD_TEST_SPACE: $count anyherd-fixture-* object(s) left"
 }
 
 _anyherd_clear_fixtures "$@"
