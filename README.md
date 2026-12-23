@@ -11,13 +11,15 @@
 A fast, keyboard-driven terminal app for [Anytype](https://anytype.io).
 Browse, filter, bulk-edit and move objects between spaces, with a dry run and a backup before anything changes.
 
+Unofficial. Not affiliated with Anytype.
+
 [![CI](https://github.com/Mikeprod/anyherd/actions/workflows/ci.yml/badge.svg)](https://github.com/Mikeprod/anyherd/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/Mikeprod/anyherd)](https://github.com/Mikeprod/anyherd/releases)
-[![crates.io](https://img.shields.io/crates/v/anyherd)](https://crates.io/crates/anyherd)
-![Anytype API v2](https://img.shields.io/badge/Anytype%20API-v2-5B5BD6)
-![Rust stable](https://img.shields.io/badge/Rust-stable-DEA584?logo=rust&logoColor=white)
-![Licence MIT](https://img.shields.io/badge/licence-MIT-green)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-333)
+[![Latest release](https://img.shields.io/github/v/release/Mikeprod/anyherd?color=FF6B0F)](https://github.com/Mikeprod/anyherd/releases)
+[![crates.io](https://img.shields.io/crates/v/anyherd?color=FF6B0F)](https://crates.io/crates/anyherd)
+![Anytype API v2](https://img.shields.io/badge/Anytype%20API-v2-10192B)
+![Rust stable](https://img.shields.io/badge/Rust-stable-10192B?logo=rust&logoColor=white)
+![Licence MIT](https://img.shields.io/badge/licence-MIT-10192B)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-10192B)
 
 [Quick start](#quick-start) · [Keys](docs/user/keys.md) · [Safety](#safe-by-design) · [User guide](docs/user/index.md) · [Developing](#for-developers) · [Contributing](#contributing)
 
@@ -25,9 +27,9 @@ Browse, filter, bulk-edit and move objects between spaces, with a dry run and a 
 
 ---
 
-anyherd was called **anyterm** before version 0.2.0. If you used it, see [Coming from anyterm](docs/user/install-and-pair.md#coming-from-anyterm).
+Anyherd was called **anyterm** before version 0.2.0. If you used it, see [Coming from anyterm](docs/user/install-and-pair.md#coming-from-anyterm).
 
-## Why anyherd
+## Why Anyherd
 
 - **Browse** the spaces, types and objects of Anytype in one screen, with a Markdown preview of the selected object.
 - **Filter** with one short syntax, in the app and on the command line: `type:task -archived`.
@@ -126,7 +128,7 @@ The full list, with the Bin, the review and the copy screen, is in [Keys](docs/u
 
 ## Safe by design
 
-Moving and deleting objects is the risky part, so anyherd is built around it:
+Moving and deleting objects is the risky part, so Anyherd is built around it:
 
 - **Dry run first.** A move with no `--confirm` writes nothing. In the app, the review screen shows the whole plan before you continue.
 - **A backup before any copy.** The originals are written to a backup file first. If the backup cannot be written and checked, nothing changes. This cannot be turned off.
@@ -153,7 +155,7 @@ Read [Moving objects between spaces](docs/user/move.md) before your first move, 
 
 ## For developers
 
-anyherd is a Cargo workspace. The dependencies point one way, so the UI never talks to Anytype directly:
+Anyherd is a Cargo workspace. The dependencies point one way, so the UI never talks to Anytype directly:
 
 ```text
 bin/anyherd  ──►  tui  ──►  move  ──►  backend  ──►  core
@@ -202,4 +204,6 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it cov
 
 ## Licence
 
-anyherd is released under the [MIT licence](LICENSE). It is an unofficial project, not affiliated with Anytype.
+Anyherd is released under the [MIT licence](LICENSE). Unofficial. Not affiliated with Anytype.
+
+Made by [Mikeprod](https://github.com/Mikeprod).

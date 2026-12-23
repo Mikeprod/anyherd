@@ -1,4 +1,4 @@
-# anyherd roadmap
+# Anyherd roadmap
 
 This file is the plan and its status. It says what is done, what is waiting, and what
 has not run live yet. It does not decide anything: decisions are in `docs/adr/`, and the
@@ -120,7 +120,7 @@ The CLI uses it only indirectly:
 
 - `anyherd move` prints `Backup: <path>` (`bin/anyherd/src/move_cmd.rs`, around L201). That is the only backup output.
 - There is no CLI command to list, check, read or restore a backup.
-- `docs/user/move.md` says for `--permanent`: "anyherd has no command to restore from it yet."
+- `docs/user/move.md` says for `--permanent`: "Anyherd has no command to restore from it yet."
   The TUI Bin view (`R`) restores only from the Bin, not from a backup file.
 - The `--permanent` help text (`bin/anyherd/src/main.rs`, around L68) says "Nothing is left to
   restore". That holds only for Anytype; the backup file is then the one remaining copy.
@@ -195,7 +195,7 @@ What Anytype offers (checked 2026-12-12):
 - **Third party:** `anyback` exports whole spaces or selected objects as `.zip`. It is not official,
   and its layout is not documented.
 
-What it means for anyherd:
+What it means for Anyherd:
 
 - A lossless export must read the block tree and keep mention and link ids, as the copy path does.
   `?format=md` loses mention ids (`docs/API-NOTES.md`, "Mentions, live").
@@ -210,7 +210,7 @@ Proposed design (for the user to confirm):
 2. **Layout:** `<out>/<space-name>/` with one Markdown file per object (`<object-name>--<id>.md`), a
    `files/` folder when `--include-files` is set, and a `manifest.json` per space listing each
    object's id, type key, name, property values and file. Non-Markdown content is kept in the
-   manifest, so anyherd can read it back.
+   manifest, so Anyherd can read it back.
 3. **Scope flags**, named after Anytype's checkboxes: `--include-archived`, `--include-files`,
    `--include-linked` (off by default). Chats are never exported.
 4. **Formats:** Markdown and `manifest.json` in v1. No zip in v1; `--zip` can come later.
@@ -222,7 +222,7 @@ Proposed design (for the user to confirm):
 
 Open questions for the user:
 
-1. **Compatibility target.** (a) Markdown and JSON that other tools read, with anyherd reading its own
+1. **Compatibility target.** (a) Markdown and JSON that other tools read, with Anyherd reading its own
    export back, or (b) a file Anytype's Import can read (Any-Block or Protobuf)? This plan does (a).
    (b) needs the middleware or a verified schema, and a spike first.
 2. **Multiple spaces.** One folder per space (proposed), or one archive per space?
@@ -254,7 +254,7 @@ Build order:
 When a phase is built and its tests pass, the same change updates:
 
 - `docs/user/cli.md`: the `backups` subcommands, and `restore` after phase 2, with flags and exit codes.
-- `docs/user/move.md`: remove "anyherd has no command to restore from it yet" once `restore` exists.
+- `docs/user/move.md`: remove "Anyherd has no command to restore from it yet" once `restore` exists.
   Fix "Where the logs and backups are" if the folder rules change.
 - `docs/user/glossary.md` and `docs/user/troubleshooting.md` for new messages or paths.
 - `docs/adr/`: one record per restore or export decision, from `docs/adr/TEMPLATE.md`. `docs/DESIGN.md`
@@ -281,7 +281,7 @@ When a phase is built and its tests pass, the same change updates:
 
 **Proposal only. Nothing here is decided.** Versions and order need the user's approval. Each scope
 change that makes a decision needs its own ADR. The "v1 API support" row above is the Anytype API
-version, not an anyherd release.
+version, not an Anyherd release.
 
 | Release | Scope | Gate |
 |---|---|---|

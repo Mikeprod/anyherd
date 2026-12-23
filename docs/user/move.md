@@ -22,8 +22,8 @@ Use `m` unless you have a reason not to.
 
 ## Before anything is written
 
-- **A backup is always taken.** Before any copy, anyherd writes the originals to a backup file. If the backup cannot be written and checked, the move stops and nothing changes. There is no setting to turn the backup off.
-- **The copies are checked.** Before an original is archived, anyherd compares the copy's name, type, property values and text with the original. If they differ, nothing is archived, and the log records the failure. Text containing mentions is not compared, because it is read back in a different form.
+- **A backup is always taken.** Before any copy, Anyherd writes the originals to a backup file. If the backup cannot be written and checked, the move stops and nothing changes. There is no setting to turn the backup off.
+- **The copies are checked.** Before an original is archived, Anyherd compares the copy's name, type, property values and text with the original. If they differ, nothing is archived, and the log records the failure. Text containing mentions is not compared, because it is read back in a different form.
 - **Bin objects are never moved.** A link to an object in the source Bin is dropped from the copy. The copy screen names it before you confirm.
 - **An original can be kept.** If an object that stays in the source still links to an original, that original is not deleted. The result lists it.
 
@@ -35,7 +35,7 @@ Select the objects (see [Selecting objects](tui.md#selecting-objects)) and press
 
 ### 2. Review the dependencies
 
-anyherd reads the objects the selection links to and lists each one as a dependency. For each, choose:
+Anyherd reads the objects the selection links to and lists each one as a dependency. For each, choose:
 
 The review shows the three answers on one row, just above the list: `[m] Move`, `[r] Reference` and `[d] Drop`. The answer the highlighted row already has is highlighted. `[r] Reference` is greyed out on a row that cannot keep a Reference (a property link or a template link). Selected objects and objects in the Bin cannot be answered, so all three are greyed out on them.
 
@@ -100,10 +100,10 @@ If a refusal stops your move, the message says what to change. No objects are ch
 
 ## Undoing a move
 
-anyherd has no rollback command yet.
+Anyherd has no rollback command yet.
 
 - **With `m`:** the originals are in the source space's Bin. Open the Bin view and press `R` to restore them. The copies in the target space remain, and you must delete them by hand in Anytype.
-- **With `P`:** the originals are deleted for good. The backup file is the only copy of their data. anyherd has no command to restore from it yet.
+- **With `P`:** the originals are deleted for good. The backup file is the only copy of their data. Anyherd has no command to restore from it yet.
 - **With `k`:** nothing was removed. Delete the copies in the target by hand if you do not want them.
 
 Keep the backup and the move log until you are sure the move is what you wanted.

@@ -1,6 +1,6 @@
 # Configuration
 
-anyherd creates its configuration file on the first run, in the default location below. The file holds every value anyherd needs, each with a comment that says what it does. anyherd has no built-in values: a value missing from the file stops anyherd with an error that names it. Edit the file to change a value, or to talk to more than one Anytype instance (for example a test instance and a real one). The API key is not in this file: `anyherd auth` saves it in the key file.
+Anyherd creates its configuration file on the first run, in the default location below. The file holds every value Anyherd needs, each with a comment that says what it does. Anyherd has no built-in values: a value missing from the file stops Anyherd with an error that names it. Edit the file to change a value, or to talk to more than one Anytype instance (for example a test instance and a real one). The API key is not in this file: `anyherd auth` saves it in the key file.
 
 ## Where the file is
 
@@ -9,13 +9,13 @@ anyherd creates its configuration file on the first run, in the default location
 | Windows | `%USERPROFILE%\.config\anyherd\config.toml` |
 | Linux and macOS | `~/.config/anyherd/config.toml`, or `$XDG_CONFIG_HOME/anyherd/config.toml` when that variable is set |
 
-To use another file, start anyherd with `--config`:
+To use another file, start Anyherd with `--config`:
 
 ```sh
 anyherd --config path/to/config.toml
 ```
 
-If you name a file that does not exist, anyherd stops with an error. If the default file does not exist, anyherd writes it with the values shown in the first-run file, and then uses them. An existing file is never overwritten. If the default file cannot be written, anyherd stops with an error. An empty file, or a file without a value anyherd needs, also stops anyherd with an error that names the table and the value.
+If you name a file that does not exist, Anyherd stops with an error. If the default file does not exist, Anyherd writes it with the values shown in the first-run file, and then uses them. An existing file is never overwritten. If the default file cannot be written, Anyherd stops with an error. An empty file, or a file without a value Anyherd needs, also stops Anyherd with an error that names the table and the value.
 
 ## One instance: the `[backend]` table
 
@@ -31,9 +31,9 @@ prod = false
 
 | Key | Required | Meaning |
 |---|---|---|
-| `kind` | yes | The only value accepted in this version is `"http"`. Any other value stops anyherd with an error. |
+| `kind` | yes | The only value accepted in this version is `"http"`. Any other value stops Anyherd with an error. |
 | `url` | yes | Where the Anytype desktop app listens. Set `http://127.0.0.1:31009` unless Anytype uses another address. |
-| `api_version` | yes | The API version anyherd asks for. Set `2025-11-08` unless Anytype asks you to change it. |
+| `api_version` | yes | The API version Anyherd asks for. Set `2025-11-08` unless Anytype asks you to change it. |
 | `prod` | yes | `false` or `true`. `true` marks the profile as the real data. In the app, switching to it asks for its name first. See below. |
 | `key_file` | no | The file the API key is read from and saved to. Unset: `key`, next to the config file. `~/` is expanded. |
 

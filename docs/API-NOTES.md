@@ -197,7 +197,7 @@ Use only if a v2 route is missing. Source: the v1 reference, `https://developers
 - Shared schemas: `Object` (`archived`, `icon`, `id`, `layout`, `name`, `object`, `properties`, `snippet`, `space_id`, `type`). `PaginationMeta` (`has_more`, `limit`, `offset`, `total`). `Space` (`description`, `gateway_url`, `icon`, `id`, `name`, `network_id`, `object`). Error bodies `code`, `message`, `object`, `status`.
 - Base URL: `http://127.0.0.1:31009` (the `servers` block). Bearer scheme `bearerauth`, JWT format.
 - Differences from v2 to check before any use: the guide sends `Anytype-Version` only on the auth calls, but the spec marks it required on every v1 route. The v1 spec has no `ids` or `include` parameters, so template and block reads are not covered by v1. Field-level types for the create and update bodies are not in the spec.
-- **Not settled:** whether a v1 challenge issued from anyherd pairs a key that v2 routes accept, or whether v1 keys work on v1 routes (the 2026-12-12 run got 403 with the v2 key). A live pairing needs a 4-digit code from the desktop app, so it needs the owner present and a go-ahead before it runs.
+- **Not settled:** whether a v1 challenge issued from Anyherd pairs a key that v2 routes accept, or whether v1 keys work on v1 routes (the 2026-12-12 run got 403 with the v2 key). A live pairing needs a 4-digit code from the desktop app, so it needs the owner present and a go-ahead before it runs.
 
 ## Open questions (`docs/OPEN-QUESTIONS.md`)
 

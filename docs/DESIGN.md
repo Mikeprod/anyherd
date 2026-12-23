@@ -1,4 +1,4 @@
-# anyherd: design
+# Anyherd: design
 
 This file describes the system as it is built. It does not record how it got there.
 
@@ -286,7 +286,7 @@ moves, newest first, and reads one log's records.
 ## 9. Configuration
 
 `$XDG_CONFIG_HOME/anyherd/config.toml`. The first run writes the file with every value set.
-A missing value stops anyherd with an error naming the table and the key. The code has no
+A missing value stops Anyherd with an error naming the table and the key. The code has no
 defaults for these values (ADR-0021).
 
 ```toml

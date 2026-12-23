@@ -4,7 +4,7 @@ Start it with `anyherd`. It opens on your spaces.
 
 ## The screen
 
-```
+```text
 ┌ Spaces ──────┐╔ Objects ═════════════════════╗┌ Preview ─────────────────────┐
 │> Work        │║/ to filter                   ║│Write the spike               │
 │  Personal    │║> [ ] [T] Write the spike     ║│o1  ·  space s1               │
@@ -25,7 +25,7 @@ The screen has four parts:
 - **Spaces** (top left): your spaces. The highlighted one is the one you are looking at.
 - **Types** (bottom left): the first row is the **Bin**. The rows under it are the object types of the space.
 - **Objects** (middle): the objects of the current space, with the filter bar above them. `[ ]` is the selection box and `[T]` is the type badge. A template row (under the template type filter) has `[E]` for the template, then `[T]` for the type it applies to. A template that is the default for its type also ends with a grey `(default)`, so `[E] [T] Weekly (default)` is the default task template.
-- **Preview** (right): the highlighted object, its links, and its text. A link block to an object in another space is shown after the text as a link labelled with that object's name and its space, for example `Name (in Target scratch)`. The API leaves such blocks out of the text, so anyherd adds them, after the text or divider that comes before each block in the object, as the app shows them. After each link in the text, anyherd adds `(mention)` for a mention, `(link block)` for a link block, or `(mention, link block)` when the object has both. If that object is in the Bin, its note also says `in Bin`, for example `(mention, in Bin)`. These notes are shown in dark grey, since they are not part of the text. A mention into another space is shown in italics instead; it gets the note `(mention, in Bin)` only when that object is in the Bin. An object deleted for good is shown as `(gone)`, whether it was in this space or another one. For a task it also shows `Done: [x]` or `Done: [ ]`, from its done checkbox. When the preview has focus (`tab`), `j` and `k` scroll it a line at a time and `PgUp` and `PgDn` a page at a time.
+- **Preview** (right): the highlighted object, its links, and its text. A link block to an object in another space is shown after the text as a link labelled with that object's name and its space, for example `Name (in Target scratch)`. The API leaves such blocks out of the text, so Anyherd adds them, after the text or divider that comes before each block in the object, as the app shows them. After each link in the text, Anyherd adds `(mention)` for a mention, `(link block)` for a link block, or `(mention, link block)` when the object has both. If that object is in the Bin, its note also says `in Bin`, for example `(mention, in Bin)`. These notes are shown in dark grey, since they are not part of the text. A mention into another space is shown in italics instead; it gets the note `(mention, in Bin)` only when that object is in the Bin. An object deleted for good is shown as `(gone)`, whether it was in this space or another one. For a task it also shows `Done: [x]` or `Done: [ ]`, from its done checkbox. When the preview has focus (`tab`), `j` and `k` scroll it a line at a time and `PgUp` and `PgDn` a page at a time.
 
 The **status bar** at the bottom shows the main actions on the left and `object count` on the right. On a narrow window the actions shorten first: the words `to other space` go, then the `m` hint, and `?=help` last. The count stays. Press `?` for the full list of keys.
 
@@ -52,10 +52,10 @@ Bulk edit changes one property on many objects.
 1. Highlight an object and press `e`, or select objects and press `g`.
 2. Pick a property from the list. The list shows the properties every selected object's type has. The last row shows every writable property in the space.
 3. Enter the value and press `enter`.
-4. anyherd shows a preview: `from -> to` for each object that will change. Objects that already have the value are listed as already set.
+4. Anyherd shows a preview: `from -> to` for each object that will change. Objects that already have the value are listed as already set.
 5. Type the number of changes and press `enter` to write them. Press `esc` before that and nothing is written.
 
-Writes go one object at a time. If one fails, anyherd stops and reports how many were written.
+Writes go one object at a time. If one fails, Anyherd stops and reports how many were written.
 
 Only text, URL, email, phone, number and checkbox properties can be edited.
 
@@ -65,7 +65,7 @@ The Bin holds archived objects. Each space has its own Bin.
 
 - Highlight the **Bin** row in Types, or press `space` on it, to list the Bin's objects.
 - `R` restores the selected objects after you type their number. With nothing selected, it restores the highlighted object. Each restore writes a log to the moves folder (`<data>/anyherd/moves/<started>-<space>-restore.jsonl`); the status line shows its path, and `L` lists it as a restore from the Bin. If that log cannot be written, nothing is restored.
-- `D` deletes the selected objects for good, after you type their number. With nothing selected, it deletes the highlighted object. anyherd backs them up first, and the status line shows the backup's path (`<data>/anyherd/backups/`). If the object was created in the Anytype app, anyherd cannot delete it and says so; delete it in the app instead.
+- `D` deletes the selected objects for good, after you type their number. With nothing selected, it deletes the highlighted object. Anyherd backs them up first, and the status line shows the backup's path (`<data>/anyherd/backups/`). If the object was created in the Anytype app, Anyherd cannot delete it and says so; delete it in the app instead.
 - `m`, `e` and `g` do nothing in the Bin. Leave the Bin first.
 - `r` in the Bin does not reload at once. It shows a warning, because `R` is restore. Press `r` again to reload.
 

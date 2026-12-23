@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Each decision that changes how anyherd behaves, is built, or is checked has one
+Each decision that changes how Anyherd behaves, is built, or is checked has one
 record here. `docs/DESIGN.md` describes the current design and links to these
 records. `docs/ROADMAP.md` tracks the work and its status.
 

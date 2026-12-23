@@ -1,4 +1,4 @@
-# Developing anyherd
+# Developing Anyherd
 
 This page lists what a developer needs on their machine, how to set it up on Windows, Linux or macOS, or in the dev container, and how to check the setup works. The design is in `docs/DESIGN.md`; the live tests are in `docs/LIVE-TESTS.md`.
 

@@ -2,10 +2,10 @@
 
 ## What you need
 
-- The **Anytype desktop app**, open and unlocked on the same computer as anyherd. anyherd connects to it at `http://127.0.0.1:31009` by default.
-- The **Rust toolchain** (from [rustup.rs](https://rustup.rs)), to build anyherd from the source in this repository.
+- The **Anytype desktop app**, open and unlocked on the same computer as Anyherd. Anyherd connects to it at `http://127.0.0.1:31009` by default.
+- The **Rust toolchain** (from [rustup.rs](https://rustup.rs)), to build Anyherd from the source in this repository.
 
-You can install anyherd from crates.io with `cargo install anyherd`, or download a prebuilt binary from the [latest release](https://github.com/Mikeprod/anyherd/releases). The steps below build it from source.
+You can install Anyherd from crates.io with `cargo install anyherd`, or download a prebuilt binary from the [latest release](https://github.com/Mikeprod/anyherd/releases). The steps below build it from source.
 
 ## Build and install
 
@@ -33,7 +33,7 @@ anyherd --version
 
 ## Pair with Anytype
 
-anyherd needs an API key. You get one by pairing with the desktop app once.
+Anyherd needs an API key. You get one by pairing with the desktop app once.
 
 1. Run:
 
@@ -41,10 +41,10 @@ anyherd needs an API key. You get one by pairing with the desktop app once.
    anyherd auth
    ```
 
-2. anyherd asks Anytype to start pairing. In the Anytype desktop app, approve the request from anyherd. Choose which spaces it may use and what it may do, then approve.
+2. Anyherd asks Anytype to start pairing. In the Anytype desktop app, approve the request from Anyherd. Choose which spaces it may use and what it may do, then approve.
 3. The app shows a **4-digit code**. Type it in the terminal and press Enter.
 
-anyherd saves the key and says where. The key is never printed on screen.
+Anyherd saves the key and says where. The key is never printed on screen.
 
 You may see these messages:
 
@@ -61,13 +61,13 @@ You may see these messages:
 | Windows | `%USERPROFILE%\.config\anyherd\key` |
 | Linux and macOS | `~/.config/anyherd/key`, or `$XDG_CONFIG_HOME/anyherd/key` when that variable is set |
 
-You can point anyherd to another file with `key_file` in the configuration. See [Configuration](config.md).
+You can point Anyherd to another file with `key_file` in the configuration. See [Configuration](config.md).
 
 On Linux and macOS the key file is readable only by you. On Windows the file takes the permissions of your user profile, so no extra step is needed for it to stay private.
 
 ## Using an environment variable instead
 
-If you set `ANYHERD_API_KEY`, anyherd uses that value and ignores the key file of the default profile. This is useful in scripts. A blank value is ignored. The variable applies only to the default profile: a profile chosen with `--profile` or with `p` in the app always uses its own key file. See [Configuration](config.md#several-instances-profiles).
+If you set `ANYHERD_API_KEY`, Anyherd uses that value and ignores the key file of the default profile. This is useful in scripts. A blank value is ignored. The variable applies only to the default profile: a profile chosen with `--profile` or with `p` in the app always uses its own key file. See [Configuration](config.md#several-instances-profiles).
 
 **Windows (PowerShell, this session only)**
 
@@ -83,11 +83,11 @@ export ANYHERD_API_KEY="your-key"
 
 ## First run without a key
 
-If you run `anyherd` and no key is saved, anyherd starts pairing on its own, but only in an interactive terminal. In a script it stops with: "no API key found for profile default. Run `anyherd auth` in a terminal to pair with Anytype, or set ANYHERD_API_KEY (default profile only)." For another profile the message names its command instead, for example `anyherd --profile test auth`.
+If you run `anyherd` and no key is saved, Anyherd starts pairing on its own, but only in an interactive terminal. In a script it stops with: "no API key found for profile default. Run `anyherd auth` in a terminal to pair with Anytype, or set ANYHERD_API_KEY (default profile only)." For another profile the message names its command instead, for example `anyherd --profile test auth`.
 
 ## Coming from anyterm
 
-anyherd was called anyterm before version 0.2.0. It does not read anyterm's folders or variables, so move them once, **before you run `anyherd` for the first time**. The commands do not replace an `anyherd` folder that already exists: they say so and leave both folders as they are.
+Anyherd was called anyterm before version 0.2.0. It does not read anyterm's folders or variables, so move them once, **before you run `anyherd` for the first time**. The commands do not replace an `anyherd` folder that already exists: they say so and leave both folders as they are.
 
 **Windows (PowerShell)**
 
