@@ -66,3 +66,4 @@ were split out of that file on 2026-12-19.
 | [0038](0038-scratch-spaces-found-by-name.md) | Live-test scratch spaces are found by name, and one probe checks Anytype first | Accepted | 10 |
 | [0039](0039-release-pipeline.md) | Release pipeline: crates.io, docs site, nightly and audit | Accepted | 1, 10 |
 | [0040](0040-rename-to-anyherd.md) | The project is named anyherd, with no migration code | Accepted | 1, 2, 9 |
+| [0041](0041-scratch-space-names-anyherd.md) | The default scratch space names are anyherd-test-source and anyherd-test-target | Accepted | 10 |

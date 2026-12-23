@@ -24,7 +24,7 @@ record below), so the skip and this record now agree.
 
 ## Decision
 
-- The two scratch spaces are found by name, and the scripts and tests write no space id. The names default to `anyterm-test-source` and `anyterm-test-target`
+- The two scratch spaces are found by name, and the scripts and tests write no space id. The names default to `anyterm-test-source` and `anyterm-test-target` (superseded by ADR-0041: now `anyherd-test-source` and `anyherd-test-target`)
   and can be changed with `ANYTERM_TEST_SPACE_NAME` and `ANYTERM_TARGET_SPACE_NAME`.
 - `scripts/probe_anytype.py` is the one check. It reads only. In order, it checks
   that the key is present, that Anytype answers at `ANYTERM_URL` within a timeout

@@ -20,6 +20,7 @@ other than the maintainer have settings to carry over.
 - anyherd does not read the old folders or variables, and it does not move them. The
   user moves the folders once, with the commands in `docs/user/install-and-pair.md`,
   "Coming from anyterm".
+- Superseded in part by ADR-0041: the scratch space names now default to `anyherd-test-*`.
 - The scratch spaces (`anyterm-test-source`, `anyterm-test-target`) and the fixture
   objects in them (`anyterm-fixture-*`) keep their names. They are data in Anytype, and
   the scripts and tests find them by name.
