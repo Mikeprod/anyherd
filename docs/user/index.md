@@ -28,7 +28,7 @@ Reference:
 
 ## Before you change anything
 
-Anyherd changes your Anytype data only when you confirm it. Some actions can be undone in Anytype's Bin, and some cannot. The guide marks each one. A move always takes a backup of the objects it will touch before it writes anything.
+Anyherd changes your Anytype data only when you confirm it. Some actions can be undone in Anytype's Bin, and some cannot. The guide marks each one. A move always takes a backup of the originals before it copies or removes any object.
 
 ## Where things are on screen
 

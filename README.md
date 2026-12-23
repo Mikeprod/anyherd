@@ -9,7 +9,7 @@
 
 **Round up your Anytype objects.**
 A fast, keyboard-driven terminal app for [Anytype](https://anytype.io).
-Browse, filter, bulk-edit and move objects between spaces, with a dry run and a backup before anything changes.
+Browse, filter, bulk-edit and move objects between spaces, with a dry run before each bulk change and a backup before every move.
 
 Unofficial. Not affiliated with Anytype.
 
@@ -131,7 +131,7 @@ The full list, with the Bin, the review and the copy screen, is in [Keys](docs/u
 Moving and deleting objects is the risky part, so Anyherd is built around it:
 
 - **Dry run first.** A move with no `--confirm` writes nothing. In the app, the review screen shows the whole plan before you continue.
-- **A backup before any copy.** The originals are written to a backup file first. If the backup cannot be written and checked, nothing changes. This cannot be turned off.
+- **A backup before any copy.** The originals are written to a backup file first. If the backup cannot be written and checked, no object is copied or removed. This cannot be turned off.
 - **Every copy is checked.** Before an original is archived, its copy's name, type, property values and text are compared with it. A mismatch stops the original from being touched.
 - **Archive by default.** Originals go to the source space's Bin, where you can restore them. Deleting for good (`P` in the app, `--permanent` on the command line) needs a typed count.
 - **A log of every run** in the moves folder: `%USERPROFILE%\.local\share\anyherd\moves` on Windows, `$XDG_DATA_HOME/anyherd/moves` (or `~/.local/share/anyherd/moves`) elsewhere.
