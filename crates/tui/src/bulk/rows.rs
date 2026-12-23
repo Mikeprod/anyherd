@@ -1,4 +1,4 @@
-use anyterm_core::Property;
+use anyherd_core::Property;
 
 /// One line of the picker.
 #[derive(Debug, Clone, PartialEq)]

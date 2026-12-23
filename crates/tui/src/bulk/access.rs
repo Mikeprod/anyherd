@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::{ObjectId, Property, SpaceId};
+use anyherd_core::{ObjectId, Property, SpaceId};
 
 use crate::state::{AppState, BulkEdit, BulkStage};
 

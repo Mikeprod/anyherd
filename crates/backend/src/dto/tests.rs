@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::{ObjectType, Space, SpaceId};
+use anyherd_core::{ObjectType, Space, SpaceId};
 
 use serde_json::Value;
 

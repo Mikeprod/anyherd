@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::{ObjectId, PropertyValue, SpaceId};
+use anyherd_core::{ObjectId, PropertyValue, SpaceId};
 
 #[tokio::test]
 pub(super) async fn object_markdown_requests_the_md_format_and_returns_the_text() {
@@ -16,7 +16,7 @@ pub(super) async fn object_markdown_requests_the_md_format_and_returns_the_text(
     });
 
     let markdown = backend_for(&base)
-        .object_markdown(&SpaceId::new("s1"), &anyterm_core::ObjectId::new("o1"))
+        .object_markdown(&SpaceId::new("s1"), &anyherd_core::ObjectId::new("o1"))
         .await
         .unwrap();
     let requests = server.join().unwrap();

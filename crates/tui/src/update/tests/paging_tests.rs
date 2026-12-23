@@ -1,7 +1,7 @@
 use super::*;
 
-use anyterm_backend::ObjectPage;
-use anyterm_core::SpaceId;
+use anyherd_backend::ObjectPage;
+use anyherd_core::SpaceId;
 
 fn page(items: Vec<ObjectSummary>, next: Option<usize>) -> ObjectPage {
     ObjectPage { items, next }

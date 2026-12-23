@@ -2,13 +2,13 @@ use super::{copy_of, placement, refer_kept, Copyable, ExecError, Journal, Placem
 
 use std::collections::BTreeMap;
 
-use anyterm_core::body_link;
+use anyherd_core::body_link;
 
-use anyterm_core::mention::{self};
+use anyherd_core::mention::{self};
 
-use anyterm_core::plan::Plan;
+use anyherd_core::plan::Plan;
 
-use anyterm_core::ObjectId;
+use anyherd_core::ObjectId;
 
 use crate::log::Record;
 
@@ -57,7 +57,7 @@ pub(super) fn copy_markdown(
 /// The paragraph the copy is made with where a body link goes. The link block
 /// replaces it once the copy exists, so the link keeps its place in the body.
 pub(super) fn body_token(index: usize) -> String {
-    format!("ANYTERM-BODY-LINK-{index}")
+    format!("ANYHERD-BODY-LINK-{index}")
 }
 
 /// The body of the copy as blocks, in the source's order (`Copyable::blocks`). A text
@@ -83,7 +83,7 @@ pub(super) fn copy_blocks(
     for block in &source.blocks {
         if block.get("type").and_then(serde_json::Value::as_str) == Some("link") {
             blocks.extend(link_block(plan, source, block)?);
-        } else if anyterm_backend::is_file_block(block) {
+        } else if anyherd_backend::is_file_block(block) {
             blocks.extend(file_block(plan, source, copies, block)?);
         } else {
             blocks.push(block_with_text(block, &pointing));
@@ -129,7 +129,7 @@ pub(super) fn file_links_placed(
     markdown: &str,
 ) -> String {
     let mut text = markdown.to_owned();
-    for target in anyterm_backend::file_block_targets(&source.blocks) {
+    for target in anyherd_backend::file_block_targets(&source.blocks) {
         // The link is `.../file/<id>`, so the id is matched with its path, not alone.
         let link = format!("/file/{target}");
         if plan.to_move.contains(&target) {

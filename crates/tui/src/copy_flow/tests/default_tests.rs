@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_move::DefaultDecision;
+use anyherd_move::DefaultDecision;
 
 use crate::update::Cmd;
 

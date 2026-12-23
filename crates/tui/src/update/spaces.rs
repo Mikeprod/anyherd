@@ -2,8 +2,8 @@ use super::*;
 
 use std::collections::BTreeSet;
 
-use anyterm_backend::ObjectPage;
-use anyterm_core::{ObjectId, ObjectSummary, ObjectType, Space, SpaceId};
+use anyherd_backend::ObjectPage;
+use anyherd_core::{ObjectId, ObjectSummary, ObjectType, Space, SpaceId};
 
 use crate::state::{AppState, Load};
 

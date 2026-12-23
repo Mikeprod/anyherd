@@ -1,8 +1,8 @@
 use super::*;
 
-use anyterm_core::plan::Decision;
+use anyherd_core::plan::Decision;
 
-use anyterm_core::ObjectId;
+use anyherd_core::ObjectId;
 
 impl Review {
     #[must_use]

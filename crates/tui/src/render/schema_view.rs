@@ -8,7 +8,7 @@ use ratatui::{
     Frame,
 };
 
-use anyterm_core::schema::SchemaStep;
+use anyherd_core::schema::SchemaStep;
 
 use crate::schema_flow::{
     creation_count, creation_names, held_objects, SchemaScreen, Stage, TypeSteps,

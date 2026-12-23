@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use anyhow::{anyhow, bail, Result};
 
-use anyterm_backend::{ApiKey, BackendError, Grant, Pairing};
+use anyherd_backend::{ApiKey, BackendError, Grant, Pairing};
 
 use crate::config::Selected;
 
@@ -20,7 +20,7 @@ pub async fn pair_and_save(selected: &Selected) -> Result<ApiKey> {
     let challenge = start_challenge(&pairing, url).await?;
 
     eprintln!(
-        "In the Anytype desktop app, approve the request from anyterm: choose the \
+        "In the Anytype desktop app, approve the request from anyherd: choose the \
          spaces and permissions, then approve. The app then shows a 4-digit code."
     );
     let code = prompt_code(io::stdin().lock(), io::stderr())?;
@@ -64,8 +64,8 @@ pub(super) fn start_error(error: BackendError, url: &str) -> anyhow::Error {
     } else if error.is_server_error() {
         anyhow!(
             "Anytype could not start pairing after {START_ATTEMPTS} attempts ({error}). \
-             Make sure the desktop app is open and unlocked, and that no other anyterm \
-             request is waiting for approval in it. Then run `anyterm auth` again."
+             Make sure the desktop app is open and unlocked, and that no other anyherd \
+             request is waiting for approval in it. Then run `anyherd auth` again."
         )
     } else {
         anyhow!("Anytype refused to start pairing ({error}).")
@@ -76,7 +76,7 @@ pub(super) fn finish_error(error: BackendError, url: &str) -> anyhow::Error {
     if error.is_rejected() {
         anyhow!(
             "Anytype did not accept that code ({error}). Approve the request in the \
-             desktop app again, then run `anyterm auth` and type the code it shows."
+             desktop app again, then run `anyherd auth` and type the code it shows."
         )
     } else if error.is_unreachable() {
         anyhow!(
@@ -100,7 +100,7 @@ pub(super) fn prompt_code(mut input: impl BufRead, mut output: impl Write) -> Re
         if input.read_line(&mut line)? == 0 {
             bail!(
                 "no code was entered, so pairing was cancelled. Approve the request in \
-                 Anytype, then run `anyterm auth`."
+                 Anytype, then run `anyherd auth`."
             );
         }
         match validate_code(&line) {

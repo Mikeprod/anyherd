@@ -2,10 +2,10 @@ use super::HttpBackend;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use anyterm_core::plan::Node;
-use anyterm_core::schema::PropertyDef;
+use anyherd_core::plan::Node;
+use anyherd_core::schema::PropertyDef;
 
-use anyterm_core::{ObjectId, ObjectSummary, ObjectType, Property, PropertyValue, Space, SpaceId};
+use anyherd_core::{ObjectId, ObjectSummary, ObjectType, Property, PropertyValue, Space, SpaceId};
 
 use serde_json::Value;
 
@@ -51,7 +51,7 @@ impl Backend for HttpBackend {
     async fn object_markdown(
         &self,
         space: &SpaceId,
-        id: &anyterm_core::ObjectId,
+        id: &anyherd_core::ObjectId,
     ) -> Result<String> {
         Self::object_markdown(self, space, id).await
     }
@@ -73,7 +73,7 @@ impl Backend for HttpBackend {
         &self,
         space: &SpaceId,
         id: &ObjectId,
-    ) -> Result<Vec<anyterm_core::mention::Mention>> {
+    ) -> Result<Vec<anyherd_core::mention::Mention>> {
         Self::object_mentions(self, space, id).await
     }
 
@@ -97,7 +97,7 @@ impl Backend for HttpBackend {
         &self,
         space: &SpaceId,
         id: &ObjectId,
-    ) -> Result<Vec<anyterm_core::body_link::Block>> {
+    ) -> Result<Vec<anyherd_core::body_link::Block>> {
         Self::object_body_blocks(self, space, id).await
     }
 
@@ -168,7 +168,7 @@ impl Backend for HttpBackend {
         &self,
         space: &SpaceId,
         type_key: &str,
-    ) -> Result<Vec<anyterm_core::schema::PropertyDef>> {
+    ) -> Result<Vec<anyherd_core::schema::PropertyDef>> {
         Self::type_property_defs(self, space, type_key).await
     }
 
@@ -231,7 +231,7 @@ impl Backend for HttpBackend {
         &self,
         space: &SpaceId,
         id: &ObjectId,
-    ) -> Result<BTreeMap<ObjectId, anyterm_core::body_link::LinkStyle>> {
+    ) -> Result<BTreeMap<ObjectId, anyherd_core::body_link::LinkStyle>> {
         Self::object_body_link_styles(self, space, id).await
     }
 
@@ -241,7 +241,7 @@ impl Backend for HttpBackend {
         id: &ObjectId,
         token: &str,
         target: &ObjectId,
-        style: &anyterm_core::body_link::LinkStyle,
+        style: &anyherd_core::body_link::LinkStyle,
     ) -> Result<()> {
         Self::place_body_link(self, space, id, token, target, style).await
     }

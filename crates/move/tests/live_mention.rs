@@ -1,7 +1,7 @@
 //! Live move of a task whose body mentions two objects: one that moves, which
 //! must point at its copy, and one that stays in the source, which becomes plain
 //! text in the copy (a Reference, logged as `KeptLink`). Ignored by default. Writes only to
-//! `ANYTERM_TEST_SPACE` (probes) and `ANYTERM_TARGET_SPACE` (copies). Probes and
+//! `ANYHERD_TEST_SPACE` (probes) and `ANYHERD_TARGET_SPACE` (copies). Probes and
 //! objects are named `mention-live-<stamp>-...` (the first test) and
 //! `mention-far-<stamp>-...` (the second). The prefixes differ so that one test's
 //! cleanup never matches the other's objects.
@@ -11,10 +11,10 @@ mod common;
 use std::collections::BTreeMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyterm_backend::{Backend, HttpBackend};
-use anyterm_core::mention;
-use anyterm_core::{ObjectId, PropertyValue, SpaceId};
-use anyterm_move::{exec, input, FileLog, Record};
+use anyherd_backend::{Backend, HttpBackend};
+use anyherd_core::mention;
+use anyherd_core::{ObjectId, PropertyValue, SpaceId};
+use anyherd_move::{exec, input, FileLog, Record};
 
 use common::{live_backend, Sweep, TestResult};
 
@@ -86,9 +86,9 @@ async fn check_copied_body(
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_mention_follows_a_moved_object_and_keeps_a_kept_one() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -122,13 +122,13 @@ async fn a_mention_follows_a_moved_object_and_keeps_a_kept_one() -> TestResult {
     plan.references = vec![kept.clone()];
     let roots = vec![root.clone()];
 
-    let stamp_dir = std::env::temp_dir().join(format!("anyterm-live-mention-{stamp}"));
+    let stamp_dir = std::env::temp_dir().join(format!("anyherd-live-mention-{stamp}"));
     let path = stamp_dir.join("move.jsonl");
     let mut log = FileLog::create(&path)?;
     let report = exec::run(&backend, &mut log, &plan, &roots, &sources, &[], stamp).await?;
     println!("move log: {}", path.display());
 
-    let records = anyterm_move::parse(&std::fs::read_to_string(&path)?)?;
+    let records = anyherd_move::parse(&std::fs::read_to_string(&path)?)?;
     let copy_of_root = copy_of(&records, &root)?;
     let copy_of_moved = copy_of(&records, &moved)?;
     println!("copies: root={copy_of_root} moved={copy_of_moved}");
@@ -154,10 +154,10 @@ async fn a_mention_follows_a_moved_object_and_keeps_a_kept_one() -> TestResult {
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_mention_to_an_object_already_in_the_target_is_kept_in_place_and_not_copied() -> TestResult
 {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -188,14 +188,14 @@ async fn a_mention_to_an_object_already_in_the_target_is_kept_in_place_and_not_c
         plan.references
     );
 
-    let stamp_dir = std::env::temp_dir().join(format!("anyterm-live-far-{stamp}"));
+    let stamp_dir = std::env::temp_dir().join(format!("anyherd-live-far-{stamp}"));
     let path = stamp_dir.join("move.jsonl");
     let mut log = FileLog::create(&path)?;
     let roots = vec![root.clone()];
     let report = exec::run(&backend, &mut log, &plan, &roots, &sources, &[], stamp).await?;
     assert_eq!(report.copied, 1, "only the root is copied");
 
-    let records = anyterm_move::parse(&std::fs::read_to_string(&path)?)?;
+    let records = anyherd_move::parse(&std::fs::read_to_string(&path)?)?;
     let copy_of_root = copy_of(&records, &root)?;
     let targets = mention_targets(&backend, &target, &copy_of_root).await?;
     assert_eq!(

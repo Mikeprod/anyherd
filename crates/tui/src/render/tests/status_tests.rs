@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::ObjectId;
+use anyherd_core::ObjectId;
 
 use ratatui::{backend::TestBackend, Terminal};
 
@@ -65,7 +65,7 @@ pub(super) fn picker_shows_the_profiles_and_the_name_to_type_for_prod() {
 #[test]
 pub(super) fn status_line_does_not_offer_move_in_the_bin() {
     let mut state = loaded();
-    state.filter = anyterm_core::parse_filter("archived").unwrap();
+    state.filter = anyherd_core::parse_filter("archived").unwrap();
     state.focus = Pane::Types;
     let text = draw(&state);
     assert!(!text.contains("to other space"), "{text}");
@@ -75,7 +75,7 @@ pub(super) fn status_line_does_not_offer_move_in_the_bin() {
 #[test]
 pub(super) fn bin_status_says_space_leaves_only_from_the_types_pane() {
     let mut state = loaded();
-    state.filter = anyterm_core::parse_filter("archived").unwrap();
+    state.filter = anyherd_core::parse_filter("archived").unwrap();
     for focus in [Pane::Objects, Pane::Spaces, Pane::Preview] {
         state.focus = focus;
         let text = draw(&state);
@@ -264,8 +264,8 @@ pub(super) fn a_long_notice_is_shown_in_full_across_rows() {
 #[test]
 pub(super) fn the_copy_hint_asks_for_the_action_before_the_count() {
     use crate::copy_flow::CopyAction;
-    use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
-    use anyterm_core::{ObjectId, SpaceId};
+    use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
+    use anyherd_core::{ObjectId, SpaceId};
 
     let mut graph = Graph::new();
     graph.insert(Node {

@@ -1,5 +1,5 @@
 //! Live probe: what id does an upload get when the space already holds a file with the same
-//! bytes or the same name? Ignored by default. It writes only to `ANYTERM_TARGET_SPACE`, names
+//! bytes or the same name? Ignored by default. It writes only to `ANYHERD_TARGET_SPACE`, names
 //! every file with the marker `upload-probe-<stamp>`, and deletes each distinct id it got back.
 //! It prints the ids and asserts nothing: the answer goes into `docs/API-NOTES.md`.
 
@@ -8,14 +8,14 @@ mod common;
 use std::collections::BTreeSet;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyterm_backend::Backend;
-use anyterm_core::ObjectId;
+use anyherd_backend::Backend;
+use anyherd_core::ObjectId;
 use common::{live_backend, Sweep, TestResult};
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn an_upload_of_the_same_bytes_prints_the_ids_it_gets() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;

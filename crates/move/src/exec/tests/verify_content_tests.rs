@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::PropertyValue;
+use anyherd_core::PropertyValue;
 
 /// A moved task with a body and a checked box, for the content checks.
 fn moved_with_content(value: &str) -> Copyable {

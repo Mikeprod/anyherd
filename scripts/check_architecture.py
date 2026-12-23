@@ -5,13 +5,13 @@ Rules:
 1. Internal edges. A workspace crate may depend only on the crates listed for it
    in ALLOWED (CLAUDE.md, "Conventions": tui -> move -> backend -> core). This
    covers normal and dev dependencies.
-2. Pure core. `anyterm-core` has no IO, async, UI or config crates
+2. Pure core. `anyherd-core` has no IO, async, UI or config crates
    (CLAUDE.md hard rule 4). Checked on its normal dependencies.
-3. The TUI talks to Anytype only through the Backend trait. `anyterm-tui` does not
+3. The TUI talks to Anytype only through the Backend trait. `anyherd-tui` does not
    depend on an HTTP client crate in its normal dependencies (DESIGN.md section 2).
    Its tests may use one.
-4. The command-line library does not depend on the TUI. `anyterm-cli` has no edge to
-   `anyterm-tui` in any dependency kind (ADR-0035). Rule 1 already forbids it; this
+4. The command-line library does not depend on the TUI. `anyherd-cli` has no edge to
+   `anyherd-tui` in any dependency kind (ADR-0035). Rule 1 already forbids it; this
    rule names the reason in the message.
 
 Usage (from the repo root): python -I scripts/check_architecture.py
@@ -24,17 +24,17 @@ import sys
 
 # Workspace crate -> the workspace crates it may depend on.
 ALLOWED = {
-    "anyterm-core": set(),
-    "anyterm-backend": {"anyterm-core"},
-    "anyterm-move": {"anyterm-backend", "anyterm-core"},
-    "anyterm-tui": {"anyterm-move", "anyterm-backend", "anyterm-core"},
+    "anyherd-core": set(),
+    "anyherd-backend": {"anyherd-core"},
+    "anyherd-move": {"anyherd-backend", "anyherd-core"},
+    "anyherd-tui": {"anyherd-move", "anyherd-backend", "anyherd-core"},
     # The command-line library sits beside the TUI and never depends on it (ADR-0035).
-    "anyterm-cli": {"anyterm-move", "anyterm-backend", "anyterm-core"},
+    "anyherd-cli": {"anyherd-move", "anyherd-backend", "anyherd-core"},
     # The binary wires everything together, so it may depend on any crate.
-    "anyterm": {"anyterm-cli", "anyterm-tui", "anyterm-move", "anyterm-backend", "anyterm-core"},
+    "anyherd": {"anyherd-cli", "anyherd-tui", "anyherd-move", "anyherd-backend", "anyherd-core"},
 }
 
-# Crates that are not allowed in `anyterm-core`'s normal dependencies.
+# Crates that are not allowed in `anyherd-core`'s normal dependencies.
 CORE_FORBIDDEN = {
     "tokio",
     "reqwest",
@@ -47,7 +47,7 @@ CORE_FORBIDDEN = {
     "clap",
 }
 
-# Crates that are not allowed in `anyterm-tui`'s normal dependencies.
+# Crates that are not allowed in `anyherd-tui`'s normal dependencies.
 TUI_FORBIDDEN = {"reqwest", "hyper", "ureq", "isahc", "surf"}
 
 
@@ -90,20 +90,20 @@ def check(packages):
             continue
         internal = {dep["name"] for dep in package["dependencies"]} & names
         for dep in sorted(internal - ALLOWED[name] - {name}):
-            if name == "anyterm-cli" and dep == "anyterm-tui":
-                problems.append("anyterm-cli depends on anyterm-tui: the CLI must not depend on the TUI (ADR-0035)")
+            if name == "anyherd-cli" and dep == "anyherd-tui":
+                problems.append("anyherd-cli depends on anyherd-tui: the CLI must not depend on the TUI (ADR-0035)")
                 continue
             problems.append(f"{name} depends on {dep}, which the layering does not allow")
 
     by_name = {package["name"]: package for package in packages}
-    if "anyterm-core" in by_name:
-        normal = dependencies_of(by_name["anyterm-core"], None)
+    if "anyherd-core" in by_name:
+        normal = dependencies_of(by_name["anyherd-core"], None)
         for dep in sorted(normal & CORE_FORBIDDEN):
-            problems.append(f"anyterm-core depends on {dep}: core must stay free of IO")
-    if "anyterm-tui" in by_name:
-        normal = dependencies_of(by_name["anyterm-tui"], None)
+            problems.append(f"anyherd-core depends on {dep}: core must stay free of IO")
+    if "anyherd-tui" in by_name:
+        normal = dependencies_of(by_name["anyherd-tui"], None)
         for dep in sorted(normal & TUI_FORBIDDEN):
-            problems.append(f"anyterm-tui depends on {dep}: go through the Backend trait")
+            problems.append(f"anyherd-tui depends on {dep}: go through the Backend trait")
 
     return problems
 

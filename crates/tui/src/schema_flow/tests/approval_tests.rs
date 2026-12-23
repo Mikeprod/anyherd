@@ -1,8 +1,8 @@
 use super::*;
 
-use anyterm_core::schema::SchemaError;
+use anyherd_core::schema::SchemaError;
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
 use crossterm::event::KeyCode;
 
@@ -10,7 +10,7 @@ use crate::review::Review;
 
 use crate::update::Cmd;
 
-use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
+use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
 
 #[test]
 pub(super) fn enter_in_the_review_asks_for_the_types_of_the_moved_objects() {

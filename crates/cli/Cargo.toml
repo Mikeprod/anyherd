@@ -2,16 +2,16 @@
 repository.workspace = true
 keywords.workspace = true
 categories.workspace = true
-name = "anyterm-cli"
-description = "Command-line interface of anyterm: list, filter and move objects in Anytype."
+name = "anyherd-cli"
+description = "Command-line interface of anyherd: list, filter and move objects in Anytype."
 edition.workspace = true
 version.workspace = true
 license.workspace = true
 
 [dependencies]
-anyterm-backend.workspace = true
-anyterm-core.workspace = true
-anyterm-move.workspace = true
+anyherd-backend.workspace = true
+anyherd-core.workspace = true
+anyherd-move.workspace = true
 anyhow.workspace = true
 directories.workspace = true
 serde.workspace = true

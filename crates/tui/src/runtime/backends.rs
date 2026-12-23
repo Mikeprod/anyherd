@@ -5,7 +5,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-use anyterm_backend::Backend;
+use anyherd_backend::Backend;
 use tokio::sync::mpsc::UnboundedSender;
 
 use super::perform;

@@ -3,7 +3,7 @@ use super::HttpBackend;
 use crate::dto::ObjectRow;
 use crate::error::{BackendError, Result};
 use crate::QueryDefinition;
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 use serde_json::{json, Value};
 impl HttpBackend {
     pub(super) async fn collection_items(

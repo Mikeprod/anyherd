@@ -8,7 +8,7 @@ use ratatui::{
     Frame,
 };
 
-use anyterm_core::{Property, SetPlan};
+use anyherd_core::{Property, SetPlan};
 
 use crate::bulk::{choice_rows, objects_word, Row};
 

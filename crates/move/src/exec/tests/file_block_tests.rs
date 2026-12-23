@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::plan::Via;
+use anyherd_core::plan::Via;
 
 /// A file block to `target`, as the block read gives it.
 fn file_block(target: &str) -> serde_json::Value {

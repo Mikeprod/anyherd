@@ -5,13 +5,13 @@ use super::{
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use anyterm_backend::Backend;
+use anyherd_backend::Backend;
 
-use anyterm_core::body_link;
+use anyherd_core::body_link;
 
-use anyterm_core::plan::Plan;
+use anyherd_core::plan::Plan;
 
-use anyterm_core::ObjectId;
+use anyherd_core::ObjectId;
 
 use super::links::has_property_links;
 
@@ -124,7 +124,7 @@ pub(super) fn expected_refs(
             expected.insert(target);
         }
     }
-    for old in anyterm_backend::file_block_targets(&source.blocks) {
+    for old in anyherd_backend::file_block_targets(&source.blocks) {
         match placement(plan, &source.id, &old)? {
             Placement::Moved => {
                 expected.insert(copy_of(copies, &old)?.clone());

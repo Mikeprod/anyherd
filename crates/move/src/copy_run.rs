@@ -1,14 +1,14 @@
 //! The copy run of a move (DESIGN.md sections 7 and 8): reads the sources, takes the
-//! backup, writes the move log and copies the objects. The TUI and `anyterm move` both
+//! backup, writes the move log and copies the objects. The TUI and `anyherd move` both
 //! run it, so both take the same path (ADR-0006, ADR-0035).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyterm_backend::Backend;
-use anyterm_core::plan::Plan;
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_backend::Backend;
+use anyherd_core::plan::Plan;
+use anyherd_core::{ObjectId, SpaceId};
 
 use crate::backup::{self, BackupError};
 use crate::log::{log_dir, log_file_name, FileLog};
@@ -23,7 +23,7 @@ pub type ObjectNames = BTreeMap<ObjectId, String>;
 /// after each object is written. `action` says what happens to the originals once
 /// their copies verify (DESIGN.md section 7, step 9). The backup is always taken
 /// before the first write, whatever the action. The command line runs the same
-/// path (`anyterm move`).
+/// path (`anyherd move`).
 /// `copy_objects_decided` with no answers to the default templates: a move that
 /// would replace the target's default is refused. The command line uses this.
 #[allow(clippy::too_many_arguments)]
@@ -222,7 +222,7 @@ pub fn exec_text(error: &ExecError, names: &ObjectNames) -> String {
         ExecError::OnObject { object, error } => {
             format!("{}: {}", object_label(object, names), exec_text(error, names))
         }
-        ExecError::Planner(anyterm_core::plan::PlanError::UnknownRoot(id)) => {
+        ExecError::Planner(anyherd_core::plan::PlanError::UnknownRoot(id)) => {
             format!("{} is not in the graph", object_label(id, names))
         }
         ExecError::Verify(_) => VERIFY_TEXT.into(),
@@ -284,7 +284,7 @@ fn ambiguous_text(old: &str, candidates: usize, names: &ObjectNames) -> String {
     )
 }
 
-/// `$XDG_DATA_HOME/anyterm/moves/<started>-<source>-to-<target>.jsonl`, falling
+/// `$XDG_DATA_HOME/anyherd/moves/<started>-<source>-to-<target>.jsonl`, falling
 /// back to `~/.local/share` (DESIGN.md section 7, move log).
 /// Removes the log and the backup of a run that wrote no record, so a refused move
 /// leaves no files. A log with any line is kept, since its run did something.
@@ -310,7 +310,7 @@ pub(super) fn move_log_path(
     Ok(log_dir(&data).join(name))
 }
 
-/// `$XDG_DATA_HOME/anyterm/backups/<started>-<source>-to-<target>.jsonl`, the
+/// `$XDG_DATA_HOME/anyherd/backups/<started>-<source>-to-<target>.jsonl`, the
 /// backup taken before the move (DESIGN.md section 8).
 pub(super) fn backup_path_for(
     started: u64,
@@ -487,7 +487,7 @@ mod name_tests {
     #[test]
     fn a_planner_error_names_its_root() {
         let names = names(&[("bafy-a", "Write report")]);
-        let error = ExecError::Planner(anyterm_core::plan::PlanError::UnknownRoot(id("bafy-a")));
+        let error = ExecError::Planner(anyherd_core::plan::PlanError::UnknownRoot(id("bafy-a")));
 
         let text = run_failure_text(&error, &names);
 
@@ -541,7 +541,7 @@ mod name_tests {
                 old: "bafy-a".into(),
                 candidates: vec!["copy-1".into()],
             },
-            ExecError::Planner(anyterm_core::plan::PlanError::UnknownRoot(id("bafy-a"))),
+            ExecError::Planner(anyherd_core::plan::PlanError::UnknownRoot(id("bafy-a"))),
         ];
         for error in &errors {
             assert_no_ids(&run_failure_text(error, &names));
@@ -556,7 +556,7 @@ mod discard_tests {
 
     fn scratch(name: &str) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "anyterm-copy-run-test-{}-{name}",
+            "anyherd-copy-run-test-{}-{name}",
             std::process::id()
         ));
         std::fs::create_dir_all(&dir).unwrap();

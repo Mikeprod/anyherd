@@ -1,5 +1,5 @@
-//! Object ids for `anyterm move --ids-file`. A line is either an id, or a row of
-//! `anyterm list` (space, id, name, tab-separated). A row keeps only the ids of
+//! Object ids for `anyherd move --ids-file`. A line is either an id, or a row of
+//! `anyherd list` (space, id, name, tab-separated). A row keeps only the ids of
 //! the source space; the rest are counted and left out. Pure: no reads here.
 
 use std::collections::HashSet;
@@ -42,7 +42,7 @@ fn parse_line(line: &str, number: usize) -> Result<IdLine, String> {
         [space, id, _] => (Some(space.trim().to_owned()), id.trim()),
         _ => {
             return Err(format!(
-                "line {number}: expected an object id, or an `anyterm list` row with three tab-separated fields"
+                "line {number}: expected an object id, or an `anyherd list` row with three tab-separated fields"
             ))
         }
     };

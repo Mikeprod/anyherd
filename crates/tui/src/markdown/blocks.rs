@@ -1,5 +1,5 @@
 use super::*;
-use anyterm_core::body_link::is_rule;
+use anyherd_core::body_link::is_rule;
 
 use ratatui::{
     style::{Color, Style},

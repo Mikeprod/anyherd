@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use anyterm_backend::Backend;
+use anyherd_backend::Backend;
 
 use crossterm::event::{self, Event, MouseButton, MouseEventKind};
 

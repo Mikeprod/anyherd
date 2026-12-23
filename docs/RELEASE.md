@@ -1,4 +1,4 @@
-# Releasing anyterm
+# Releasing anyherd
 
 Developer guide for the CI pipeline and for cutting a release. Design decision: `docs/DESIGN.md` sections 1 and 10. Pipeline decision: `docs/adr/0039-release-pipeline.md`.
 
@@ -19,19 +19,19 @@ Live tests (`#[ignore]`, `docs/LIVE-TESTS.md`) never run in CI. They need a real
 
 Each release has these files on the GitHub Release:
 
-- `anyterm-<version>-x86_64-unknown-linux-gnu.tar.gz`
-- `anyterm-<version>-x86_64-unknown-linux-musl.tar.gz` (static, for any x86-64 Linux)
-- `anyterm-<version>-aarch64-unknown-linux-gnu.tar.gz` (Linux on ARM)
-- `anyterm-<version>-aarch64-apple-darwin.tar.gz` (Apple silicon)
-- `anyterm-<version>-x86_64-apple-darwin.tar.gz` (Intel Mac)
-- `anyterm-<version>-x86_64-pc-windows-msvc.zip`
-- `anyterm-<version>.cdx.json` (software bill of materials, CycloneDX)
+- `anyherd-<version>-x86_64-unknown-linux-gnu.tar.gz`
+- `anyherd-<version>-x86_64-unknown-linux-musl.tar.gz` (static, for any x86-64 Linux)
+- `anyherd-<version>-aarch64-unknown-linux-gnu.tar.gz` (Linux on ARM)
+- `anyherd-<version>-aarch64-apple-darwin.tar.gz` (Apple silicon)
+- `anyherd-<version>-x86_64-apple-darwin.tar.gz` (Intel Mac)
+- `anyherd-<version>-x86_64-pc-windows-msvc.zip`
+- `anyherd-<version>.cdx.json` (software bill of materials, CycloneDX)
 - `SHA256SUMS.txt`
 
-Each archive holds the `anyterm` binary (`anyterm.exe` on Windows) and `README.md`. The archives carry a build provenance attestation. Check one with:
+Each archive holds the `anyherd` binary (`anyherd.exe` on Windows) and `README.md`. The archives carry a build provenance attestation. Check one with:
 
 ```bash
-gh attestation verify anyterm-0.2.0-x86_64-unknown-linux-gnu.tar.gz --repo Mikeprod/anyterm
+gh attestation verify anyherd-0.2.0-x86_64-unknown-linux-gnu.tar.gz --repo Mikeprod/anyherd
 ```
 
 Tags with a hyphen, such as `v0.2.0-rc.1`, are marked as pre-releases.
@@ -42,7 +42,7 @@ Binaries are not code-signed. macOS Gatekeeper and Windows SmartScreen may warn 
 
 ## Crates
 
-The workspace publishes six crates to crates.io, in this order: `anyterm-core`, `anyterm-backend`, `anyterm-move`, `anyterm-cli`, `anyterm-tui`, `anyterm`. `cargo install anyterm` installs the binary from there. The crates share one version, and each inter-crate path dependency in the workspace `Cargo.toml` also states that version, because crates.io needs it. `scripts/release.*` and the **check tag matches Cargo.toml** job keep those five pins equal to the workspace version.
+The workspace publishes six crates to crates.io, in this order: `anyherd-core`, `anyherd-backend`, `anyherd-move`, `anyherd-cli`, `anyherd-tui`, `anyherd`. `cargo install anyherd` installs the binary from there. The crates share one version, and each inter-crate path dependency in the workspace `Cargo.toml` also states that version, because crates.io needs it. `scripts/release.*` and the **check tag matches Cargo.toml** job keep those five pins equal to the workspace version.
 
 The **publish crates to crates.io** job runs only for tags without a hyphen and waits for approval in the `crates-io` environment. It authenticates with the `CARGO_REGISTRY_TOKEN` secret. A published version cannot be removed from crates.io, only yanked, so the approval is the last check before it goes out.
 
@@ -85,7 +85,7 @@ To build it locally, install mdBook 0.4.40 and run `python -I scripts/build_docs
 
 ## Changelog
 
-`CHANGELOG.md` follows Keep a Changelog. Add an entry under `## [Unreleased]` in the same change as the feature or fix, using these headings: Added, Changed, Deprecated, Removed, Fixed, Security. Write each entry for a user of anyterm, not for the code reviewer.
+`CHANGELOG.md` follows Keep a Changelog. Add an entry under `## [Unreleased]` in the same change as the feature or fix, using these headings: Added, Changed, Deprecated, Removed, Fixed, Security. Write each entry for a user of anyherd, not for the code reviewer.
 
 CI enforces the entry on every pull request: the **changelog entry** job fails unless the pull request changes `CHANGELOG.md`. Use the `no-changelog` label for docs-only, CI-only or internal changes. Dependabot pull requests are exempt. The label must exist in the GitHub repository before it can be applied.
 

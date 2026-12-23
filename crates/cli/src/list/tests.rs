@@ -1,11 +1,11 @@
 use super::*;
 
-use anyterm_backend::Backend;
+use anyherd_backend::Backend;
 
-use anyterm_core::{ObjectSummary, Space, SpaceId};
+use anyherd_core::{ObjectSummary, Space, SpaceId};
 
-use anyterm_backend::Result;
-use anyterm_core::{ObjectId, ObjectType};
+use anyherd_backend::Result;
+use anyherd_core::{ObjectId, ObjectType};
 use std::future::Future;
 
 /// Two spaces: Work has a task and a note, Personal has a note.
@@ -110,7 +110,7 @@ impl Backend for FakeBackend {
         &self,
         _space: &SpaceId,
         _type_key: &str,
-    ) -> Result<Vec<anyterm_core::schema::PropertyDef>> {
+    ) -> Result<Vec<anyherd_core::schema::PropertyDef>> {
         Ok(Vec::new())
     }
 
@@ -135,7 +135,7 @@ impl Backend for FakeBackend {
         &self,
         _space: &SpaceId,
         _id: &ObjectId,
-    ) -> Result<Vec<anyterm_core::mention::Mention>> {
+    ) -> Result<Vec<anyherd_core::mention::Mention>> {
         unimplemented!()
     }
 
@@ -144,8 +144,8 @@ impl Backend for FakeBackend {
         space: &SpaceId,
         id: &ObjectId,
         _reference_keys: &std::collections::BTreeSet<String>,
-    ) -> Result<anyterm_core::plan::Node> {
-        Ok(anyterm_core::plan::Node {
+    ) -> Result<anyherd_core::plan::Node> {
+        Ok(anyherd_core::plan::Node {
             id: id.clone(),
             space: space.clone(),
             name: String::new(),
@@ -154,7 +154,7 @@ impl Backend for FakeBackend {
         })
     }
 
-    async fn properties(&self, _space: &SpaceId) -> Result<Vec<anyterm_core::Property>> {
+    async fn properties(&self, _space: &SpaceId) -> Result<Vec<anyherd_core::Property>> {
         Ok(Vec::new())
     }
 
@@ -162,7 +162,7 @@ impl Backend for FakeBackend {
         &self,
         _space: &SpaceId,
         _id: &ObjectId,
-    ) -> Result<std::collections::BTreeMap<String, anyterm_core::PropertyValue>> {
+    ) -> Result<std::collections::BTreeMap<String, anyherd_core::PropertyValue>> {
         Ok(std::collections::BTreeMap::new())
     }
 
@@ -175,7 +175,7 @@ impl Backend for FakeBackend {
         _space: &SpaceId,
         _id: &ObjectId,
         _key: &str,
-        _value: &anyterm_core::PropertyValue,
+        _value: &anyherd_core::PropertyValue,
     ) -> Result<Vec<String>> {
         Ok(Vec::new())
     }
@@ -189,7 +189,7 @@ impl Backend for FakeBackend {
         _: &SpaceId,
         _: &str,
         _: &str,
-        _: &[anyterm_core::schema::PropertyDef],
+        _: &[anyherd_core::schema::PropertyDef],
         _: Option<&str>,
     ) -> Result<()> {
         unimplemented!("not used by the list tests")
@@ -215,33 +215,33 @@ impl Backend for FakeBackend {
         _: &str,
         _: &str,
         _: &str,
-        _: &std::collections::BTreeMap<String, anyterm_core::PropertyValue>,
-    ) -> Result<anyterm_core::ObjectId> {
+        _: &std::collections::BTreeMap<String, anyherd_core::PropertyValue>,
+    ) -> Result<anyherd_core::ObjectId> {
         unimplemented!("not used by the list tests")
     }
     async fn place_body_link(
         &self,
         _: &SpaceId,
-        _: &anyterm_core::ObjectId,
+        _: &anyherd_core::ObjectId,
         _: &str,
-        _: &anyterm_core::ObjectId,
-        _: &anyterm_core::body_link::LinkStyle,
+        _: &anyherd_core::ObjectId,
+        _: &anyherd_core::body_link::LinkStyle,
     ) -> Result<()> {
         unimplemented!("not used by the list tests")
     }
     async fn set_references(
         &self,
         _: &SpaceId,
-        _: &anyterm_core::ObjectId,
+        _: &anyherd_core::ObjectId,
         _: &str,
-        _: &[anyterm_core::ObjectId],
+        _: &[anyherd_core::ObjectId],
     ) -> Result<()> {
         unimplemented!("not used by the list tests")
     }
     async fn referrers(
         &self,
         _: &SpaceId,
-        _: &anyterm_core::ObjectId,
+        _: &anyherd_core::ObjectId,
         _: &std::collections::BTreeSet<String>,
     ) -> Result<Vec<ObjectSummary>> {
         unimplemented!("not used by the list tests")

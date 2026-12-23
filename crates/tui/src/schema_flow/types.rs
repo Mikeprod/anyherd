@@ -1,6 +1,6 @@
-use anyterm_core::schema::SchemaStep;
+use anyherd_core::schema::SchemaStep;
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
 /// The approval screen, open from the review.
 #[derive(Debug, Clone, PartialEq)]

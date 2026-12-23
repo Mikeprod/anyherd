@@ -1,16 +1,16 @@
 use super::*;
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
-use anyterm_move::Duplicate;
+use anyherd_move::Duplicate;
 
 use crossterm::event::{KeyCode, KeyEvent};
 
 use crate::state::AppState;
 
-use anyterm_core::plan::{Graph, MissingPolicy, Node, Request};
-use anyterm_move::Candidate;
-use anyterm_move::TemplateConflict;
+use anyherd_core::plan::{Graph, MissingPolicy, Node, Request};
+use anyherd_move::Candidate;
+use anyherd_move::TemplateConflict;
 use crossterm::event::KeyModifiers;
 
 use crate::review::Review;
@@ -50,8 +50,8 @@ fn state_checked(duplicates: Vec<Duplicate>) -> AppState {
 }
 
 /// A moved default template `id` that would replace the target's default "Old".
-fn default_conflict(id: &str, name: &str) -> anyterm_move::DefaultConflict {
-    anyterm_move::DefaultConflict {
+fn default_conflict(id: &str, name: &str) -> anyherd_move::DefaultConflict {
+    anyherd_move::DefaultConflict {
         source: ObjectId::new(id),
         name: name.into(),
         type_key: "task".into(),

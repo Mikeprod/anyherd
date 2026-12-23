@@ -1,18 +1,18 @@
-# anyterm user guide
+# anyherd user guide
 
-anyterm has two ways to work with your Anytype spaces:
+anyherd has two ways to work with your Anytype spaces:
 
-- **The terminal app** (`anyterm`): browse, filter, select and edit objects on screen, and move objects between spaces.
-- **The command line** (`anyterm list`, `anyterm move`, `anyterm auth`): print objects, plan a move, or run one from a script.
+- **The terminal app** (`anyherd`): browse, filter, select and edit objects on screen, and move objects between spaces.
+- **The command line** (`anyherd list`, `anyherd move`, `anyherd auth`): print objects, plan a move, or run one from a script.
 
 Read in this order the first time:
 
-1. [Install and pair](install-and-pair.md): build anyterm and connect it to Anytype.
+1. [Install and pair](install-and-pair.md): build anyherd and connect it to Anytype.
 2. [Configuration](config.md): optional settings, and where files are kept.
 3. [The terminal app](tui.md): the screen, the panes and what they show.
 4. [Keys](keys.md): every key, in one table.
 5. [Filters](filters.md): how to narrow the list.
-6. [Moving objects between spaces](move.md): the most careful part of anyterm. Read it before you move anything.
+6. [Moving objects between spaces](move.md): the most careful part of anyherd. Read it before you move anything.
 
 Reference:
 
@@ -22,7 +22,7 @@ Reference:
 
 ## Before you change anything
 
-anyterm changes your Anytype data only when you confirm it. Some actions can be undone in Anytype's Bin, and some cannot. The guide marks each one. A move always takes a backup of the objects it will touch before it writes anything.
+anyherd changes your Anytype data only when you confirm it. Some actions can be undone in Anytype's Bin, and some cannot. The guide marks each one. A move always takes a backup of the objects it will touch before it writes anything.
 
 ## Where things are on screen
 

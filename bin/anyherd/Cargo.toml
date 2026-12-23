@@ -2,20 +2,20 @@
 repository.workspace = true
 keywords.workspace = true
 categories.workspace = true
-name = "anyterm"
+name = "anyherd"
 description = "Terminal UI and command-line tool for Anytype: browse, filter, select, and move objects between spaces."
 edition.workspace = true
 version.workspace = true
 license.workspace = true
 
 [[bin]]
-name = "anyterm"
+name = "anyherd"
 path = "src/main.rs"
 
 [dependencies]
-anyterm-backend.workspace = true
-anyterm-cli.workspace = true
-anyterm-tui.workspace = true
+anyherd-backend.workspace = true
+anyherd-cli.workspace = true
+anyherd-tui.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 directories.workspace = true

@@ -2,14 +2,14 @@
 repository.workspace = true
 keywords.workspace = true
 categories.workspace = true
-name = "anyterm-backend"
-description = "Anytype API client for anyterm, with API key redaction."
+name = "anyherd-backend"
+description = "Anytype API client for anyherd, with API key redaction."
 edition.workspace = true
 version.workspace = true
 license.workspace = true
 
 [dependencies]
-anyterm-core.workspace = true
+anyherd-core.workspace = true
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true

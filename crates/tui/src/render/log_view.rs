@@ -8,8 +8,8 @@ use ratatui::{
     Frame,
 };
 
-use anyterm_core::SpaceId;
-use anyterm_move::log::Record;
+use anyherd_core::SpaceId;
+use anyherd_move::log::Record;
 
 use crate::log_flow::{LogEntry, LogScreen, OpenLog};
 use crate::state::{AppState, Load};

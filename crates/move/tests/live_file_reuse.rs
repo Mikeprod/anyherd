@@ -1,5 +1,5 @@
 //! Live check of a file the target already holds with the same bytes (ADR-0037). Ignored by
-//! default. It writes only to `ANYTERM_TEST_SPACE` (the source) and `ANYTERM_TARGET_SPACE`
+//! default. It writes only to `ANYHERD_TEST_SPACE` (the source) and `ANYHERD_TARGET_SPACE`
 //! (the target), and every object it makes carries the marker `file-reuse-live-<stamp>`, so
 //! the sweep removes it at the end.
 
@@ -9,21 +9,21 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyterm_backend::Backend;
-use anyterm_core::{mention, ObjectId};
-use anyterm_move::{exec, input, FileLog, Record};
+use anyherd_backend::Backend;
+use anyherd_core::{mention, ObjectId};
+use anyherd_move::{exec, input, FileLog, Record};
 use common::{live_backend, Sweep, TestResult};
 
 type Failure = Box<dyn std::error::Error>;
 
 fn log_path(stamp: u64) -> PathBuf {
     std::env::temp_dir()
-        .join(format!("anyterm-live-file-reuse-{stamp}"))
+        .join(format!("anyherd-live-file-reuse-{stamp}"))
         .join("move.jsonl")
 }
 
 fn records_in(path: &Path) -> Result<Vec<Record>, Failure> {
-    Ok(anyterm_move::parse(&std::fs::read_to_string(path)?)?)
+    Ok(anyherd_move::parse(&std::fs::read_to_string(path)?)?)
 }
 
 /// The file is logged as reused, to the target's file, and not uploaded again.
@@ -44,10 +44,10 @@ fn check_reuse_logged(records: &[Record], file: &str, held: &str) -> Result<(), 
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_file_the_target_holds_with_the_same_bytes_is_reused_and_the_task_points_at_it(
 ) -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;

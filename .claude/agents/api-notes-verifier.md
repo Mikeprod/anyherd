@@ -38,7 +38,7 @@ You check that the Anytype API calls in `crates/backend` are backed by a record 
 
 - READ ONLY. Never edit, write, create or delete a file, including through shell redirection.
 - Bash is for `git status`, `git diff`, `git log` and `git show` only.
-- Never call `ANYTERM_URL` or any Anytype endpoint. Never read `ANYTERM_API_KEY` or the key file.
+- Never call `ANYHERD_URL` or any Anytype endpoint. Never read `ANYHERD_API_KEY` or the key file.
 - Do not decide what the API does. If the notes and the code disagree, report both sides with file and line.
 - Do not suggest a field or endpoint from memory. CLAUDE.md rule 6 says to add a spike task instead of guessing.
 

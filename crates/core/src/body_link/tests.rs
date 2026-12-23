@@ -270,7 +270,7 @@ fn comparable_leaves_out_object_links_placeholders_and_blank_lines() {
 See
 [Spec](anytype://object?objectId=x&spaceId=s.1)
 
-ANYTERM-BODY-LINK-0
+ANYHERD-BODY-LINK-0
 .   ";
     assert_eq!(
         comparable(body),

@@ -1,9 +1,9 @@
 use std::collections::BTreeSet;
 
-use anyterm_backend::{Backend, BackendError};
+use anyherd_backend::{Backend, BackendError};
 
-use anyterm_core::body_link::{gone_links, gone_note, mention_in_bin_note};
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::body_link::{gone_links, gone_note, mention_in_bin_note};
+use anyherd_core::{ObjectId, SpaceId};
 
 #[cfg(test)]
 mod tests;
@@ -123,7 +123,7 @@ pub(super) async fn mark_other_space_mentions<B: Backend>(
         };
         marks.push((mention.text, shown));
     }
-    Ok(anyterm_core::mention::mark(body, &marks))
+    Ok(anyherd_core::mention::mark(body, &marks))
 }
 
 /// The body with a link line for each body link the markdown does not name. A link
@@ -149,7 +149,7 @@ pub(super) async fn append_missing_links<B: Backend>(
         missing.push((target, label));
     }
     let blocks = backend.object_body_blocks(space, id).await?;
-    Ok(anyterm_core::body_link::place_unseen(
+    Ok(anyherd_core::body_link::place_unseen(
         body, &blocks, &missing,
     ))
 }

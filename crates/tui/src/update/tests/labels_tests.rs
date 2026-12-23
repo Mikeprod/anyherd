@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
 pub(super) fn labels_loaded(space: &str, labels: Vec<(&str, &str)>) -> Msg {
     Msg::LabelsLoaded {

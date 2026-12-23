@@ -1,19 +1,19 @@
 //! Live check of move step 0: creates a probe type and property in the scratch
 //! space, reads them back, then archives both. It writes, but only inside the
-//! spaces named by `ANYTERM_TEST_SPACE` and `ANYTERM_TARGET_SPACE` (CLAUDE.md rule 1).
+//! spaces named by `ANYHERD_TEST_SPACE` and `ANYHERD_TARGET_SPACE` (CLAUDE.md rule 1).
 //! Every probe key and plural name carries a per-run stamp, so a probe left over
 //! from an earlier run can never collide with this one. Each probe is archived and
 //! then deleted permanently.
 //!
 //! Run only when asked:
-//!     cargo test -p anyterm-backend --test `live_schema` -- --ignored --nocapture
+//!     cargo test -p anyherd-backend --test `live_schema` -- --ignored --nocapture
 //!
-//! Needs `ANYTERM_API_KEY` and `ANYTERM_TEST_SPACE`. Without them the test is skipped if it is unset.
+//! Needs `ANYHERD_API_KEY` and `ANYHERD_TEST_SPACE`. Without them the test is skipped if it is unset.
 
 mod common;
-use anyterm_backend::{apply_schema_steps, plan_type_creation, ApiKey, Backend, HttpBackend};
-use anyterm_core::schema::{check_type, creation_steps, PropertyDef, TypeCheck};
-use anyterm_core::SpaceId;
+use anyherd_backend::{apply_schema_steps, plan_type_creation, ApiKey, Backend, HttpBackend};
+use anyherd_core::schema::{check_type, creation_steps, PropertyDef, TypeCheck};
+use anyherd_core::SpaceId;
 use common::skip_unless_set;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -60,14 +60,14 @@ async fn delete_schema(
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE; needs a running Anytype"]
 async fn step_zero_creates_a_type_and_property_in_the_scratch_space() -> TestResult {
-    if skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
-    let key = required("ANYTERM_API_KEY")?;
-    let space = required("ANYTERM_TEST_SPACE")?;
-    let url = std::env::var("ANYTERM_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
+    let key = required("ANYHERD_API_KEY")?;
+    let space = required("ANYHERD_TEST_SPACE")?;
+    let url = std::env::var("ANYHERD_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
     let backend = HttpBackend::new(&url, VERSION, &ApiKey::new(key.clone())?)?;
     let space_id = SpaceId::new(space.clone());
 
@@ -119,16 +119,16 @@ async fn step_zero_creates_a_type_and_property_in_the_scratch_space() -> TestRes
 #[ignore = "reads two live spaces; needs a running Anytype"]
 async fn planning_the_task_type_reads_and_creates_nothing() -> TestResult {
     if skip_unless_set(&[
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_TARGET_SPACE",
-        "ANYTERM_API_KEY",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_TARGET_SPACE",
+        "ANYHERD_API_KEY",
     ]) {
         return Ok(());
     }
-    let key = required("ANYTERM_API_KEY")?;
-    let source = required("ANYTERM_TEST_SPACE")?;
-    let target = required("ANYTERM_TARGET_SPACE")?;
-    let url = std::env::var("ANYTERM_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
+    let key = required("ANYHERD_API_KEY")?;
+    let source = required("ANYHERD_TEST_SPACE")?;
+    let target = required("ANYHERD_TARGET_SPACE")?;
+    let url = std::env::var("ANYHERD_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
     let backend = HttpBackend::new(&url, VERSION, &ApiKey::new(key)?)?;
 
     let steps = plan_type_creation(
@@ -209,16 +209,16 @@ async fn copy_section_probe(
 #[ignore = "writes to both scratch spaces; needs a running Anytype"]
 async fn step_zero_keeps_each_property_section_in_the_target() -> TestResult {
     if skip_unless_set(&[
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_TARGET_SPACE",
-        "ANYTERM_API_KEY",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_TARGET_SPACE",
+        "ANYHERD_API_KEY",
     ]) {
         return Ok(());
     }
-    let key = required("ANYTERM_API_KEY")?;
-    let source = required("ANYTERM_TEST_SPACE")?;
-    let target = required("ANYTERM_TARGET_SPACE")?;
-    let url = std::env::var("ANYTERM_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
+    let key = required("ANYHERD_API_KEY")?;
+    let source = required("ANYHERD_TEST_SPACE")?;
+    let target = required("ANYHERD_TARGET_SPACE")?;
+    let url = std::env::var("ANYHERD_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
     let backend = HttpBackend::new(&url, VERSION, &ApiKey::new(key.clone())?)?;
     let (source_id, target_id) = (SpaceId::new(source.clone()), SpaceId::new(target.clone()));
 

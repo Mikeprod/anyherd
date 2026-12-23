@@ -5,9 +5,9 @@
 
 use std::collections::BTreeMap;
 
-use anyterm_backend::Backend;
-use anyterm_core::plan::Plan;
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_backend::Backend;
+use anyherd_core::plan::Plan;
+use anyherd_core::{ObjectId, SpaceId};
 
 use crate::exec::{Copyable, ExecError};
 #[cfg(test)]

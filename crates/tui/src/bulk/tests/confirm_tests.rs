@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::{PropertyValue, SpaceId};
+use anyherd_core::{PropertyValue, SpaceId};
 
 use crossterm::event::KeyCode;
 
@@ -88,9 +88,9 @@ pub(super) fn a_failed_write_names_the_object_it_failed_on() {
         (id("o1"), Some(PropertyValue::Checkbox(false))),
         (id("o2"), Some(PropertyValue::Checkbox(false))),
     ]);
-    state.objects = crate::state::Load::Ready(vec![anyterm_core::ObjectSummary {
+    state.objects = crate::state::Load::Ready(vec![anyherd_core::ObjectSummary {
         id: id("o2"),
-        space: anyterm_core::SpaceId::new("s1"),
+        space: anyherd_core::SpaceId::new("s1"),
         name: "Beta".into(),
         type_key: "task".into(),
         template_for: None,

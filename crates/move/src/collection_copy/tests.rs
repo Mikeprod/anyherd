@@ -2,17 +2,17 @@ use super::*;
 
 use std::collections::BTreeMap;
 
-use anyterm_core::plan::Plan;
+use anyherd_core::plan::Plan;
 
-use anyterm_core::ObjectId;
+use anyherd_core::ObjectId;
 
 use crate::exec::Copyable;
 
 use std::sync::Mutex;
 
-use anyterm_backend::BackendError;
-use anyterm_core::mention::Mention;
-use anyterm_core::SpaceId;
+use anyherd_backend::BackendError;
+use anyherd_core::mention::Mention;
+use anyherd_core::SpaceId;
 
 mod copy_tests;
 mod fake_backend;

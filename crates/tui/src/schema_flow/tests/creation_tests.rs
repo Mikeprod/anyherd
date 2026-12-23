@@ -1,8 +1,8 @@
 use super::*;
 
-use anyterm_core::schema::SchemaStep;
+use anyherd_core::schema::SchemaStep;
 
-use anyterm_core::SpaceId;
+use anyherd_core::SpaceId;
 
 use crossterm::event::KeyCode;
 

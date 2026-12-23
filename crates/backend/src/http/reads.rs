@@ -2,8 +2,8 @@ use super::{json, HttpBackend};
 
 use crate::dto::{defined_keys, property_value_from_json, ObjectProperties};
 use crate::error::{BackendError, Result};
-use anyterm_core::plan::Node;
-use anyterm_core::{ObjectId, PropertyValue, SpaceId};
+use anyherd_core::plan::Node;
+use anyherd_core::{ObjectId, PropertyValue, SpaceId};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 impl HttpBackend {
@@ -50,7 +50,7 @@ impl HttpBackend {
     pub(super) async fn object_markdown(
         &self,
         space: &SpaceId,
-        id: &anyterm_core::ObjectId,
+        id: &anyherd_core::ObjectId,
     ) -> Result<String> {
         // `format=md` asks for the read-only Markdown rendering (spec, "Objects").
         // The live response is a JSON envelope, `{"id","type","markdown"}`
@@ -85,7 +85,7 @@ impl HttpBackend {
         &self,
         space: &SpaceId,
         id: &ObjectId,
-    ) -> Result<Vec<anyterm_core::mention::Mention>> {
+    ) -> Result<Vec<anyherd_core::mention::Mention>> {
         let document: Value = self
             .get_json(&format!(
                 "/v2/spaces/{space}/objects/{id}?include=properties,blocks"
@@ -133,7 +133,7 @@ impl HttpBackend {
         &self,
         space: &SpaceId,
         id: &ObjectId,
-    ) -> Result<Vec<anyterm_core::body_link::Block>> {
+    ) -> Result<Vec<anyherd_core::body_link::Block>> {
         let document: Value = self
             .get_json(&format!(
                 "/v2/spaces/{space}/objects/{id}?include=properties,blocks"
@@ -146,7 +146,7 @@ impl HttpBackend {
         &self,
         space: &SpaceId,
         id: &ObjectId,
-    ) -> Result<BTreeMap<ObjectId, anyterm_core::body_link::LinkStyle>> {
+    ) -> Result<BTreeMap<ObjectId, anyherd_core::body_link::LinkStyle>> {
         let document: Value = self
             .get_json(&format!("/v2/spaces/{space}/objects/{id}?include=blocks"))
             .await?;
@@ -204,7 +204,7 @@ impl HttpBackend {
         &self,
         space: &SpaceId,
         type_key: &str,
-    ) -> Result<Vec<anyterm_core::schema::PropertyDef>> {
+    ) -> Result<Vec<anyherd_core::schema::PropertyDef>> {
         let document: Value = self
             .get_json(&format!("/v2/spaces/{space}/types/{type_key}"))
             .await?;

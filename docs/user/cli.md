@@ -1,11 +1,11 @@
 # Command line
 
-`anyterm` with no command opens the terminal app. The commands below are for scripts and for quick checks.
+`anyherd` with no command opens the terminal app. The commands below are for scripts and for quick checks.
 
 Every command reads the same key and configuration as the app. See [Install and pair](install-and-pair.md) and [Configuration](config.md).
 
 ```
-anyterm [--config <FILE>] [--profile <NAME>] [command]
+anyherd [--config <FILE>] [--profile <NAME>] [command]
 ```
 
 `--profile` chooses one of the profiles in the configuration, such as `test` or `prod`. Without it, the configuration's `default_profile` is used, or `[backend]`. See [Configuration](config.md#several-instances-profiles).
@@ -22,16 +22,16 @@ anyterm [--config <FILE>] [--profile <NAME>] [command]
 | `profile prod` | Mark an existing profile as prod, or unmark it with `--off` |
 | `profile remove` | Remove a profile from the configuration |
 
-Run `anyterm --help` or `anyterm <command> --help` for the same information in the terminal.
+Run `anyherd --help` or `anyherd <command> --help` for the same information in the terminal.
 
-## `anyterm auth`
+## `anyherd auth`
 
 Pairs with the desktop app and saves a new key, even if one is saved already. The key is never printed. See [Install and pair](install-and-pair.md).
 
-## `anyterm profile list`
+## `anyherd profile list`
 
 ```
-anyterm profile list
+anyherd profile list
 ```
 
 Prints one row per profile in the configuration: its name, URL, whether it is `prod`, and whether its key is saved. The `*` marks the profile used without `--profile`. The command reads the configuration and key files only, and makes no request to Anytype. A key is never printed.
@@ -39,15 +39,15 @@ Prints one row per profile in the configuration: its name, URL, whether it is `p
 ```
   NAME     URL                     PROD  KEY
 * default  http://127.0.0.1:31009  no    saved
-  test     http://127.0.0.1:31012  no    missing (run anyterm --profile test auth)
+  test     http://127.0.0.1:31012  no    missing (run anyherd --profile test auth)
 ```
 
-A key that comes from `ANYTERM_API_KEY` counts as saved for the default profile. A missing key is fixed with `anyterm --profile <name> auth`. See [Configuration](config.md#several-instances-profiles).
+A key that comes from `ANYHERD_API_KEY` counts as saved for the default profile. A missing key is fixed with `anyherd --profile <name> auth`. See [Configuration](config.md#several-instances-profiles).
 
-## `anyterm profile add`
+## `anyherd profile add`
 
 ```
-anyterm profile add <NAME> [--url <URL>] [--prod] [--no-pair]
+anyherd profile add <NAME> [--url <URL>] [--prod] [--no-pair]
 ```
 
 Adds a `[profiles.<NAME>]` table to the configuration file, then pairs the profile with Anytype. The rest of the file is kept as it is, including its comments.
@@ -57,46 +57,46 @@ Adds a `[profiles.<NAME>]` table to the configuration file, then pairs the profi
 | `<NAME>` | The profile's name: letters, digits, `-` and `_`. `default` is reserved for `[backend]`. |
 | `--url` | The Anytype server. Without it, the new profile takes the `url` of `[backend]`. The desktop app is `http://127.0.0.1:31009`; the headless server is `http://127.0.0.1:31012`. |
 | `--prod` | Marks the profile as real data. Switching to it in the app asks for its name. |
-| `--no-pair` | Only writes the table. Pair later with `anyterm --profile <NAME> auth`. |
+| `--no-pair` | Only writes the table. Pair later with `anyherd --profile <NAME> auth`. |
 
-Pairing needs a terminal and the Anytype app open, as `anyterm auth` does. If pairing does not finish, the table is kept and the message says how to pair again. A name that already exists is refused, and nothing is written.
+Pairing needs a terminal and the Anytype app open, as `anyherd auth` does. If pairing does not finish, the table is kept and the message says how to pair again. A name that already exists is refused, and nothing is written.
 
 ```sh
-anyterm profile add test --url http://127.0.0.1:31012
+anyherd profile add test --url http://127.0.0.1:31012
 ```
 
-## `anyterm profile default`
+## `anyherd profile default`
 
 ```
-anyterm profile default <NAME>
+anyherd profile default <NAME>
 ```
 
 Makes the profile the one used without `--profile`. It sets `default_profile` in the configuration. `default` means `[backend]`. A name that is not a profile is refused.
 
-## `anyterm profile prod`
+## `anyherd profile prod`
 
 ```
-anyterm profile prod <NAME> [--off]
+anyherd profile prod <NAME> [--off]
 ```
 
 Sets `prod = true` in the profile's table, so switching to it in the app asks for its name first. `--off` sets `prod = false`. The profile must already exist; `profile add --prod` marks a new one. `default` is refused, because `[backend]` is edited in the file.
 
-## `anyterm profile remove`
+## `anyherd profile remove`
 
 ```
-anyterm profile remove <NAME> [--delete-key]
+anyherd profile remove <NAME> [--delete-key]
 ```
 
 Removes the profile's table from the configuration. If the profile was the default, `default_profile` is removed too, so `[backend]` is used again. `[backend]` itself cannot be removed; edit it in the file.
 
 The profile's key file is kept, and the message names it. `--delete-key` deletes the key file as well. That cannot be undone, so use it only when you are sure the key is not needed.
 
-If the profile was already removed from the configuration, `anyterm profile remove <NAME> --delete-key` still deletes its key file, but only the default one, `key_<NAME>` next to the configuration. A key file set with `key_file` in the removed table cannot be found this way, so delete it by hand. Without `--delete-key` the command refuses and names the file. `default` cannot be used this way; its key is `key`.
+If the profile was already removed from the configuration, `anyherd profile remove <NAME> --delete-key` still deletes its key file, but only the default one, `key_<NAME>` next to the configuration. A key file set with `key_file` in the removed table cannot be found this way, so delete it by hand. Without `--delete-key` the command refuses and names the file. `default` cannot be used this way; its key is `key`.
 
-## `anyterm list`
+## `anyherd list`
 
 ```
-anyterm list [--filter <FILTER>]
+anyherd list [--filter <FILTER>]
 ```
 
 Prints one line per object, across all spaces. Each line has three tab-separated fields: space name, object id, object name.
@@ -113,15 +113,15 @@ Personal<TAB>obj-id-2<TAB>Groceries
 Example:
 
 ```sh
-anyterm list --filter "type:task -archived"
+anyherd list --filter "type:task -archived"
 ```
 
-## `anyterm move`
+## `anyherd move`
 
 ```
-anyterm move --from <SPACE> --to <SPACE> [--dry-run]
-anyterm move --from <SPACE> --to <SPACE> --confirm <N> [--permanent] <OBJECT-ID>...
-anyterm move --from <SPACE> --to <SPACE> [--dry-run] --ids-file <PATH|->
+anyherd move --from <SPACE> --to <SPACE> [--dry-run]
+anyherd move --from <SPACE> --to <SPACE> --confirm <N> [--permanent] <OBJECT-ID>...
+anyherd move --from <SPACE> --to <SPACE> [--dry-run] --ids-file <PATH|->
 ```
 
 Moves the objects you name, and the objects they link to, from one space to another. Read [Moving objects between spaces](move.md) first.
@@ -130,8 +130,8 @@ Moves the objects you name, and the objects they link to, from one space to anot
 |---|---|
 | `--from` | The source space, by name or id. Required. |
 | `--to` | The target space, by name or id. Required. |
-| `<OBJECT-ID>...` | One or more object ids. Each must be in the source space. Get them from `anyterm list`. Optional when `--ids-file` is given. |
-| `--ids-file <PATH>` | Read object ids from a file, or from stdin with `-`. A line is an id, or a row of `anyterm list` (space, id, name). Rows of other spaces are skipped, and the dry run says how many. Lines starting with `#` are comments. |
+| `<OBJECT-ID>...` | One or more object ids. Each must be in the source space. Get them from `anyherd list`. Optional when `--ids-file` is given. |
+| `--ids-file <PATH>` | Read object ids from a file, or from stdin with `-`. A line is an id, or a row of `anyherd list` (space, id, name). Rows of other spaces are skipped, and the dry run says how many. Lines starting with `#` are comments. |
 | `--dry-run` | Print the plan and write nothing. Creates nothing and never writes. |
 | `--show-ids` | With `--dry-run`, show object ids next to the names in the plan. |
 | `--confirm <N>` | Run the move. `N` must equal the number of objects the plan would move. |
@@ -144,7 +144,7 @@ A space name must be unique. If two spaces share a name, use the space's id.
 Always run the dry run first:
 
 ```sh
-anyterm move --from Work --to Personal --dry-run obj-id-1 obj-id-2
+anyherd move --from Work --to Personal --dry-run obj-id-1 obj-id-2
 ```
 
 The output starts with a verdict on one line:
@@ -167,17 +167,17 @@ Sections with nothing to report are left out. The ids are left out too; add `--s
 The run needs the exact count from the plan:
 
 ```sh
-anyterm move --from Work --to Personal --confirm 2 obj-id-1 obj-id-2
+anyherd move --from Work --to Personal --confirm 2 obj-id-1 obj-id-2
 ```
 
 If `--confirm` is missing or wrong, the command writes nothing and lists the objects it would move, with the count to pass.
 
 ### Pick the objects with a pipe
 
-Instead of copying ids, pipe `anyterm list` into the move. Rows of other spaces are skipped, so you can list everything and move only the source's objects:
+Instead of copying ids, pipe `anyherd list` into the move. Rows of other spaces are skipped, so you can list everything and move only the source's objects:
 
 ```powershell
-anyterm list --filter "type:task" | anyterm move --from Work --to Personal --ids-file - --dry-run
+anyherd list --filter "type:task" | anyherd move --from Work --to Personal --ids-file - --dry-run
 ```
 
 Then run the same command with `--confirm N` in place of `--dry-run`, using the count from the plan. A file works too: save the list to a file, delete the lines you do not want, and pass `--ids-file picked.txt`.

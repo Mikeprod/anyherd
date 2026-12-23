@@ -1,7 +1,7 @@
 use super::*;
 
-use anyterm_core::{ObjectSummary, Space};
-use anyterm_move::log::Record;
+use anyherd_core::{ObjectSummary, Space};
+use anyherd_move::log::Record;
 use crossterm::event::{KeyEvent, KeyModifiers};
 
 use crate::state::Pane;
@@ -198,7 +198,7 @@ fn a_delete_reply_shows_the_backup_path_on_the_status_line() {
     update(&mut state, press(KeyCode::Char('D')));
     let report = DeleteReport {
         done: vec![ObjectId::new("b1")],
-        backup: Some("/data/anyterm/backups/1-s1-bin-delete.jsonl".into()),
+        backup: Some("/data/anyherd/backups/1-s1-bin-delete.jsonl".into()),
         ..DeleteReport::default()
     };
     update(
@@ -210,7 +210,7 @@ fn a_delete_reply_shows_the_backup_path_on_the_status_line() {
     );
     assert_eq!(
         state.move_backup.as_deref(),
-        Some("/data/anyterm/backups/1-s1-bin-delete.jsonl")
+        Some("/data/anyherd/backups/1-s1-bin-delete.jsonl")
     );
     assert_eq!(state.move_log, None);
 }
@@ -311,7 +311,7 @@ async fn a_plain_failure_stops_the_delete_loop() {
 /// log never lands in the user's data folder.
 fn scratch(name: &str) -> std::path::PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "anyterm-restore-test-{}-{name}",
+        "anyherd-restore-test-{}-{name}",
         std::process::id()
     ));
     let _ = std::fs::remove_dir_all(&dir);
@@ -353,10 +353,10 @@ async fn a_restore_writes_a_log_of_each_object_and_where_it_stopped() {
     let log_path = report.log.clone().expect("the report names its log");
     assert_eq!(
         log_path,
-        dir.join("anyterm").join("moves").join("7-s1-restore.jsonl")
+        dir.join("anyherd").join("moves").join("7-s1-restore.jsonl")
     );
     let text = std::fs::read_to_string(&log_path).unwrap();
-    let records = anyterm_move::parse(&text).unwrap();
+    let records = anyherd_move::parse(&text).unwrap();
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(
         records,

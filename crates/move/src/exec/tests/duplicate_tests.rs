@@ -2,7 +2,7 @@ use super::*;
 
 use std::collections::BTreeMap;
 
-use anyterm_core::{ObjectId, PropertyValue};
+use anyherd_core::{ObjectId, PropertyValue};
 
 use crate::log::Record;
 
@@ -48,9 +48,9 @@ pub(super) async fn a_check_whose_read_fails_says_which_object_it_was_for() {
         ..Fake::default()
     };
     for name in ["a", "b"] {
-        fake.seed(anyterm_core::plan::Node {
+        fake.seed(anyherd_core::plan::Node {
             id: id(name),
-            space: anyterm_core::SpaceId::new("src"),
+            space: anyherd_core::SpaceId::new("src"),
             name: name.into(),
             type_key: "task".into(),
             refs: Vec::new(),
@@ -62,7 +62,7 @@ pub(super) async fn a_check_whose_read_fails_says_which_object_it_was_for() {
             .insert(id(name), String::new());
     }
     let plan = plan(&["a", "b"], &[], &[]);
-    let space = anyterm_core::SpaceId::new("src");
+    let space = anyherd_core::SpaceId::new("src");
 
     // The checks read the moved objects first. `b` cannot be read.
     let error = crate::input::read_sources(&fake, &space, &plan)

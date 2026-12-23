@@ -2,7 +2,7 @@ use super::{Copyable, ExecError};
 
 use std::collections::BTreeMap;
 
-use anyterm_core::ObjectId;
+use anyherd_core::ObjectId;
 
 use crate::log::{self, Record};
 

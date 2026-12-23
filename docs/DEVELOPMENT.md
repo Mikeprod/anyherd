@@ -1,4 +1,4 @@
-# Developing anyterm
+# Developing anyherd
 
 This page lists what a developer needs on their machine, how to set it up on Windows, Linux or macOS, or in the dev container, and how to check the setup works. The design is in `docs/DESIGN.md`; the live tests are in `docs/LIVE-TESTS.md`.
 
@@ -92,11 +92,11 @@ The container cannot run the live tests. Anytype's local API listens on `127.0.0
 | Variable | Used by | Default |
 | --- | --- | --- |
 | `PYTHON` | `check.sh`, `coverage.sh`, `live-env.sh`, `live-fixtures.sh`, `clear-live-fixtures.sh` | `python3` |
-| `ANYTERM_URL` | live scripts and tests | `http://127.0.0.1:31009` |
-| `ANYTERM_KEY_FILE` | live scripts and tests | `~/.config/anyterm/key` |
-| `ANYTERM_TEST_SPACE_NAME`, `ANYTERM_TARGET_SPACE_NAME` | live probe | `anyterm-test-source`, `anyterm-test-target` |
-| `ANYTERM_ENV_FILE` | live-env scripts | `.env.live` (optional, git-ignored; copy `.env.live.example`) |
-| `ANYTERM_TEST_SPACE`, `ANYTERM_TARGET_SPACE` and the fixture variables | live tests | set by `live-env` and `live-fixtures` |
+| `ANYHERD_URL` | live scripts and tests | `http://127.0.0.1:31009` |
+| `ANYHERD_KEY_FILE` | live scripts and tests | `~/.config/anyherd/key` |
+| `ANYHERD_TEST_SPACE_NAME`, `ANYHERD_TARGET_SPACE_NAME` | live probe | `anyherd-test-source`, `anyherd-test-target` |
+| `ANYHERD_ENV_FILE` | live-env scripts | `.env.live` (optional, git-ignored; copy `.env.live.example`) |
+| `ANYHERD_TEST_SPACE`, `ANYHERD_TARGET_SPACE` and the fixture variables | live tests | set by `live-env` and `live-fixtures` |
 
 Never put the API key in a variable or a file in the repo. The live scripts read it from the key file.
 

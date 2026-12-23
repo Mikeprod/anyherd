@@ -5,15 +5,15 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process;
 
-use anyterm_core::plan::Node;
-use anyterm_core::SpaceId;
+use anyherd_core::plan::Node;
+use anyherd_core::SpaceId;
 
 use crate::backup;
 use crate::log::FileLog;
 
 /// A fresh folder for one test, with nothing left from an earlier run.
 fn folder(name: &str) -> PathBuf {
-    let dir = env::temp_dir().join(format!("anyterm-exec-backup-{}-{name}", process::id()));
+    let dir = env::temp_dir().join(format!("anyherd-exec-backup-{}-{name}", process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
     dir

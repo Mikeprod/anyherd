@@ -1,12 +1,12 @@
-//! Live checks of the two read-only commands: `anyterm list --filter` and
-//! `anyterm move --dry-run`. Each test runs the built binary against the scratch
+//! Live checks of the two read-only commands: `anyherd list --filter` and
+//! `anyherd move --dry-run`. Each test runs the built binary against the scratch
 //! spaces, as a user runs it, and reads what it prints. Nothing is written to
 //! Anytype.
 //!
 //! Ignored by default. Load the live environment first (docs/LIVE-TESTS.md):
 //!   . .\scripts\live-env.ps1        (bash or zsh: . ./scripts/live-env.sh)
 //!   . .\scripts\live-fixtures.ps1   (bash or zsh: . ./scripts/live-fixtures.sh)
-//!   cargo test -p anyterm --test live_cli -- --ignored --test-threads=1
+//!   cargo test -p anyherd --test live_cli -- --ignored --test-threads=1
 //!
 //! A test whose variable is unset is skipped, with a SKIPPED line.
 
@@ -19,11 +19,11 @@ type TestResult = Result<(), Failure>;
 /// The scratch spaces by name, as `scripts/probe_anytype.py` finds them. The names come
 /// from the environment, so each developer can use their own scratch spaces.
 fn source_name() -> String {
-    std::env::var("ANYTERM_TEST_SPACE_NAME").unwrap_or_else(|_| "anyterm-test-source".into())
+    std::env::var("ANYHERD_TEST_SPACE_NAME").unwrap_or_else(|_| "anyherd-test-source".into())
 }
 
 fn target_name() -> String {
-    std::env::var("ANYTERM_TARGET_SPACE_NAME").unwrap_or_else(|_| "anyterm-test-target".into())
+    std::env::var("ANYHERD_TARGET_SPACE_NAME").unwrap_or_else(|_| "anyherd-test-target".into())
 }
 
 fn required(name: &str) -> Result<String, String> {
@@ -34,8 +34,8 @@ fn required(name: &str) -> Result<String, String> {
 /// A config file that points the binary at the live URL. Each test gets its own
 /// file, and the user's own config is never read, so it cannot change the result.
 fn config_file(test: &str) -> Result<PathBuf, Failure> {
-    let url = std::env::var("ANYTERM_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
-    let dir = std::env::temp_dir().join(format!("anyterm-live-cli-{}-{test}", std::process::id()));
+    let url = std::env::var("ANYHERD_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
+    let dir = std::env::temp_dir().join(format!("anyherd-live-cli-{}-{test}", std::process::id()));
     std::fs::create_dir_all(&dir)?;
     let path = dir.join("config.toml");
     std::fs::write(
@@ -47,8 +47,8 @@ fn config_file(test: &str) -> Result<PathBuf, Failure> {
     Ok(path)
 }
 
-fn anyterm(config: &PathBuf, args: &[&str]) -> Result<Output, Failure> {
-    Ok(Command::new(env!("CARGO_BIN_EXE_anyterm"))
+fn anyherd(config: &PathBuf, args: &[&str]) -> Result<Output, Failure> {
+    Ok(Command::new(env!("CARGO_BIN_EXE_anyherd"))
         .arg("--config")
         .arg(config)
         .args(args)
@@ -59,9 +59,9 @@ fn text(bytes: &[u8]) -> String {
     String::from_utf8_lossy(bytes).into_owned()
 }
 
-/// Runs `anyterm list --filter <filter>` and returns its output, which must succeed.
+/// Runs `anyherd list --filter <filter>` and returns its output, which must succeed.
 fn list(config: &PathBuf, filter: &str) -> Result<String, Failure> {
-    let output = anyterm(config, &["list", "--filter", filter])?;
+    let output = anyherd(config, &["list", "--filter", filter])?;
     assert!(
         output.status.success(),
         "list {filter:?} failed: {}",
@@ -78,22 +78,22 @@ fn non_empty_lines(output: &str) -> Vec<&str> {
 #[ignore = "needs the live environment and a running Anytype (docs/LIVE-TESTS.md)"]
 fn list_by_name_prints_the_fixture_once_with_its_space() -> TestResult {
     if skip_unless_set(&[
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_API_KEY",
-        "ANYTERM_BACKUP_ROOT",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_API_KEY",
+        "ANYHERD_BACKUP_ROOT",
     ]) {
         return Ok(());
     }
     let config = config_file("list-name")?;
-    let backup_root = required("ANYTERM_BACKUP_ROOT")?;
+    let backup_root = required("ANYHERD_BACKUP_ROOT")?;
 
-    let found = list(&config, "name:anyterm-fixture-backup-root")?;
+    let found = list(&config, "name:anyherd-fixture-backup-root")?;
     let source = source_name();
 
     assert_eq!(
         non_empty_lines(&found),
         vec![format!(
-            "{source}\t{backup_root}\tanyterm-fixture-backup-root"
+            "{source}\t{backup_root}\tanyherd-fixture-backup-root"
         )],
         "one line, in the source space"
     );
@@ -103,18 +103,18 @@ fn list_by_name_prints_the_fixture_once_with_its_space() -> TestResult {
 #[test]
 #[ignore = "needs the live environment and a running Anytype (docs/LIVE-TESTS.md)"]
 fn list_with_a_type_term_resolves_the_type_in_each_space() -> TestResult {
-    if skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY", "ANYTERM_BIN_ROOT"]) {
+    if skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY", "ANYHERD_BIN_ROOT"]) {
         return Ok(());
     }
     let config = config_file("list-type")?;
-    let root = required("ANYTERM_BIN_ROOT")?;
+    let root = required("ANYHERD_BIN_ROOT")?;
 
-    let found = list(&config, "type:task name:anyterm-fixture-bin-root")?;
+    let found = list(&config, "type:task name:anyherd-fixture-bin-root")?;
     let source = source_name();
 
     assert_eq!(
         non_empty_lines(&found),
-        vec![format!("{source}\t{root}\tanyterm-fixture-bin-root")]
+        vec![format!("{source}\t{root}\tanyherd-fixture-bin-root")]
     );
     Ok(())
 }
@@ -123,23 +123,23 @@ fn list_with_a_type_term_resolves_the_type_in_each_space() -> TestResult {
 #[ignore = "needs the live environment and a running Anytype (docs/LIVE-TESTS.md)"]
 fn list_archived_shows_the_bin_and_the_active_list_does_not() -> TestResult {
     if skip_unless_set(&[
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_API_KEY",
-        "ANYTERM_BIN_TARGET",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_API_KEY",
+        "ANYHERD_BIN_TARGET",
     ]) {
         return Ok(());
     }
     let config = config_file("list-archived")?;
-    let bin_target = required("ANYTERM_BIN_TARGET")?;
+    let bin_target = required("ANYHERD_BIN_TARGET")?;
 
-    let in_bin = list(&config, "archived name:anyterm-fixture-bin-target")?;
-    let active = list(&config, "name:anyterm-fixture-bin-target")?;
+    let in_bin = list(&config, "archived name:anyherd-fixture-bin-target")?;
+    let active = list(&config, "name:anyherd-fixture-bin-target")?;
 
     let source = source_name();
     assert_eq!(
         non_empty_lines(&in_bin),
         vec![format!(
-            "{source}\t{bin_target}\tanyterm-fixture-bin-target"
+            "{source}\t{bin_target}\tanyherd-fixture-bin-target"
         )],
         "the Bin lists the archived fixture"
     );
@@ -153,12 +153,12 @@ fn list_archived_shows_the_bin_and_the_active_list_does_not() -> TestResult {
 #[test]
 #[ignore = "needs the live environment and a running Anytype (docs/LIVE-TESTS.md)"]
 fn list_refuses_a_type_that_no_space_has() -> TestResult {
-    if skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let config = config_file("list-no-type")?;
 
-    let output = anyterm(&config, &["list", "--filter", "type:anyterm-no-such-type"])?;
+    let output = anyherd(&config, &["list", "--filter", "type:anyherd-no-such-type"])?;
 
     assert!(!output.status.success(), "a missing type is an error");
     assert!(
@@ -183,7 +183,7 @@ fn check_dry_run_plan(plan: &str, root: &str, bin_target: &str) {
         "one object moves: {plan}"
     );
     assert!(
-        plan.contains("  anyterm-fixture-bin-root  task  selected"),
+        plan.contains("  anyherd-fixture-bin-root  task  selected"),
         "the root moves as selected: {plan}"
     );
     assert!(
@@ -204,21 +204,21 @@ fn check_dry_run_plan(plan: &str, root: &str, bin_target: &str) {
 #[ignore = "needs the live environment and a running Anytype (docs/LIVE-TESTS.md)"]
 fn dry_run_plans_the_root_by_name_and_writes_nothing() -> TestResult {
     if skip_unless_set(&[
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_API_KEY",
-        "ANYTERM_BIN_ROOT",
-        "ANYTERM_BIN_TARGET",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_API_KEY",
+        "ANYHERD_BIN_ROOT",
+        "ANYHERD_BIN_TARGET",
     ]) {
         return Ok(());
     }
     let config = config_file("dry-run-names")?;
-    let root = required("ANYTERM_BIN_ROOT")?;
-    let bin_target = required("ANYTERM_BIN_TARGET")?;
+    let root = required("ANYHERD_BIN_ROOT")?;
+    let bin_target = required("ANYHERD_BIN_TARGET")?;
     let (source, target) = (source_name(), target_name());
     let target_filter = format!("space:\"{target}\"");
     let target_before = list(&config, &target_filter)?;
 
-    let output = anyterm(
+    let output = anyherd(
         &config,
         &[
             "move",
@@ -245,7 +245,7 @@ fn dry_run_plans_the_root_by_name_and_writes_nothing() -> TestResult {
     assert!(
         non_empty_lines(&list(
             &config,
-            &format!("{target_filter} name:anyterm-fixture-bin-root")
+            &format!("{target_filter} name:anyherd-fixture-bin-root")
         )?)
         .is_empty(),
         "no copy of the root exists in the target"
@@ -257,19 +257,19 @@ fn dry_run_plans_the_root_by_name_and_writes_nothing() -> TestResult {
 #[ignore = "needs the live environment and a running Anytype (docs/LIVE-TESTS.md)"]
 fn dry_run_accepts_space_ids_as_well_as_names() -> TestResult {
     if skip_unless_set(&[
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_TARGET_SPACE",
-        "ANYTERM_API_KEY",
-        "ANYTERM_BIN_ROOT",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_TARGET_SPACE",
+        "ANYHERD_API_KEY",
+        "ANYHERD_BIN_ROOT",
     ]) {
         return Ok(());
     }
     let config = config_file("dry-run-ids")?;
-    let root = required("ANYTERM_BIN_ROOT")?;
-    let source_id = required("ANYTERM_TEST_SPACE")?;
-    let target_id = required("ANYTERM_TARGET_SPACE")?;
+    let root = required("ANYHERD_BIN_ROOT")?;
+    let source_id = required("ANYHERD_TEST_SPACE")?;
+    let target_id = required("ANYHERD_TARGET_SPACE")?;
 
-    let output = anyterm(
+    let output = anyherd(
         &config,
         &[
             "move",
@@ -295,14 +295,14 @@ fn dry_run_accepts_space_ids_as_well_as_names() -> TestResult {
 #[test]
 #[ignore = "needs the live environment and a running Anytype (docs/LIVE-TESTS.md)"]
 fn a_move_without_confirm_is_refused_before_any_write() -> TestResult {
-    if skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY", "ANYTERM_BIN_ROOT"]) {
+    if skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY", "ANYHERD_BIN_ROOT"]) {
         return Ok(());
     }
     let config = config_file("no-confirm")?;
-    let root = required("ANYTERM_BIN_ROOT")?;
+    let root = required("ANYHERD_BIN_ROOT")?;
 
     let (source, target) = (source_name(), target_name());
-    let output = anyterm(
+    let output = anyherd(
         &config,
         &["move", "--from", &source, "--to", &target, &root],
     )?;
@@ -319,20 +319,20 @@ fn a_move_without_confirm_is_refused_before_any_write() -> TestResult {
 #[test]
 #[ignore = "needs the live environment and a running Anytype (docs/LIVE-TESTS.md)"]
 fn dry_run_refuses_a_space_that_does_not_exist() -> TestResult {
-    if skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY", "ANYTERM_BIN_ROOT"]) {
+    if skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY", "ANYHERD_BIN_ROOT"]) {
         return Ok(());
     }
     let config = config_file("dry-run-unknown")?;
-    let root = required("ANYTERM_BIN_ROOT")?;
+    let root = required("ANYHERD_BIN_ROOT")?;
 
-    let output = anyterm(
+    let output = anyherd(
         &config,
         &[
             "move",
             "--from",
             &source_name(),
             "--to",
-            "anyterm-no-such-space",
+            "anyherd-no-such-space",
             "--dry-run",
             &root,
         ],
@@ -340,7 +340,7 @@ fn dry_run_refuses_a_space_that_does_not_exist() -> TestResult {
 
     assert!(!output.status.success(), "an unknown target is an error");
     assert!(
-        text(&output.stderr).contains("no space is named or has the id anyterm-no-such-space"),
+        text(&output.stderr).contains("no space is named or has the id anyherd-no-such-space"),
         "{}",
         text(&output.stderr)
     );

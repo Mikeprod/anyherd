@@ -1,8 +1,8 @@
-//! `anyterm list`: the objects that match a filter, across all spaces. The
-//! matching is the TUI's (`anyterm_core::filter`), so both read the same string.
+//! `anyherd list`: the objects that match a filter, across all spaces. The
+//! matching is the TUI's (`anyherd_core::filter`), so both read the same string.
 
-use anyterm_backend::Backend;
-use anyterm_core::{parse_filter, Filter, FilterError, ObjectSummary, Space, SpaceId};
+use anyherd_backend::Backend;
+use anyherd_core::{parse_filter, Filter, FilterError, ObjectSummary, Space, SpaceId};
 #[cfg(test)]
 mod tests;
 

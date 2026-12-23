@@ -1,7 +1,7 @@
 use super::*;
 
-use anyterm_backend::ObjectPage;
-use anyterm_core::{ObjectId, ObjectSummary, ObjectType, Space, SpaceId};
+use anyherd_backend::ObjectPage;
+use anyherd_core::{ObjectId, ObjectSummary, ObjectType, Space, SpaceId};
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 

@@ -1,8 +1,8 @@
 use super::*;
 
-use anyterm_core::schema::{PropertyDef, SchemaError, SchemaStep};
-use anyterm_core::{ObjectId, Space, SpaceId};
-use anyterm_move::Copyable;
+use anyherd_core::schema::{PropertyDef, SchemaError, SchemaStep};
+use anyherd_core::{ObjectId, Space, SpaceId};
+use anyherd_move::Copyable;
 
 use super::plan::held_lines;
 use super::schema::{refusal_text, step_text};

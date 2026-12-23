@@ -2,9 +2,9 @@
 //! object ids, so the copy is the same type and filters in the target. The type
 //! and property keys must exist there (`docs/API-NOTES.md`, "Queries / sets").
 
-use anyterm_backend::{Backend, QueryDefinition};
-use anyterm_core::plan::Plan;
-use anyterm_core::ObjectId;
+use anyherd_backend::{Backend, QueryDefinition};
+use anyherd_core::plan::Plan;
+use anyherd_core::ObjectId;
 
 use crate::exec::{Copyable, ExecError};
 

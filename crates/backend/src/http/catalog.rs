@@ -3,7 +3,7 @@ use super::{next_offset, template_summary, HttpBackend, ListResponse, TemplateRo
 use crate::dto::{ObjectRow, PropertyRow, SpaceRow, TypeRow};
 use crate::error::Result;
 use crate::ObjectPage;
-use anyterm_core::{ObjectId, ObjectSummary, ObjectType, Property, Space, SpaceId};
+use anyherd_core::{ObjectId, ObjectSummary, ObjectType, Property, Space, SpaceId};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
 impl HttpBackend {

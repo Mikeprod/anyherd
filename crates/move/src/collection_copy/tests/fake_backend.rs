@@ -2,21 +2,21 @@ use super::*;
 
 use std::collections::BTreeMap;
 
-use anyterm_backend::Backend;
+use anyherd_backend::Backend;
 
-use anyterm_core::ObjectId;
+use anyherd_core::ObjectId;
 
 use std::collections::BTreeSet;
 
-use anyterm_backend::{BackendError, Result};
+use anyherd_backend::{BackendError, Result};
 
-use anyterm_core::mention::Mention;
+use anyherd_core::mention::Mention;
 
-use anyterm_core::plan::Node;
+use anyherd_core::plan::Node;
 
-use anyterm_core::schema::PropertyDef;
+use anyherd_core::schema::PropertyDef;
 
-use anyterm_core::{ObjectSummary, ObjectType, Property, PropertyValue, Space, SpaceId};
+use anyherd_core::{ObjectSummary, ObjectType, Property, PropertyValue, Space, SpaceId};
 
 impl Backend for Fake {
     async fn spaces(&self) -> Result<Vec<Space>> {
@@ -97,7 +97,7 @@ impl Backend for Fake {
         _space: &SpaceId,
         _key: &str,
         _name: &str,
-        _properties: &[anyterm_core::schema::PropertyDef],
+        _properties: &[anyherd_core::schema::PropertyDef],
         _plural_name: Option<&str>,
     ) -> Result<()> {
         Err(unused())
@@ -140,7 +140,7 @@ impl Backend for Fake {
         _id: &ObjectId,
         _token: &str,
         _target: &ObjectId,
-        _style: &anyterm_core::body_link::LinkStyle,
+        _style: &anyherd_core::body_link::LinkStyle,
     ) -> Result<()> {
         Err(unused())
     }

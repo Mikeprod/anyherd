@@ -5,13 +5,13 @@ use super::{
 
 use std::collections::BTreeMap;
 
-use anyterm_backend::Backend;
+use anyherd_backend::Backend;
 
-use anyterm_core::body_link;
+use anyherd_core::body_link;
 
-use anyterm_core::plan::Plan;
+use anyherd_core::plan::Plan;
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
 /// The moved objects that would be a second object in the target: each has no
 /// exact match there, and the target has objects with its name and type. An

@@ -10,8 +10,8 @@ Anytype is touched, and the tests delete the objects they make.
 ## What you need
 
 - The Anytype desktop app, running and signed in.
-- A pairing key for anyterm, written to `~/.config/anyterm/key` (the file the app
-  writes when you pair). To pair again, run `anyterm auth`.
+- A pairing key for anyherd, written to `~/.config/anyherd/key` (the file the app
+  writes when you pair). To pair again, run `anyherd auth`.
 - Rust, Python 3.8 or newer, and a shell (see `docs/DEVELOPMENT.md`).
 
 ## Create the two scratch spaces
@@ -20,8 +20,8 @@ In the Anytype desktop app, create two empty spaces:
 
 | Role | Name in Anytype (default) | Env var that holds the name |
 | --- | --- | --- |
-| Source (test space) | `anyterm-test-source` | `ANYTERM_TEST_SPACE_NAME` |
-| Target | `anyterm-test-target` | `ANYTERM_TARGET_SPACE_NAME` |
+| Source (test space) | `anyherd-test-source` | `ANYHERD_TEST_SPACE_NAME` |
+| Target | `anyherd-test-target` | `ANYHERD_TARGET_SPACE_NAME` |
 
 The names must be unique: each name must match exactly one space. If you prefer
 other names, set the two env vars to them before you load the environment. The
@@ -33,6 +33,12 @@ need. The tests write and delete objects in both.
 
 The scripts find each space by its name, and they never write an id into the
 repository. Nothing else needs changing when you make the spaces.
+
+A setup made before the rename (ADR-0041) has the old names `anyterm-test-source`
+and `anyterm-test-target`. Either rename the two spaces in Anytype to the names
+above, or keep the old names and set `ANYHERD_TEST_SPACE_NAME=anyterm-test-source`
+and `ANYHERD_TARGET_SPACE_NAME=anyterm-test-target` before you load the environment.
+The probe reports "No space named ..." for a name it cannot find.
 
 ## Load the environment
 
@@ -56,18 +62,18 @@ bash or zsh (Linux, macOS):
 
 To keep your settings between sessions, copy `.env.live.example` to `.env.live` at
 the repository root and change the lines you need. The file is git-ignored. Each line
-is `NAME=value`, and only `ANYTERM_*` names are read. A variable already set in your
-shell wins over the file, except the two space ids, which the probe always sets. Do not put the key in it: `ANYTERM_API_KEY` in the file is
+is `NAME=value`, and only `ANYHERD_*` names are read. A variable already set in your
+shell wins over the file, except the two space ids, which the probe always sets. Do not put the key in it: `ANYHERD_API_KEY` in the file is
 refused, and the key stays in the key file.
 
 `live-env` runs `scripts/probe_anytype.py`, which checks these in order and stops
 at the first failure with a message that says what to do:
 
-1. the key is present (`ANYTERM_API_KEY`, or the key file);
-2. Anytype answers at `ANYTERM_URL` (default `http://127.0.0.1:31009`);
+1. the key is present (`ANYHERD_API_KEY`, or the key file);
+2. Anytype answers at `ANYHERD_URL` (default `http://127.0.0.1:31009`);
 3. the key is accepted;
-4. a space named `ANYTERM_TEST_SPACE_NAME` and one named
-   `ANYTERM_TARGET_SPACE_NAME` each exist, once, and they are two different spaces.
+4. a space named `ANYHERD_TEST_SPACE_NAME` and one named
+   `ANYHERD_TARGET_SPACE_NAME` each exist, once, and they are two different spaces.
 
 The probe reads only. The key is never printed.
 
@@ -75,15 +81,15 @@ The probe reads only. The key is never printed.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `ANYTERM_URL` | `http://127.0.0.1:31009` | Anytype API address |
-| `ANYTERM_KEY_FILE` | `~/.config/anyterm/key` | Key file, read when `ANYTERM_API_KEY` is not set |
-| `ANYTERM_API_KEY` | from the key file | The key. Never print it or put it in a file in the repository |
-| `ANYTERM_TEST_SPACE_NAME` | `anyterm-test-source` | Name of the source scratch space |
-| `ANYTERM_TARGET_SPACE_NAME` | `anyterm-test-target` | Name of the target scratch space |
-| `ANYTERM_TEST_SPACE` | set by `live-env` | Id of the source space, found by name |
-| `ANYTERM_TARGET_SPACE` | set by `live-env` | Id of the target space, found by name |
+| `ANYHERD_URL` | `http://127.0.0.1:31009` | Anytype API address |
+| `ANYHERD_KEY_FILE` | `~/.config/anyherd/key` | Key file, read when `ANYHERD_API_KEY` is not set |
+| `ANYHERD_API_KEY` | from the key file | The key. Never print it or put it in a file in the repository |
+| `ANYHERD_TEST_SPACE_NAME` | `anyherd-test-source` | Name of the source scratch space |
+| `ANYHERD_TARGET_SPACE_NAME` | `anyherd-test-target` | Name of the target scratch space |
+| `ANYHERD_TEST_SPACE` | set by `live-env` | Id of the source space, found by name |
+| `ANYHERD_TARGET_SPACE` | set by `live-env` | Id of the target space, found by name |
 | `PYTHON` | `python` (PowerShell), `python3` (bash) | Interpreter for the scripts |
-| `ANYTERM_ENV_FILE` | `.env.live` | Optional file of `NAME=value` lines, read before the probe. See above |
+| `ANYHERD_ENV_FILE` | `.env.live` | Optional file of `NAME=value` lines, read before the probe. See above |
 
 Two notes for Windows:
 
@@ -144,20 +150,20 @@ they can be run on their own:
 ```powershell
 . .\scripts\live-env.ps1
 . .\scripts\live-fixtures.ps1
-cargo test -p anyterm-backend --test live_paging -- --ignored --nocapture
+cargo test -p anyherd-backend --test live_paging -- --ignored --nocapture
 ```
 
 ```bash
 . ./scripts/live-env.sh
 . ./scripts/live-fixtures.sh
-cargo test -p anyterm-backend --test live_paging -- --ignored --nocapture
+cargo test -p anyherd-backend --test live_paging -- --ignored --nocapture
 ```
 
 - `live_paging`: about 2.5 minutes at the default 101 objects. For the full timing
-  run with 500, set `ANYTERM_BENCH_COUNT=500` first (about 16 minutes).
+  run with 500, set `ANYHERD_BENCH_COUNT=500` first (about 16 minutes).
 - `live_rate_limit`: about 2.5 minutes for the read benchmark, plus the write
   probe. Run it alone with
-  `cargo test -p anyterm-backend --test live_rate_limit -- --ignored --nocapture`.
+  `cargo test -p anyherd-backend --test live_rate_limit -- --ignored --nocapture`.
 
 ## Expected result
 
@@ -171,10 +177,10 @@ runs".
 
 | Test file | Tests |
 | --- | --- |
-| `bin/anyterm/tests/live_cli.rs` | 8 |
+| `bin/anyherd/tests/live_cli.rs` | 8 |
 | `crates/backend/tests/live.rs` | 1 |
 | `crates/backend/tests/live_links.rs` | 1 |
-| `crates/backend/tests/live_paging.rs` (**SLOW**, about 2.5 minutes: timing benchmark; writes `ANYTERM_BENCH_COUNT` objects, default 101, then deletes them) | 1 |
+| `crates/backend/tests/live_paging.rs` (**SLOW**, about 2.5 minutes: timing benchmark; writes `ANYHERD_BENCH_COUNT` objects, default 101, then deletes them) | 1 |
 | `crates/backend/tests/live_rate_limit.rs` (the read test: 500 unpaced reads, fails on any 429; the write test is **SLOW**, several minutes, and is the only place a 429 is expected) | 2 |
 | `crates/backend/tests/live_schema.rs` | 3 |
 | `crates/backend/tests/live_types.rs` | 1 |
@@ -215,9 +221,9 @@ source space, and reuses them by name when they already exist.
 
 | Env var | Object name | What it is |
 | --- | --- | --- |
-| `ANYTERM_BACKUP_ROOT` | `anyterm-fixture-backup-root` | An ordinary task, the root of the backup test. |
-| `ANYTERM_BIN_TARGET` | `anyterm-fixture-bin-target` | A task archived into the Bin. |
-| `ANYTERM_BIN_ROOT` | `anyterm-fixture-bin-root` | A task whose body mentions the archived task. |
+| `ANYHERD_BACKUP_ROOT` | `anyherd-fixture-backup-root` | An ordinary task, the root of the backup test. |
+| `ANYHERD_BIN_TARGET` | `anyherd-fixture-bin-target` | A task archived into the Bin. |
+| `ANYHERD_BIN_ROOT` | `anyherd-fixture-bin-root` | A task whose body mentions the archived task. |
 
 The fixtures script looks only at the first 100 objects of each list. If a space
 holds more objects with a fixture name, the tests that look a fixture up by name
@@ -227,7 +233,7 @@ If a fixture is permanently deleted by hand, its id returns `410`. Run the
 fixtures script again to make a new one.
 
 To remove the fixtures, run the clear script after loading the environment. Without
-a flag it only lists the `anyterm-fixture-*` objects in the source space, active and
+a flag it only lists the `anyherd-fixture-*` objects in the source space, active and
 in the Bin:
 
 ```bash
@@ -241,7 +247,7 @@ in the Bin:
 ```
 
 It refuses any space other than the one `live-env` verified, and touches only
-objects whose name starts with `anyterm-fixture-`. The deletion is permanent. The
+objects whose name starts with `anyherd-fixture-`. The deletion is permanent. The
 fixtures script makes them again on the next run.
 
 ## Troubleshooting
@@ -249,19 +255,19 @@ fixtures script makes them again on the next run.
 The probe's messages name the cause. Each one is printed once, and the scripts stop.
 
 - **`Anytype is not answering at ...`**: the desktop app is not running, or
-  `ANYTERM_URL` is wrong. Start the app. If it listens on another address, set
-  `ANYTERM_URL`.
-- **`No key at ...`**: the app has not been paired on this machine. Run `anyterm auth`,
-  or set `ANYTERM_KEY_FILE` to the key file.
+  `ANYHERD_URL` is wrong. Start the app. If it listens on another address, set
+  `ANYHERD_URL`.
+- **`No key at ...`**: the app has not been paired on this machine. Run `anyherd auth`,
+  or set `ANYHERD_KEY_FILE` to the key file.
 - **`rejected the key (HTTP 401)` or `(HTTP 403)`**: the key is wrong or was revoked.
-  Run `anyterm auth` again.
+  Run `anyherd auth` again.
 - **`No space named '...'`**: create an empty space with that name, or set
-  `ANYTERM_TEST_SPACE_NAME` or `ANYTERM_TARGET_SPACE_NAME` to the name of your space.
+  `ANYHERD_TEST_SPACE_NAME` or `ANYHERD_TARGET_SPACE_NAME` to the name of your space.
 - **`N spaces are named '...'`**: two spaces share a scratch name. Rename or remove
   the extra one. Each name must match one space.
 - **`are the same space`**: the source and target names point at one space. Use two
   different spaces.
-- **`ANYTERM_TEST_SPACE is not the source scratch space`** (from the fixtures or clear
+- **`ANYHERD_TEST_SPACE is not the source scratch space`** (from the fixtures or clear
   script): load the environment again with `live-env`. Do not set the id by hand.
 - **A test fails on a type that already exists**: an earlier run left schema in the
   target space. Look for `move_live_*` types in both spaces, and delete them by hand

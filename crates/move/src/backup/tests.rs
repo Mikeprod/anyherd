@@ -3,7 +3,7 @@ use super::*;
 use std::env;
 use std::process;
 
-use anyterm_core::mention::Mention;
+use anyherd_core::mention::Mention;
 
 fn id(value: &str) -> ObjectId {
     ObjectId::new(value)
@@ -15,7 +15,7 @@ fn space(value: &str) -> SpaceId {
 
 /// A fresh folder for one test, with nothing left from an earlier run.
 fn folder(name: &str) -> PathBuf {
-    let dir = env::temp_dir().join(format!("anyterm-backup-{}-{name}", process::id()));
+    let dir = env::temp_dir().join(format!("anyherd-backup-{}-{name}", process::id()));
     let _ = fs::remove_dir_all(&dir);
     dir
 }
@@ -380,7 +380,7 @@ fn the_path_is_in_the_backups_folder_with_the_move_log_name() {
         backup_dir(Path::new("/data")).join("42-src-to-dst.jsonl")
     );
     assert!(
-        path.ends_with("anyterm/backups/42-src-to-dst.jsonl")
-            || path.ends_with("anyterm\\backups\\42-src-to-dst.jsonl")
+        path.ends_with("anyherd/backups/42-src-to-dst.jsonl")
+            || path.ends_with("anyherd\\backups\\42-src-to-dst.jsonl")
     );
 }

@@ -5,11 +5,11 @@ use super::{
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use anyterm_core::body_link;
+use anyherd_core::body_link;
 
-use anyterm_core::plan::Plan;
+use anyherd_core::plan::Plan;
 
-use anyterm_core::ObjectId;
+use anyherd_core::ObjectId;
 
 /// The body of `source` as the copy will be written, with a placeholder where each
 /// body link to a moved or kept object goes. Mentions are not placed: they need the
@@ -70,7 +70,7 @@ pub(super) fn visit(
             visit(&mention.object, plan, sources, active, done, order)?;
         }
     }
-    for file in anyterm_backend::file_block_targets(&source.blocks) {
+    for file in anyherd_backend::file_block_targets(&source.blocks) {
         if plan.to_move.contains(&file) {
             visit(&file, plan, sources, active, done, order)?;
         }

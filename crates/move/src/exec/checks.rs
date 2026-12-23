@@ -4,11 +4,11 @@ use super::{
 
 use std::collections::BTreeMap;
 
-use anyterm_backend::Backend;
+use anyherd_backend::Backend;
 
-use anyterm_core::plan::Plan;
+use anyherd_core::plan::Plan;
 
-use anyterm_core::{body_link, ObjectId, PropertyValue};
+use anyherd_core::{body_link, ObjectId, PropertyValue};
 
 /// Whether a copy of this type reads a markdown body. Files, collections and
 /// queries have none, and their markdown read fails on the API.

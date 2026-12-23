@@ -1,6 +1,6 @@
 //! First-run pairing and key storage. This module talks to the terminal, so it
 //! lives in the binary. The pure parts (code validation, path choice) are
-//! unit-tested here; the HTTP exchange is tested in `anyterm-backend`.
+//! unit-tested here; the HTTP exchange is tested in `anyherd-backend`.
 
 mod key_file;
 mod pairing;

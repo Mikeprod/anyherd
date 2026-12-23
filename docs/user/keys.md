@@ -28,7 +28,7 @@ Every key the app responds to, grouped by screen. Press `?` in the app to see th
 
 ## Switching profile (`p`)
 
-Shown when the configuration has more than one profile. With one profile (the default), `p` says so and gives the command to add one: `anyterm profile add <NAME> --url <URL>`, run in a terminal. Restart anyterm afterwards, because the app reads the profiles when it starts.
+Shown when the configuration has more than one profile. With one profile (the default), `p` says so and gives the command to add one: `anyherd profile add <NAME> --url <URL>`, run in a terminal. Restart anyherd afterwards, because the app reads the profiles when it starts.
 
 | Key | Action |
 |---|---|

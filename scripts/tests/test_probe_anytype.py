@@ -22,8 +22,8 @@ sys.path.insert(0, SCRIPTS)
 import probe_anytype as probe  # noqa: E402
 
 KEY = "test-key-not-real"
-SOURCE = {"id": "src-1", "name": "anyterm-test-source"}
-TARGET = {"id": "tgt-1", "name": "anyterm-test-target"}
+SOURCE = {"id": "src-1", "name": "anyherd-test-source"}
+TARGET = {"id": "tgt-1", "name": "anyherd-test-target"}
 
 
 class Stub(BaseHTTPRequestHandler):
@@ -82,7 +82,7 @@ class ProbeTests(unittest.TestCase):
         return f"http://127.0.0.1:{server.server_address[1]}"
 
     def run_probe(self, **env):
-        values = {"ANYTERM_API_KEY": KEY, "ANYTERM_URL": ""}
+        values = {"ANYHERD_API_KEY": KEY, "ANYHERD_URL": ""}
         values.update(env)
         out, err = io.StringIO(), io.StringIO()
         status = probe.main(env=values, out=out, err=err)
@@ -90,22 +90,22 @@ class ProbeTests(unittest.TestCase):
 
     def test_prints_the_url_and_both_ids_when_both_spaces_exist(self):
         url = self.start(lambda _: json_page([SOURCE, TARGET]))
-        status, out, err = self.run_probe(ANYTERM_URL=url)
+        status, out, err = self.run_probe(ANYHERD_URL=url)
         self.assertEqual(status, 0, err)
         self.assertEqual(
             out.splitlines(),
-            [f"ANYTERM_URL={url}", "ANYTERM_TEST_SPACE=src-1", "ANYTERM_TARGET_SPACE=tgt-1"],
+            [f"ANYHERD_URL={url}", "ANYHERD_TEST_SPACE=src-1", "ANYHERD_TARGET_SPACE=tgt-1"],
         )
 
     def test_the_key_is_sent_and_never_printed(self):
         url = self.start(lambda _: json_page([SOURCE, TARGET]))
-        status, out, err = self.run_probe(ANYTERM_URL=url)
+        status, out, err = self.run_probe(ANYHERD_URL=url)
         self.assertEqual(status, 0, err)
         self.assertNotIn(KEY, out + err)
 
     def test_the_request_carries_the_bearer_key_and_the_version(self):
         url = self.start(lambda _: json_page([SOURCE, TARGET]))
-        self.run_probe(ANYTERM_URL=url)
+        self.run_probe(ANYHERD_URL=url)
         seen = self.servers[-1].seen_headers[0]
         self.assertEqual(seen["Authorization"], f"Bearer {KEY}")
         self.assertEqual(seen["Anytype-Version"], probe.API_VERSION)
@@ -119,19 +119,19 @@ class ProbeTests(unittest.TestCase):
             return json_page([TARGET, SOURCE])
 
         url = self.start(responder)
-        status, out, err = self.run_probe(ANYTERM_URL=url)
+        status, out, err = self.run_probe(ANYHERD_URL=url)
         self.assertEqual(status, 0, err)
-        self.assertIn("ANYTERM_TARGET_SPACE=tgt-1", out)
+        self.assertIn("ANYHERD_TARGET_SPACE=tgt-1", out)
 
     def test_missing_key_is_reported_before_any_request(self):
         status, out, err = self.run_probe(
-            ANYTERM_API_KEY="",
-            ANYTERM_KEY_FILE=os.path.join(SCRIPTS, "no-such-key-file"),
-            ANYTERM_URL=closed_port_url(),
+            ANYHERD_API_KEY="",
+            ANYHERD_KEY_FILE=os.path.join(SCRIPTS, "no-such-key-file"),
+            ANYHERD_URL=closed_port_url(),
         )
         self.assertEqual(status, 1)
         self.assertIn("No key at", err)
-        self.assertIn("anyterm auth", err)
+        self.assertIn("anyherd auth", err)
 
     def test_key_is_read_from_the_key_file_when_the_variable_is_unset(self):
         import tempfile
@@ -142,14 +142,14 @@ class ProbeTests(unittest.TestCase):
                 handle.write(f"{KEY}\n")
             url = self.start(lambda _: json_page([SOURCE, TARGET]))
             status, _, err = self.run_probe(
-                ANYTERM_API_KEY="", ANYTERM_KEY_FILE=key_path, ANYTERM_URL=url
+                ANYHERD_API_KEY="", ANYHERD_KEY_FILE=key_path, ANYHERD_URL=url
             )
             self.assertEqual(status, 0, err)
             self.assertEqual(self.servers[-1].seen_headers[0]["Authorization"], f"Bearer {KEY}")
 
     def test_a_closed_port_says_the_app_is_not_answering(self):
         url = closed_port_url()
-        status, out, err = self.run_probe(ANYTERM_URL=url)
+        status, out, err = self.run_probe(ANYHERD_URL=url)
         self.assertEqual(status, 1)
         self.assertIn("not answering", err)
         self.assertIn("Start the desktop app", err)
@@ -165,61 +165,61 @@ class ProbeTests(unittest.TestCase):
             return json_page([SOURCE, TARGET])
 
         url = self.start(slow)
-        status, _, err = self.run_probe(ANYTERM_URL=url)
+        status, _, err = self.run_probe(ANYHERD_URL=url)
         self.assertEqual(status, 1)
         self.assertIn("not answering", err)
 
     def test_a_rejected_key_is_reported_as_rejected(self):
         url = self.start(lambda _: (401, b'{"code":401}'))
-        status, _, err = self.run_probe(ANYTERM_URL=url)
+        status, _, err = self.run_probe(ANYHERD_URL=url)
         self.assertEqual(status, 1)
         self.assertIn("rejected the key (HTTP 401)", err)
 
     def test_forbidden_is_also_a_key_problem(self):
         url = self.start(lambda _: (403, b'{"code":403}'))
-        status, _, err = self.run_probe(ANYTERM_URL=url)
+        status, _, err = self.run_probe(ANYHERD_URL=url)
         self.assertEqual(status, 1)
         self.assertIn("rejected the key (HTTP 403)", err)
 
     def test_another_http_status_is_reported_with_its_code(self):
         url = self.start(lambda _: (500, b"oops"))
-        status, _, err = self.run_probe(ANYTERM_URL=url)
+        status, _, err = self.run_probe(ANYHERD_URL=url)
         self.assertEqual(status, 1)
         self.assertIn("HTTP 500", err)
 
     def test_an_answer_that_is_not_json_is_not_the_api(self):
         url = self.start(lambda _: (200, b"<html>hello</html>"))
-        status, _, err = self.run_probe(ANYTERM_URL=url)
+        status, _, err = self.run_probe(ANYHERD_URL=url)
         self.assertEqual(status, 1)
         self.assertIn("not as the Anytype API does", err)
 
     def test_a_space_without_an_id_is_not_the_api(self):
         url = self.start(lambda _: json_page([{"name": "x"}]))
-        status, _, err = self.run_probe(ANYTERM_URL=url)
+        status, _, err = self.run_probe(ANYHERD_URL=url)
         self.assertEqual(status, 1)
         self.assertIn("not as the Anytype API does", err)
 
     def test_no_space_with_the_source_name_is_reported_with_the_variable(self):
         url = self.start(lambda _: json_page([TARGET]))
-        status, _, err = self.run_probe(ANYTERM_URL=url)
+        status, _, err = self.run_probe(ANYHERD_URL=url)
         self.assertEqual(status, 1)
-        self.assertIn("No space named 'anyterm-test-source'", err)
-        self.assertIn("ANYTERM_TEST_SPACE_NAME", err)
+        self.assertIn("No space named 'anyherd-test-source'", err)
+        self.assertIn("ANYHERD_TEST_SPACE_NAME", err)
 
     def test_two_spaces_with_one_name_are_refused(self):
-        twin = {"id": "src-2", "name": "anyterm-test-source"}
+        twin = {"id": "src-2", "name": "anyherd-test-source"}
         url = self.start(lambda _: json_page([SOURCE, twin, TARGET]))
-        status, out, err = self.run_probe(ANYTERM_URL=url)
+        status, out, err = self.run_probe(ANYHERD_URL=url)
         self.assertEqual(status, 1)
-        self.assertIn("2 spaces are named 'anyterm-test-source'", err)
+        self.assertIn("2 spaces are named 'anyherd-test-source'", err)
         self.assertEqual(out, "")
 
     def test_source_and_target_names_for_the_same_space_are_refused(self):
         url = self.start(lambda _: json_page([SOURCE]))
         status, out, err = self.run_probe(
-            ANYTERM_URL=url,
-            ANYTERM_TEST_SPACE_NAME="anyterm-test-source",
-            ANYTERM_TARGET_SPACE_NAME="anyterm-test-source",
+            ANYHERD_URL=url,
+            ANYHERD_TEST_SPACE_NAME="anyherd-test-source",
+            ANYHERD_TARGET_SPACE_NAME="anyherd-test-source",
         )
         self.assertEqual(status, 1)
         self.assertIn("same space", err)
@@ -227,25 +227,25 @@ class ProbeTests(unittest.TestCase):
 
     def test_a_stray_carriage_return_in_the_url_is_ignored(self):
         url = self.start(lambda _: json_page([SOURCE, TARGET]))
-        status, out, err = self.run_probe(ANYTERM_URL=url + "\r")
+        status, out, err = self.run_probe(ANYHERD_URL=url + "\r")
         self.assertEqual(status, 0, err)
-        self.assertIn(f"ANYTERM_URL={url}\n", out)
+        self.assertIn(f"ANYHERD_URL={url}\n", out)
 
     def test_a_url_that_cannot_be_used_is_reported_as_such(self):
-        status, _, err = self.run_probe(ANYTERM_URL="http://bad host\x01/")
+        status, _, err = self.run_probe(ANYHERD_URL="http://bad host\x01/")
         self.assertEqual(status, 1)
-        self.assertIn("ANYTERM_URL is not usable", err)
+        self.assertIn("ANYHERD_URL is not usable", err)
 
     def test_names_can_be_set_by_the_environment(self):
         url = self.start(lambda _: json_page([{"id": "a", "name": "scratch term"}, {"id": "b", "name": "Target scratch"}]))
         status, out, err = self.run_probe(
-            ANYTERM_URL=url,
-            ANYTERM_TEST_SPACE_NAME="scratch term",
-            ANYTERM_TARGET_SPACE_NAME="Target scratch",
+            ANYHERD_URL=url,
+            ANYHERD_TEST_SPACE_NAME="scratch term",
+            ANYHERD_TARGET_SPACE_NAME="Target scratch",
         )
         self.assertEqual(status, 0, err)
-        self.assertIn("ANYTERM_TEST_SPACE=a", out)
-        self.assertIn("ANYTERM_TARGET_SPACE=b", out)
+        self.assertIn("ANYHERD_TEST_SPACE=a", out)
+        self.assertIn("ANYHERD_TARGET_SPACE=b", out)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::mention::{self};
+use anyherd_core::mention::{self};
 
 use crate::log::Record;
 

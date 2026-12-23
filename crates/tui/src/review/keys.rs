@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::plan::Decision;
+use anyherd_core::plan::Decision;
 
 use crossterm::event::{KeyCode, KeyEvent};
 

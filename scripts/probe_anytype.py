@@ -10,16 +10,16 @@ spaces exist, each by its name. The spaces are found by name, so no space id is
 written in the repository.
 
 Environment:
-    ANYTERM_URL            API base URL (default http://127.0.0.1:31009)
-    ANYTERM_API_KEY        the key; without it the key file is read
-    ANYTERM_KEY_FILE       key file (default ~/.config/anyterm/key)
-    ANYTERM_TEST_SPACE_NAME    name of the source scratch space (default anyterm-test-source)
-    ANYTERM_TARGET_SPACE_NAME  name of the target scratch space (default anyterm-test-target)
+    ANYHERD_URL            API base URL (default http://127.0.0.1:31009)
+    ANYHERD_API_KEY        the key; without it the key file is read
+    ANYHERD_KEY_FILE       key file (default ~/.config/anyherd/key)
+    ANYHERD_TEST_SPACE_NAME    name of the source scratch space (default anyherd-test-source)
+    ANYHERD_TARGET_SPACE_NAME  name of the target scratch space (default anyherd-test-target)
 
 On success it prints one line per value to stdout, for example:
-    ANYTERM_URL=http://127.0.0.1:31009
-    ANYTERM_TEST_SPACE=<id of the source space>
-    ANYTERM_TARGET_SPACE=<id of the target space>
+    ANYHERD_URL=http://127.0.0.1:31009
+    ANYHERD_TEST_SPACE=<id of the source space>
+    ANYHERD_TARGET_SPACE=<id of the target space>
 On failure it prints one message to stderr and exits with 1. The key is never printed.
 """
 
@@ -32,9 +32,9 @@ import urllib.error
 import urllib.request
 
 DEFAULT_URL = "http://127.0.0.1:31009"
-DEFAULT_KEY_FILE = os.path.join("~", ".config", "anyterm", "key")
-DEFAULT_SOURCE_NAME = "anyterm-test-source"
-DEFAULT_TARGET_NAME = "anyterm-test-target"
+DEFAULT_KEY_FILE = os.path.join("~", ".config", "anyherd", "key")
+DEFAULT_SOURCE_NAME = "anyherd-test-source"
+DEFAULT_TARGET_NAME = "anyherd-test-target"
 API_VERSION = "2025-11-08"
 PAGE_SIZE = 100
 TIMEOUT_SECONDS = 5
@@ -48,20 +48,20 @@ class ProbeError(Exception):
 
 def load_key(env):
     """The key from the environment, else from the key file. Never printed."""
-    key = (env.get("ANYTERM_API_KEY") or "").strip()
+    key = (env.get("ANYHERD_API_KEY") or "").strip()
     if key:
         return key
-    path = os.path.expanduser(env.get("ANYTERM_KEY_FILE") or DEFAULT_KEY_FILE)
+    path = os.path.expanduser(env.get("ANYHERD_KEY_FILE") or DEFAULT_KEY_FILE)
     try:
         with open(path, encoding="utf-8") as handle:
             key = handle.read().strip()
     except OSError:
         raise ProbeError(
-            f"No key at {path}. Pair the app once with 'anyterm auth', "
-            "or set ANYTERM_KEY_FILE to the key file."
+            f"No key at {path}. Pair the app once with 'anyherd auth', "
+            "or set ANYHERD_KEY_FILE to the key file."
         ) from None
     if not key:
-        raise ProbeError(f"The key file {path} is empty. Pair the app again with 'anyterm auth'.")
+        raise ProbeError(f"The key file {path} is empty. Pair the app again with 'anyherd auth'.")
     return key
 
 
@@ -80,11 +80,11 @@ def _http_error(base, error):
     if error.code in (401, 403):
         return ProbeError(
             f"Anytype at {base} rejected the key (HTTP {error.code}). "
-            "Pair the app again with 'anyterm auth', or check ANYTERM_KEY_FILE."
+            "Pair the app again with 'anyherd auth', or check ANYHERD_KEY_FILE."
         )
     return ProbeError(
         f"Anytype at {base} answered HTTP {error.code} to the spaces request. "
-        "Check that ANYTERM_URL points at the Anytype API."
+        "Check that ANYHERD_URL points at the Anytype API."
     )
 
 
@@ -98,7 +98,7 @@ def _fetch_space_page(base, key, offset):
             raise _http_error(base, error) from None
         except (ValueError, http.client.InvalidURL) as error:
             raise ProbeError(
-                f"ANYTERM_URL is not usable ({error}). Set it to the address of the "
+                f"ANYHERD_URL is not usable ({error}). Set it to the address of the "
                 "Anytype API, for example http://127.0.0.1:31009."
             ) from None
         except OSError as error:
@@ -107,7 +107,7 @@ def _fetch_space_page(base, key, offset):
                 time.sleep(RETRY_DELAY_SECONDS)
     raise ProbeError(
         f"Anytype is not answering at {base} ({reason}). Start the desktop app. "
-        "If it listens on another address, set ANYTERM_URL."
+        "If it listens on another address, set ANYHERD_URL."
     )
 
 
@@ -121,7 +121,7 @@ def parse_space_page(raw, base):
     if not isinstance(data, list) or not all(
         isinstance(item, dict) and "id" in item and "name" in item for item in data
     ):
-        raise ProbeError(f"{base} answered, but not as the Anytype API does. Check ANYTERM_URL.")
+        raise ProbeError(f"{base} answered, but not as the Anytype API does. Check ANYHERD_URL.")
     return body, data
 
 
@@ -155,22 +155,22 @@ def resolve_name(spaces, name, env_var, role):
 
 def probe(env):
     """Runs every check. Returns the (name, value) pairs to print on success."""
-    base = (env.get("ANYTERM_URL") or DEFAULT_URL).strip().rstrip("/")
+    base = (env.get("ANYHERD_URL") or DEFAULT_URL).strip().rstrip("/")
     key = load_key(env)
     spaces = list_spaces(base, key)
-    source_name = env.get("ANYTERM_TEST_SPACE_NAME") or DEFAULT_SOURCE_NAME
-    target_name = env.get("ANYTERM_TARGET_SPACE_NAME") or DEFAULT_TARGET_NAME
-    source_id = resolve_name(spaces, source_name, "ANYTERM_TEST_SPACE_NAME", "source")
-    target_id = resolve_name(spaces, target_name, "ANYTERM_TARGET_SPACE_NAME", "target")
+    source_name = env.get("ANYHERD_TEST_SPACE_NAME") or DEFAULT_SOURCE_NAME
+    target_name = env.get("ANYHERD_TARGET_SPACE_NAME") or DEFAULT_TARGET_NAME
+    source_id = resolve_name(spaces, source_name, "ANYHERD_TEST_SPACE_NAME", "source")
+    target_id = resolve_name(spaces, target_name, "ANYHERD_TARGET_SPACE_NAME", "target")
     if source_id == target_id:
         raise ProbeError(
             f"'{source_name}' and '{target_name}' are the same space. "
             "The source and target must be two different spaces."
         )
     return [
-        ("ANYTERM_URL", base),
-        ("ANYTERM_TEST_SPACE", source_id),
-        ("ANYTERM_TARGET_SPACE", target_id),
+        ("ANYHERD_URL", base),
+        ("ANYHERD_TEST_SPACE", source_id),
+        ("ANYHERD_TARGET_SPACE", target_id),
     ]
 
 

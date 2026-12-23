@@ -1,12 +1,12 @@
 use super::*;
 
-use anyterm_core::{ObjectId, PropertyValue, SpaceId};
+use anyherd_core::{ObjectId, PropertyValue, SpaceId};
 
 use crate::state::AppState;
 
 use crate::update::{update, Msg};
 
-use anyterm_backend::HttpBackend;
+use anyherd_backend::HttpBackend;
 
 use crossterm::event::KeyCode;
 

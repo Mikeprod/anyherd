@@ -11,7 +11,7 @@ pub use keys::on_key;
 
 use std::path::PathBuf;
 
-use anyterm_move::log::Record;
+use anyherd_move::log::Record;
 
 use crate::state::{AppState, Load};
 use crate::update::Cmd;

@@ -8,7 +8,7 @@ use ratatui::{
     Frame,
 };
 
-use anyterm_core::plan::{Decision, Via};
+use anyherd_core::plan::{Decision, Via};
 
 use crate::review::{Review, Row};
 

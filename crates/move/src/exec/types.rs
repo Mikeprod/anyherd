@@ -1,11 +1,11 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use anyterm_backend::BackendError;
+use anyherd_backend::BackendError;
 
-use anyterm_core::mention::Mention;
+use anyherd_core::mention::Mention;
 
-use anyterm_core::{ObjectId, PropertyValue};
+use anyherd_core::{ObjectId, PropertyValue};
 
 use thiserror::Error;
 
@@ -189,7 +189,7 @@ pub enum ExecError {
     #[error(transparent)]
     Backend(#[from] BackendError),
     #[error(transparent)]
-    Planner(#[from] anyterm_core::plan::PlanError),
+    Planner(#[from] anyherd_core::plan::PlanError),
     /// A read failed for one object while the move checked or copied it. The error keeps
     /// the object, so a notice can name it.
     #[error("{object}: {error}")]

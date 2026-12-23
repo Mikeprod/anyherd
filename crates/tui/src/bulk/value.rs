@@ -2,7 +2,7 @@ use super::*;
 
 use crate::update::ObjectFailure;
 
-use anyterm_core::{
+use anyherd_core::{
     plan_set, type_properties, value_for_format, writable_properties, ObjectId, Property,
     PropertyValue, SpaceId,
 };

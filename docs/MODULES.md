@@ -7,15 +7,15 @@ Line counts are approximate and show the size of each file, so a large file is e
 ## Crate layout and dependency direction
 
 ```
-bin/anyterm  ->  cli  ->  move  ->  backend  ->  core
-bin/anyterm  ->  tui  ->  move  ->  backend  ->  core
+bin/anyherd  ->  cli  ->  move  ->  backend  ->  core
+bin/anyherd  ->  tui  ->  move  ->  backend  ->  core
 ```
 
 `cli` (`crates/cli`) is the command-line library. It never depends on `tui` (ADR-0035).
 
 A crate may only depend on crates to its right. `core` has no IO and no backend types. `tui` is pure except in `runtime`.
 
-Each crate root is `lib.rs`, except `bin/anyterm`, whose root is `main.rs`. A file such as `copy_flow.rs` that has its children in a `copy_flow/` directory is a module root: its children are listed under it.
+Each crate root is `lib.rs`, except `bin/anyherd`, whose root is `main.rs`. A file such as `copy_flow.rs` that has its children in a `copy_flow/` directory is a module root: its children are listed under it.
 
 ## Where to start
 
@@ -99,7 +99,7 @@ The only crate that talks to the Anytype HTTP API.
 | `test_server.rs` | A tiny HTTP server for tests. It checks the exact requests made. |
 | `tests.rs` | Backend-level tests. |
 | `crates/backend/tests/common/mod.rs` | Helper shared by the live tests: `skip_unless_set`, which skips a test whose variables are unset. |
-| `crates/backend/tests/live*.rs` | Live, ignored tests. Need a running Anytype and `ANYTERM_TEST_SPACE`. |
+| `crates/backend/tests/live*.rs` | Live, ignored tests. Need a running Anytype and `ANYHERD_TEST_SPACE`. |
 | `http/tests/` | Tests for the HTTP calls, one file per kind of call. |
 | `*/tests.rs` | Test roots: one per module that has tests. |
 
@@ -139,7 +139,7 @@ Plans the input for, copies, and logs a move. Depends on `backend` and `core`.
 | `log.rs` | The move log: record format, file names, readers. |
 | `backup.rs` | The backup taken before a move: format, file bytes, read-back check, and the async `write` that downloads file bytes. |
 | `backup/tests.rs` | Backup format, read-back failure and file size tests. |
-| `copy_run.rs` | Runs the copy of a move: reads the sources, takes the backup, writes the move log and copies the objects. Used by the TUI and `anyterm move`. Holds the error text of a copy (`exec_text`) and `ObjectNames`. |
+| `copy_run.rs` | Runs the copy of a move: reads the sources, takes the backup, writes the move log and copies the objects. Used by the TUI and `anyherd move`. Holds the error text of a copy (`exec_text`) and `ObjectNames`. |
 | `copy_run.rs` tests (`discard_tests`, `name_tests`) | Tests for the copy run's error text and for removing a refused run's log. In the same file. |
 | `crates/move/tests/common/mod.rs` | Live test helpers: `Sweep` (cleanup of scratch objects), `require_env`, `live_env`, `live_backend`. |
 | `crates/move/tests/live_*.rs` | Live, ignored move tests. |
@@ -203,7 +203,7 @@ Terminal UI. `update` and `render` are pure. Side effects are `Cmd`s, and their 
 | `bulk/rows.rs` | Rows shown in the bulk pickers. |
 | `bin_flow.rs` | Restore (`R`) and permanent delete (`D`) of Bin objects: the preview, the typed count, the reports. Pure. |
 | `bin_flow/perform.rs` | The backend calls: restore, and the delete loop behind the backup gate. |
-| `bin_flow/backup.rs` | `backup_before_delete`, the gate every permanent delete passes. Calls `anyterm_move::backup::write_bin`. |
+| `bin_flow/backup.rs` | `backup_before_delete`, the gate every permanent delete passes. Calls `anyherd_move::backup::write_bin`. |
 | `bin_flow/restore_log.rs` | The restore log: one `<started>-<space>-restore.jsonl` per restore, in the moves folder, written before the first restore call. |
 | `bin_flow/tests/` | Bin restore and delete tests, with a fake backend. |
 | `render/bin_view.rs` | The restore and delete preview. |
@@ -244,12 +244,12 @@ Terminal UI. `update` and `render` are pure. Side effects are `Cmd`s, and their 
 | `runtime/live_tests/permanent_live.rs` | Live, ignored: the move with `SourceAction::Permanent` (backup, copy, originals deleted for good) in the scratch spaces. |
 | `runtime/live_tests/bin_actions_live.rs` | Live, ignored: Bin restore (`R`) and permanent delete (`D`) of a probe the test archives itself. |
 
-## Binary (`bin/anyterm`)
+## Binary (`bin/anyherd`)
 
 | Module | Purpose |
 |---|---|
 | `main.rs` | Entry point and command-line parsing. Wires the command-line library (`crates/cli`) and the TUI together: it converts the opened profiles into the TUI's type. |
-| `bin/anyterm/tests/live_cli.rs` | Live tests (`#[ignore]`) that run the compiled binary against `ANYTERM_TEST_SPACE`: `list` and `move --dry-run`. Writes nothing. |
+| `bin/anyherd/tests/live_cli.rs` | Live tests (`#[ignore]`) that run the compiled binary against `ANYHERD_TEST_SPACE`: `list` and `move --dry-run`. Writes nothing. |
 
 ## CLI (`crates/cli`)
 
@@ -257,21 +257,21 @@ Terminal UI. `update` and `render` are pure. Side effects are `Cmd`s, and their 
 |---|---|
 | `lib.rs` | Module root: `config`, `list`, `move_cmd`, `profile_edit`, `profiles`, `setup`. |
 | `config.rs` | `config.toml`: `[backend]` (the profile `default`) and `[profiles.<name>]` tables. `select` picks the profile for `--profile`. |
-| `list.rs` | `anyterm list`: prints matching objects across spaces. |
+| `list.rs` | `anyherd list`: prints matching objects across spaces. |
 | `list/tests.rs` | Tests for `list`. |
-| `move_cmd.rs` | `anyterm move`: the entry points (`run`, `execute`) and the confirmation and copy output. The run is `anyterm_move::copy_run::copy_objects`, the same as the TUI's. |
+| `move_cmd.rs` | `anyherd move`: the entry points (`run`, `execute`) and the confirmation and copy output. The run is `anyherd_move::copy_run::copy_objects`, the same as the TUI's. |
 | `move_cmd/plan.rs` | Plans the command's move: ids, spaces, the reads, held-out objects and duplicates. |
 | `move_cmd/schema.rs` | Step 0 for the types the move copies, as the command line reports it. |
 | `move_cmd/report.rs` | The dry run as text: the verdict, blockers, tables and notes. |
 | `move_cmd/tests.rs` | Tests for `move_cmd`: space resolution, the dry-run refusal and the report text. |
-| `move_cmd/ids.rs` | Parses `--ids-file` lines (plain ids or `anyterm list` rows) and keeps the source space's ids. Pure. |
+| `move_cmd/ids.rs` | Parses `--ids-file` lines (plain ids or `anyherd list` rows) and keeps the source space's ids. Pure. |
 | `move_cmd/ids/tests.rs` | Tests for the ids-file parser: line forms, comments, source-space selection, duplicates. |
 | `setup.rs` | First-run pairing and key storage. |
 | `setup/pairing.rs` | Pairing code prompt and validation. |
-| `setup/key_file.rs` | Reads and writes a profile's key file. `ANYTERM_API_KEY` applies only to the default profile. |
+| `setup/key_file.rs` | Reads and writes a profile's key file. `ANYHERD_API_KEY` applies only to the default profile. |
 | `setup/tests.rs` | Tests for setup. |
 | `profile_edit.rs` | Text edits to config.toml for `profile add`, `default` and `remove` (`toml_edit`). Pure: text in, text out, checked with the app's own validation before it is returned. |
-| `profiles.rs` | Opens a backend for every profile at start (the active one pairs; the others load a saved key only), as `OpenedProfile`. Also `rows` and `format_list` for `anyterm profile list`, which reads files only. |
+| `profiles.rs` | Opens a backend for every profile at start (the active one pairs; the others load a saved key only), as `OpenedProfile`. Also `rows` and `format_list` for `anyherd profile list`, which reads files only. |
 
 ## Finding things quickly
 
@@ -279,5 +279,5 @@ Terminal UI. `update` and `render` are pure. Side effects are `Cmd`s, and their 
 - **Where is a test?** Tests sit next to the module they test. The test name is the module path plus the name, so `bulk::tests::choose_tests::...` is in `crates/tui/src/bulk/tests/choose_tests.rs`.
 - **Where is a snapshot?** `crates/tui/src/render/tests/snapshots/`. The file name follows the test's module path.
 - **Where is a message handled?** The `Msg` variant is in `update/msg.rs`. Its handler is in `update.rs` or the matching `update/*.rs`.
-- **Which tests are live?** Those marked `#[ignore]`. They are in `crates/backend/tests/`, `crates/move/tests/`, `crates/tui/src/runtime/live_tests/` and `bin/anyterm/tests/`. Do not run them without a request (CLAUDE.md).
+- **Which tests are live?** Those marked `#[ignore]`. They are in `crates/backend/tests/`, `crates/move/tests/`, `crates/tui/src/runtime/live_tests/` and `bin/anyherd/tests/`. Do not run them without a request (CLAUDE.md).
 - **Why is a file split this way?** The large files were split by subject, and each module root names its children. Read the root file first: it lists what is in the directory.

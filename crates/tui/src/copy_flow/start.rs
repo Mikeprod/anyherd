@@ -1,10 +1,10 @@
 use super::*;
 
-use anyterm_core::plan::hold_out;
+use anyherd_core::plan::hold_out;
 
 use std::collections::BTreeMap;
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
 use super::screen::TargetChecks;
 
@@ -75,7 +75,7 @@ pub fn open(state: &mut AppState, held: &[Held]) -> Vec<Cmd> {
 /// The Bin objects the plan drops, and the references from moved objects to them, by name.
 fn bin_lists(
     review: &crate::review::Review,
-    plan: &anyterm_core::plan::Plan,
+    plan: &anyherd_core::plan::Plan,
     name_of: impl Fn(&ObjectId) -> String,
 ) -> (Vec<String>, Vec<BinReference>) {
     let bin_names = plan.in_bin.iter().map(&name_of).collect();

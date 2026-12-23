@@ -22,7 +22,7 @@ Check each fact in `docs/user/*.md` and `README.md` against its source, not agai
    handlers (`crates/tui/src/*/keys.rs`, `crates/tui/src/update*`). Flag a documented key
    the code does not handle, and a handled key that no user doc mentions where the
    feature is documented.
-2. **CLI flags.** Take the flags from the clap definitions in `bin/anyterm/src/main.rs`
+2. **CLI flags.** Take the flags from the clap definitions in `bin/anyherd/src/main.rs`
    and the subcommand modules. Flag a documented flag that does not exist, and a flag that
    exists but is undocumented in `docs/user/cli.md`.
 3. **Config keys.** Take the keys from the config reader (grep for the config struct and
@@ -44,7 +44,7 @@ Check each fact in `docs/user/*.md` and `README.md` against its source, not agai
 - Bash is for `git status`, `git diff`, `git log`, `git show`, and
   `python -I scripts/check_links.py`. Do not run the binary and do not run `cargo`. Read
   the clap definitions instead.
-- Never call Anytype, never read `ANYTERM_API_KEY` or the key file.
+- Never call Anytype, never read `ANYHERD_API_KEY` or the key file.
 - Do not add a feature to a doc or remove one. Report the difference and stop there.
 
 ## Report

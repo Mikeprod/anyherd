@@ -1,5 +1,5 @@
-use anyterm_backend::ObjectPage;
-use anyterm_core::{ObjectId, ObjectSummary, ObjectType, Property, PropertyValue, Space, SpaceId};
+use anyherd_backend::ObjectPage;
+use anyherd_core::{ObjectId, ObjectSummary, ObjectType, Property, PropertyValue, Space, SpaceId};
 
 use crossterm::event::KeyEvent;
 
@@ -9,15 +9,15 @@ use crate::schema_flow::TypeSteps;
 
 use crate::state::Detail;
 
-use anyterm_core::plan::Plan;
+use anyherd_core::plan::Plan;
 
-use anyterm_core::schema::SchemaStep;
+use anyherd_core::schema::SchemaStep;
 
-use anyterm_move::SourceAction;
+use anyherd_move::SourceAction;
 
-use anyterm_move::log::Record;
+use anyherd_move::log::Record;
 
-use anyterm_move::Report;
+use anyherd_move::Report;
 
 use crate::log_flow::LogEntry;
 
@@ -114,11 +114,11 @@ pub enum Msg {
     /// The nodes of a move's objects, read in `space`. Stale replies are ignored.
     MoveNodesLoaded {
         space: SpaceId,
-        result: Result<Vec<anyterm_core::plan::Node>, ObjectFailure>,
+        result: Result<Vec<anyherd_core::plan::Node>, ObjectFailure>,
         /// The objects of the reply that are in the Bin.
         archived: Vec<ObjectId>,
         /// Each object's targets that it names only as a body mention.
-        links: Vec<(ObjectId, Vec<(ObjectId, anyterm_core::plan::Via)>)>,
+        links: Vec<(ObjectId, Vec<(ObjectId, anyherd_core::plan::Via)>)>,
         /// The asked objects the source space answered 404 for.
         missing: Vec<ObjectId>,
         /// The asked objects the source space answered 410 for: deleted for good.
@@ -242,7 +242,7 @@ pub enum Cmd {
         ids: Vec<ObjectId>,
     },
     /// For each template in `source`, asks whether `target` has an identical one
-    /// (`anyterm_move::identical_template`). Reads only. For the move setup.
+    /// (`anyherd_move::identical_template`). Reads only. For the move setup.
     MatchTemplates {
         source: SpaceId,
         target: SpaceId,
@@ -276,7 +276,7 @@ pub enum Cmd {
         roots: Vec<ObjectId>,
         confirmed: Vec<ObjectId>,
         /// The answers to the default templates that would replace the target's.
-        defaults: Vec<anyterm_move::DefaultDecision>,
+        defaults: Vec<anyherd_move::DefaultDecision>,
         action: SourceAction,
         names: ObjectNames,
     },

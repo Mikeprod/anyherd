@@ -1,6 +1,6 @@
 //! Live copies of a file, a collection and a query from the source scratch space to
 //! the target scratch space (DESIGN.md section 7, steps 3, 5 and 6). Ignored by
-//! default. Writes only to `ANYTERM_TEST_SPACE` and `ANYTERM_TARGET_SPACE`, and every
+//! default. Writes only to `ANYHERD_TEST_SPACE` and `ANYHERD_TARGET_SPACE`, and every
 //! object made here carries a marker name, so the sweep removes it at the end.
 
 mod common;
@@ -9,9 +9,9 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyterm_backend::{Backend, HttpBackend};
-use anyterm_core::{ObjectId, PropertyValue, SpaceId};
-use anyterm_move::{exec, input, FileLog, Record};
+use anyherd_backend::{Backend, HttpBackend};
+use anyherd_core::{ObjectId, PropertyValue, SpaceId};
+use anyherd_move::{exec, input, FileLog, Record};
 use common::{live_backend, Sweep, TestResult};
 use serde_json::json;
 
@@ -23,13 +23,13 @@ fn stamp() -> Result<u64, Failure> {
 
 fn log_path(kind: &str, stamp: u64) -> PathBuf {
     std::env::temp_dir()
-        .join(format!("anyterm-live-{kind}-{stamp}"))
+        .join(format!("anyherd-live-{kind}-{stamp}"))
         .join("move.jsonl")
 }
 
 /// The records of a move log.
 fn records_in(path: &Path) -> Result<Vec<Record>, Failure> {
-    Ok(anyterm_move::parse(&std::fs::read_to_string(path)?)?)
+    Ok(anyherd_move::parse(&std::fs::read_to_string(path)?)?)
 }
 
 /// The new id of each copy the log records, by the source id it came from.
@@ -61,9 +61,9 @@ async fn create_task(
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_file_is_copied_with_the_same_bytes() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -96,9 +96,9 @@ async fn a_file_is_copied_with_the_same_bytes() -> TestResult {
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_collection_is_copied_with_its_items_in_their_order() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;
@@ -147,9 +147,9 @@ async fn a_collection_is_copied_with_its_items_in_their_order() -> TestResult {
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_query_is_copied_with_its_type_and_filters() -> TestResult {
-    if common::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if common::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (source, target, backend) = live_backend()?;

@@ -1,6 +1,6 @@
 name: Build
 
-# Builds the anyterm binaries for every release target. release.yml and nightly.yml call it;
+# Builds the anyherd binaries for every release target. release.yml and nightly.yml call it;
 # it does not publish anything itself.
 
 on:
@@ -53,15 +53,15 @@ jobs:
           key: ${{ matrix.target }}
       - name: Build release binary
         shell: bash
-        run: cargo build --release --locked -p anyterm --target "$TARGET"
+        run: cargo build --release --locked -p anyherd --target "$TARGET"
 
       - name: Package (Unix)
         if: runner.os != 'Windows'
         shell: bash
         run: |
-          name="anyterm-${VERSION}-${TARGET}"
+          name="anyherd-${VERSION}-${TARGET}"
           mkdir -p dist/"$name"
-          cp "target/${TARGET}/release/anyterm" README.md dist/"$name"/
+          cp "target/${TARGET}/release/anyherd" README.md dist/"$name"/
           tar -czf dist/"$name".tar.gz -C dist "$name"
           rm -rf dist/"$name"
 
@@ -69,14 +69,14 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $name = "anyterm-$env:VERSION-$env:TARGET"
+          $name = "anyherd-$env:VERSION-$env:TARGET"
           New-Item -ItemType Directory -Force -Path "dist/$name" | Out-Null
-          Copy-Item "target/$env:TARGET/release/anyterm.exe", "README.md" -Destination "dist/$name"
+          Copy-Item "target/$env:TARGET/release/anyherd.exe", "README.md" -Destination "dist/$name"
           Compress-Archive -Path "dist/$name" -DestinationPath "dist/$name.zip"
           Remove-Item -Recurse -Force "dist/$name"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: anyterm-${{ matrix.target }}
+          name: anyherd-${{ matrix.target }}
           path: dist/*
           if-no-files-found: error

@@ -2,19 +2,19 @@ use super::*;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use anyterm_backend::{Backend, BackendError};
+use anyherd_backend::{Backend, BackendError};
 
-use anyterm_core::mention::Mention;
+use anyherd_core::mention::Mention;
 
-use anyterm_core::{ObjectId, PropertyValue, SpaceId};
+use anyherd_core::{ObjectId, PropertyValue, SpaceId};
 
-use anyterm_backend::Result;
+use anyherd_backend::Result;
 
-use anyterm_core::plan::Node;
+use anyherd_core::plan::Node;
 
-use anyterm_core::schema::PropertyDef;
+use anyherd_core::schema::PropertyDef;
 
-use anyterm_core::{ObjectSummary, ObjectType, Property, Space};
+use anyherd_core::{ObjectSummary, ObjectType, Property, Space};
 
 impl Backend for Fake {
     async fn spaces(&self) -> Result<Vec<Space>> {
@@ -182,7 +182,7 @@ impl Backend for Fake {
             .collect();
         if let Some(body) = state.bodies.get(id) {
             node.refs.extend(
-                anyterm_core::mention::parse(body)
+                anyherd_core::mention::parse(body)
                     .into_iter()
                     .map(|m| m.object),
             );
@@ -201,7 +201,7 @@ impl Backend for Fake {
         Ok(state
             .bodies
             .get(id)
-            .map(|body| anyterm_core::mention::parse(body))
+            .map(|body| anyherd_core::mention::parse(body))
             .unwrap_or_default())
     }
     async fn object_property_refs(
@@ -245,7 +245,7 @@ impl Backend for Fake {
         _space: &SpaceId,
         _key: &str,
         _name: &str,
-        _properties: &[anyterm_core::schema::PropertyDef],
+        _properties: &[anyherd_core::schema::PropertyDef],
         _plural_name: Option<&str>,
     ) -> Result<()> {
         Err(unused())
@@ -330,7 +330,7 @@ impl Backend for Fake {
         &self,
         _space: &SpaceId,
         id: &ObjectId,
-    ) -> Result<anyterm_backend::TemplateDocument> {
+    ) -> Result<anyherd_backend::TemplateDocument> {
         let (template_for, blocks) = self
             .state
             .lock()
@@ -339,7 +339,7 @@ impl Backend for Fake {
             .get(id)
             .cloned()
             .ok_or_else(unused)?;
-        Ok(anyterm_backend::TemplateDocument {
+        Ok(anyherd_backend::TemplateDocument {
             template_for,
             blocks,
         })
@@ -388,7 +388,7 @@ impl Backend for Fake {
         &self,
         _space: &SpaceId,
         id: &ObjectId,
-    ) -> Result<BTreeMap<ObjectId, anyterm_core::body_link::LinkStyle>> {
+    ) -> Result<BTreeMap<ObjectId, anyherd_core::body_link::LinkStyle>> {
         let state = self.state.lock().unwrap();
         Ok(state.link_styles.get(id).cloned().unwrap_or_default())
     }
@@ -398,7 +398,7 @@ impl Backend for Fake {
         id: &ObjectId,
         token: &str,
         target: &ObjectId,
-        style: &anyterm_core::body_link::LinkStyle,
+        style: &anyherd_core::body_link::LinkStyle,
     ) -> Result<()> {
         let mut state = self.state.lock().unwrap();
         let placed = state

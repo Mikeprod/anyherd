@@ -1,6 +1,6 @@
 use super::*;
 
-use anyterm_core::mention;
+use anyherd_core::mention;
 
 fn text_block(kind: &str, text: &str) -> serde_json::Value {
     serde_json::json!({ "type": kind, "text": text })
@@ -43,8 +43,8 @@ fn a_link_to_a_moved_or_kept_object_becomes_its_placeholder_paragraph() {
         blocks,
         vec![
             text_block("paragraph", "Before"),
-            text_block("paragraph", "ANYTERM-BODY-LINK-0"),
-            text_block("paragraph", "ANYTERM-BODY-LINK-1"),
+            text_block("paragraph", "ANYHERD-BODY-LINK-0"),
+            text_block("paragraph", "ANYHERD-BODY-LINK-1"),
         ]
     );
 }

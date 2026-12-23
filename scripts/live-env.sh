@@ -9,11 +9,11 @@
 # Sourced, not executed, so the variables stay in your shell. A failure prints a
 # message and returns without closing the shell. Needs python3 ($PYTHON overrides it).
 
-# Reads the optional .env.live (or $ANYTERM_ENV_FILE): NAME=value lines, ANYTERM_*
+# Reads the optional .env.live (or $ANYHERD_ENV_FILE): NAME=value lines, ANYHERD_*
 # names only. A variable already set in the shell wins, except the two space ids, which
 # the probe sets. The key is refused here.
-_anyterm_load_env_file() {
-    local file="${ANYTERM_ENV_FILE:-.env.live}" line name
+_anyherd_load_env_file() {
+    local file="${ANYHERD_ENV_FILE:-.env.live}" line name
     [ -f "$file" ] || return 0
     while IFS= read -r line || [ -n "$line" ]; do
         line="${line%$'\r'}"
@@ -22,10 +22,10 @@ _anyterm_load_env_file() {
         name="${line%%=*}"
         name="${name//[[:space:]]/}"
         case "$name" in
-            ANYTERM_API_KEY)
-                echo "$file: the key is not read from a file here. Use the key file (ANYTERM_KEY_FILE)." >&2
+            ANYHERD_API_KEY)
+                echo "$file: the key is not read from a file here. Use the key file (ANYHERD_KEY_FILE)." >&2
                 return 1 ;;
-            ANYTERM_*) ;;
+            ANYHERD_*) ;;
             *) continue ;;
         esac
         if ! printenv "$name" >/dev/null 2>&1; then
@@ -34,16 +34,16 @@ _anyterm_load_env_file() {
     done < "$file"
 }
 
-_anyterm_live_env() {
+_anyherd_live_env() {
     local python="${PYTHON:-python3}"
 
-    _anyterm_load_env_file || return 1
-    export ANYTERM_URL="${ANYTERM_URL:-http://127.0.0.1:31009}"
+    _anyherd_load_env_file || return 1
+    export ANYHERD_URL="${ANYHERD_URL:-http://127.0.0.1:31009}"
 
-    local key_path="${ANYTERM_KEY_FILE:-$HOME/.config/anyterm/key}"
-    if [ -z "${ANYTERM_API_KEY:-}" ] && [ -f "$key_path" ]; then
-        ANYTERM_API_KEY="$(tr -d ' \t\r\n' < "$key_path")"
-        export ANYTERM_API_KEY
+    local key_path="${ANYHERD_KEY_FILE:-$HOME/.config/anyherd/key}"
+    if [ -z "${ANYHERD_API_KEY:-}" ] && [ -f "$key_path" ]; then
+        ANYHERD_API_KEY="$(tr -d ' \t\r\n' < "$key_path")"
+        export ANYHERD_API_KEY
     fi
 
     if [ ! -f scripts/probe_anytype.py ]; then
@@ -58,21 +58,21 @@ _anyterm_live_env() {
     while IFS='=' read -r name value; do
         value="${value%$'\r'}"
         case "$name" in
-            ANYTERM_URL) export ANYTERM_URL="$value" ;;
-            ANYTERM_TEST_SPACE) export ANYTERM_TEST_SPACE="$value" ;;
-            ANYTERM_TARGET_SPACE) export ANYTERM_TARGET_SPACE="$value" ;;
+            ANYHERD_URL) export ANYHERD_URL="$value" ;;
+            ANYHERD_TEST_SPACE) export ANYHERD_TEST_SPACE="$value" ;;
+            ANYHERD_TARGET_SPACE) export ANYHERD_TARGET_SPACE="$value" ;;
         esac
     done <<< "$probe_output"
 
-    echo "live env: source=$ANYTERM_TEST_SPACE target=$ANYTERM_TARGET_SPACE url=$ANYTERM_URL. key loaded, not shown."
+    echo "live env: source=$ANYHERD_TEST_SPACE target=$ANYHERD_TARGET_SPACE url=$ANYHERD_URL. key loaded, not shown."
 }
 
-_anyterm_live_env
-_anyterm_status=$?
-unset -f _anyterm_live_env _anyterm_load_env_file
+_anyherd_live_env
+_anyherd_status=$?
+unset -f _anyherd_live_env _anyherd_load_env_file
 
 if (return 0 2>/dev/null); then
-    return "$_anyterm_status"
+    return "$_anyherd_status"
 fi
 echo "Source this file so the variables stay in your shell: . ./scripts/live-env.sh" >&2
-exit "$(( _anyterm_status ? _anyterm_status : 1 ))"
+exit "$(( _anyherd_status ? _anyherd_status : 1 ))"

@@ -5,8 +5,8 @@
 
 use std::path::{Path, PathBuf};
 
+use anyherd_backend::HttpBackend;
 use anyhow::{bail, Context, Result};
-use anyterm_backend::HttpBackend;
 
 use crate::config::{self, Config, Selected};
 use crate::profile_edit;
@@ -48,7 +48,7 @@ pub async fn open_all(
 }
 
 /// The HTTP backend of `selected`, with `key`.
-pub fn open(selected: &Selected, key: &anyterm_backend::ApiKey) -> Result<HttpBackend> {
+pub fn open(selected: &Selected, key: &anyherd_backend::ApiKey) -> Result<HttpBackend> {
     Ok(HttpBackend::new(
         &selected.backend.url,
         &selected.backend.api_version,
@@ -139,14 +139,14 @@ fn write_text(path: &Path, text: &str) -> Result<()> {
     std::fs::write(path, text).with_context(|| format!("cannot write {}", path.display()))
 }
 
-/// `anyterm profile add`: writes the new table, then pairs it unless `pair` is false.
+/// `anyherd profile add`: writes the new table, then pairs it unless `pair` is false.
 /// The table is kept even if pairing fails, and the message says how to pair again.
 pub async fn add(path: &Path, new: &profile_edit::NewProfile, pair: bool) -> Result<()> {
     let updated = profile_edit::add(&read_text(path)?, new)?;
     write_text(path, &updated)?;
     println!("Added profile {} to {}.", new.name, path.display());
     if !pair {
-        println!("Pair it with: anyterm --profile {} auth", new.name);
+        println!("Pair it with: anyherd --profile {} auth", new.name);
         return Ok(());
     }
     let config = config::parse(&updated)?;
@@ -154,7 +154,7 @@ pub async fn add(path: &Path, new: &profile_edit::NewProfile, pair: bool) -> Res
     if let Err(error) = setup::pair_and_save(&selected).await {
         println!("Pairing did not finish: {error:#}");
         println!(
-            "The profile is kept. Pair it with: anyterm --profile {} auth",
+            "The profile is kept. Pair it with: anyherd --profile {} auth",
             new.name
         );
     }
@@ -168,7 +168,7 @@ pub fn set_default(path: &Path, name: &str) -> Result<()> {
     Ok(())
 }
 
-/// `anyterm profile prod`: sets or clears the `prod` flag of an existing profile.
+/// `anyherd profile prod`: sets or clears the `prod` flag of an existing profile.
 pub fn set_prod(path: &Path, name: &str, prod: bool) -> Result<()> {
     let updated = profile_edit::set_prod(&read_text(path)?, name, prod)?;
     write_text(path, &updated)?;
@@ -180,7 +180,7 @@ pub fn set_prod(path: &Path, name: &str, prod: bool) -> Result<()> {
     Ok(())
 }
 
-/// `anyterm profile remove`. The key file stays unless `delete_key` is set, and is
+/// `anyherd profile remove`. The key file stays unless `delete_key` is set, and is
 /// named in the message either way.
 pub fn remove(path: &Path, name: &str, delete_key: bool) -> Result<()> {
     let old = read_text(path)?;
@@ -257,7 +257,7 @@ mod orphan_tests {
     #[test]
     fn an_orphan_key_is_looked_up_as_the_default_key_file() {
         let path = orphan_key_path("old", Some("/xdg"), None).unwrap();
-        assert_eq!(path, PathBuf::from("/xdg/anyterm/key_old"));
+        assert_eq!(path, PathBuf::from("/xdg/anyherd/key_old"));
     }
 
     #[test]
@@ -279,7 +279,7 @@ fn column_width<'a>(values: impl Iterator<Item = &'a str>, heading: &str) -> usi
 fn key_text(key: &KeyState, name: &str) -> String {
     match key {
         KeyState::Saved => "saved".to_owned(),
-        KeyState::Missing => format!("missing (run anyterm --profile {name} auth)"),
+        KeyState::Missing => format!("missing (run anyherd --profile {name} auth)"),
         KeyState::Unreadable(reason) => format!("unreadable: {reason}"),
     }
 }
@@ -326,7 +326,7 @@ mod tests {
         assert!(lines[1].ends_with("saved"), "{text}");
         assert!(lines[2].starts_with("  test"), "{text}");
         assert!(
-            lines[2].contains("missing (run anyterm --profile test auth)"),
+            lines[2].contains("missing (run anyherd --profile test auth)"),
             "{text}"
         );
         assert!(

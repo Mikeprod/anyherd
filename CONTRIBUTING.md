@@ -1,4 +1,4 @@
-# Contributing to anyterm
+# Contributing to anyherd
 
 Thanks for helping. This guide covers what a pull request needs. The design is in [`docs/DESIGN.md`](docs/DESIGN.md), and [`docs/MODULES.md`](docs/MODULES.md) shows where code lives.
 
@@ -33,7 +33,7 @@ If you change how the UI looks, run `cargo insta review` and commit the updated 
 
 ## Changelog
 
-Any change a user would notice gets an entry under `## [Unreleased]` in [`CHANGELOG.md`](CHANGELOG.md), in the same pull request. Write it for a user of anyterm. Docs-only, CI-only and internal refactors do not need one.
+Any change a user would notice gets an entry under `## [Unreleased]` in [`CHANGELOG.md`](CHANGELOG.md), in the same pull request. Write it for a user of anyherd. Docs-only, CI-only and internal refactors do not need one.
 
 CI fails a pull request that does not change `CHANGELOG.md`. Add the `no-changelog` label if the change does not need an entry.
 
@@ -62,7 +62,7 @@ python3 -I scripts/check_commit_messages.py main..HEAD
 
 ## Developer Certificate of Origin (DCO)
 
-anyterm uses the [Developer Certificate of Origin](https://developercertificate.org/) instead of a contributor licence agreement. By signing off, you certify that you wrote the change or have the right to submit it under the project's MIT licence.
+anyherd uses the [Developer Certificate of Origin](https://developercertificate.org/) instead of a contributor licence agreement. By signing off, you certify that you wrote the change or have the right to submit it under the project's MIT licence.
 
 Add the sign-off with `-s`:
 
@@ -74,7 +74,7 @@ This adds a line `Signed-off-by: Your Name <you@example.com>` to the commit mess
 
 ## Licence
 
-anyterm is released under the [MIT licence](LICENSE). Contributions are accepted under the same licence.
+anyherd is released under the [MIT licence](LICENSE). Contributions are accepted under the same licence.
 
 ## Security issues
 

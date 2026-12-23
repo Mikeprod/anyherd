@@ -1,7 +1,7 @@
 use super::{multipart_file, read_bytes, read_json, Access, HttpBackend, FILE_BOUNDARY};
 
 use crate::error::{BackendError, Result};
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 use serde_json::Value;
 impl HttpBackend {
     /// `GET .../files/{id}/content`. The file object's id is the file id here, as the

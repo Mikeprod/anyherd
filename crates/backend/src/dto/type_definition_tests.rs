@@ -2,7 +2,7 @@ use super::*;
 
 use serde_json::Value;
 
-use anyterm_core::schema::PropertyDef;
+use anyherd_core::schema::PropertyDef;
 
 /// The `task` type of the scratch space, saved from a live read (docs/fixtures/types).
 const TASK_TYPE: &str = include_str!("../../../../docs/fixtures/types/scratch-task-type.json");

@@ -1,29 +1,29 @@
 use super::*;
 
-use anyterm_backend::Backend;
+use anyherd_backend::Backend;
 
-use anyterm_core::SpaceId;
+use anyherd_core::SpaceId;
 
-use anyterm_backend::{ApiKey, HttpBackend};
+use anyherd_backend::{ApiKey, HttpBackend};
 
 use super::load_detail;
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 pub(super) async fn the_preview_finds_a_mention_in_another_opened_space() {
     if super::helpers::skip_unless_set(&[
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_TARGET_SPACE",
-        "ANYTERM_API_KEY",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_TARGET_SPACE",
+        "ANYHERD_API_KEY",
     ]) {
         return;
     }
     let [source, target, key] = require_env([
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_TARGET_SPACE",
-        "ANYTERM_API_KEY",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_TARGET_SPACE",
+        "ANYHERD_API_KEY",
     ]);
-    let url = std::env::var("ANYTERM_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
+    let url = std::env::var("ANYHERD_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
     let backend = HttpBackend::new(&url, VERSION, &ApiKey::new(key.clone()).unwrap()).unwrap();
     let (source_id, target_id) = (SpaceId::new(source.clone()), SpaceId::new(target.clone()));
     let stamp = std::time::SystemTime::now()
@@ -46,7 +46,7 @@ pub(super) async fn the_preview_finds_a_mention_in_another_opened_space() {
             &target_id,
             "task",
             &format!("mention-live-{stamp}-holder"),
-            &anyterm_core::mention::markup(&far, "Far object"),
+            &anyherd_core::mention::markup(&far, "Far object"),
             &std::collections::BTreeMap::new(),
         )
         .await
@@ -71,7 +71,7 @@ pub(super) async fn the_preview_finds_a_mention_in_another_opened_space() {
 
 /// The name of the source scratch space, as `scripts/probe_anytype.py` finds it.
 fn source_space_name() -> String {
-    std::env::var("ANYTERM_TEST_SPACE_NAME").unwrap_or_else(|_| "anyterm-test-source".into())
+    std::env::var("ANYHERD_TEST_SPACE_NAME").unwrap_or_else(|_| "anyherd-test-source".into())
 }
 
 /// The far object is named in the preview only when its space is opened, and the
@@ -105,13 +105,13 @@ fn check_mention_preview(
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE; needs a running Anytype"]
 pub(super) async fn the_preview_names_links_and_backlinks() {
-    if super::helpers::skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if super::helpers::skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return;
     }
-    let [space, key] = require_env(["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]);
-    let url = std::env::var("ANYTERM_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
+    let [space, key] = require_env(["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]);
+    let url = std::env::var("ANYHERD_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
     let client = reqwest::Client::new();
     let backend = HttpBackend::new(&url, VERSION, &ApiKey::new(key.clone()).unwrap()).unwrap();
     let space_id = SpaceId::new(space.clone());

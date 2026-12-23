@@ -1,15 +1,15 @@
 //! Live property-write check against a running Anytype instance. It writes,
-//! but only inside the space named by `ANYTERM_TEST_SPACE` (CLAUDE.md rule 1).
+//! but only inside the space named by `ANYHERD_TEST_SPACE` (CLAUDE.md rule 1).
 //!
 //! Run only when asked:
-//!     cargo test -p anyterm-backend --test `live_write` -- --ignored --nocapture
+//!     cargo test -p anyherd-backend --test `live_write` -- --ignored --nocapture
 //!
-//! Needs `ANYTERM_API_KEY` and `ANYTERM_TEST_SPACE`. Without them the test is skipped if it is unset. It creates one probe object of type `task`, sets properties on it, reads them
+//! Needs `ANYHERD_API_KEY` and `ANYHERD_TEST_SPACE`. Without them the test is skipped if it is unset. It creates one probe object of type `task`, sets properties on it, reads them
 //! back, then archives and deletes it permanently, so nothing stays in the Bin.
 
 mod common;
-use anyterm_backend::{ApiKey, Backend, HttpBackend};
-use anyterm_core::{ObjectId, PropertyValue, SpaceId};
+use anyherd_backend::{ApiKey, Backend, HttpBackend};
+use anyherd_core::{ObjectId, PropertyValue, SpaceId};
 use common::skip_unless_set;
 use serde_json::{json, Value};
 
@@ -19,9 +19,9 @@ const VERSION: &str = "2025-11-08";
 
 /// Fails, naming the first variable that is unset.
 fn env_config() -> Result<(String, String, String), String> {
-    let space = required("ANYTERM_TEST_SPACE")?;
-    let key = required("ANYTERM_API_KEY")?;
-    let url = std::env::var("ANYTERM_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
+    let space = required("ANYHERD_TEST_SPACE")?;
+    let key = required("ANYHERD_API_KEY")?;
+    let url = std::env::var("ANYHERD_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
     Ok((url, space, key))
 }
 
@@ -38,7 +38,7 @@ async fn create_probe(
     space: &str,
     key: &str,
 ) -> Result<ObjectId, Box<dyn std::error::Error>> {
-    let body = json!({ "type": "task", "name": "anyterm m3 write probe", "template": "none" });
+    let body = json!({ "type": "task", "name": "anyherd m3 write probe", "template": "none" });
     let response: Value = client
         .post(format!("{url}/v2/spaces/{space}/objects"))
         .bearer_auth(key)
@@ -77,9 +77,9 @@ async fn archive(
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE; needs a running Anytype"]
 async fn property_writes_round_trip_in_the_scratch_space() -> TestResult {
-    if skip_unless_set(&["ANYTERM_TEST_SPACE", "ANYTERM_API_KEY"]) {
+    if skip_unless_set(&["ANYHERD_TEST_SPACE", "ANYHERD_API_KEY"]) {
         return Ok(());
     }
     let (url, space, key) = env_config()?;
@@ -177,7 +177,7 @@ async fn check_number(
     backend: &HttpBackend,
     space: &SpaceId,
     id: &ObjectId,
-    defs: &[anyterm_core::props::Property],
+    defs: &[anyherd_core::props::Property],
 ) -> Result<(), String> {
     let number = defs
         .iter()

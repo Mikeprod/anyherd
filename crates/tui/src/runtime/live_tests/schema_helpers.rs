@@ -1,12 +1,12 @@
 use super::*;
 
-use anyterm_backend::Backend;
+use anyherd_backend::Backend;
 
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_core::{ObjectId, SpaceId};
 
 use crate::state::AppState;
 
-use anyterm_backend::HttpBackend;
+use anyherd_backend::HttpBackend;
 
 use crossterm::event::KeyCode;
 
@@ -14,11 +14,11 @@ use crossterm::event::KeyCode;
 /// first variable that is unset.
 pub(super) fn schema_env() -> (String, String, SpaceId, SpaceId) {
     let [source, target, key] = require_env([
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_TARGET_SPACE",
-        "ANYTERM_API_KEY",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_TARGET_SPACE",
+        "ANYHERD_API_KEY",
     ]);
-    let url = std::env::var("ANYTERM_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
+    let url = std::env::var("ANYHERD_URL").unwrap_or_else(|_| "http://127.0.0.1:31009".into());
     (url, key, SpaceId::new(source), SpaceId::new(target))
 }
 
@@ -74,11 +74,11 @@ pub(super) async fn clean_schema(
 pub(super) fn copy_of(log: &str, old: &ObjectId) -> Result<ObjectId, String> {
     let text = std::fs::read_to_string(log).map_err(|error| format!("read the log: {error}"))?;
     let records =
-        anyterm_move::log::parse(&text).map_err(|error| format!("parse the log: {error}"))?;
+        anyherd_move::log::parse(&text).map_err(|error| format!("parse the log: {error}"))?;
     records
         .iter()
         .find_map(|record| match record {
-            anyterm_move::log::Record::Copy { old: from, new } if from == old.as_str() => {
+            anyherd_move::log::Record::Copy { old: from, new } if from == old.as_str() => {
                 Some(ObjectId::new(new.clone()))
             }
             _ => None,
@@ -97,14 +97,14 @@ pub(super) async fn approve_then_copy(
 ) -> Result<ObjectId, String> {
     use crate::review::Review;
     use crate::schema_flow::{creation_names, Stage};
-    use anyterm_core::plan::{Graph, MissingPolicy, Request};
+    use anyherd_core::plan::{Graph, MissingPolicy, Request};
 
     let node = backend
         .object_node(source, root, &std::collections::BTreeSet::new())
         .await
         .map_err(|error| error.to_string())?;
     let mut graph = Graph::new();
-    graph.insert(anyterm_core::plan::Node {
+    graph.insert(anyherd_core::plan::Node {
         refs: vec![],
         ..node
     });
@@ -169,7 +169,7 @@ pub(super) async fn hold_then_copy(
     plain: &ObjectId,
 ) -> Result<(ObjectId, ObjectId), String> {
     use crate::review::Review;
-    use anyterm_core::plan::{MissingPolicy, Request};
+    use anyherd_core::plan::{MissingPolicy, Request};
 
     let graph = hold_graph(backend, source, clash, plain).await?;
     let review = Review::open(
@@ -224,8 +224,8 @@ async fn hold_graph(
     source: &SpaceId,
     clash: &ObjectId,
     plain: &ObjectId,
-) -> Result<anyterm_core::plan::Graph, String> {
-    let mut graph = anyterm_core::plan::Graph::new();
+) -> Result<anyherd_core::plan::Graph, String> {
+    let mut graph = anyherd_core::plan::Graph::new();
     for id in [clash, plain] {
         let mut node = backend
             .object_node(source, id, &std::collections::BTreeSet::new())
@@ -240,9 +240,9 @@ async fn hold_graph(
 /// The log names no copy of the held object.
 fn check_clash_not_copied(log: &str, clash: &ObjectId) -> Result<(), String> {
     let text = std::fs::read_to_string(log).map_err(|error| error.to_string())?;
-    let records = anyterm_move::log::parse(&text).map_err(|error| error.to_string())?;
+    let records = anyherd_move::log::parse(&text).map_err(|error| error.to_string())?;
     let copied_clash = records.iter().any(|record| {
-        matches!(record, anyterm_move::log::Record::Copy { old, .. } if old == clash.as_str())
+        matches!(record, anyherd_move::log::Record::Copy { old, .. } if old == clash.as_str())
     });
     if copied_clash {
         return Err("the held object was copied".into());

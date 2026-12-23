@@ -4,7 +4,7 @@
 //! in both directions. This file re-checks that on the live API, with a same-space
 //! link block as the positive control, and records what a markdown link does.
 //!
-//! Ignored by default. Writes only to `ANYTERM_TEST_SPACE` and `ANYTERM_TARGET_SPACE`.
+//! Ignored by default. Writes only to `ANYHERD_TEST_SPACE` and `ANYHERD_TARGET_SPACE`.
 //! Every object is named with the marker `body-cross-<stamp>`, and the sweep removes
 //! them at the end. A stored reference is read with `object_node`, the read the planner
 //! uses for outgoing links.
@@ -14,9 +14,9 @@ mod common;
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyterm_backend::{ApiKey, Backend, HttpBackend};
-use anyterm_core::props::reference_keys;
-use anyterm_core::{ObjectId, SpaceId};
+use anyherd_backend::{ApiKey, Backend, HttpBackend};
+use anyherd_core::props::reference_keys;
+use anyherd_core::{ObjectId, SpaceId};
 use common::{live_env, Sweep, TestResult};
 use serde_json::json;
 
@@ -86,12 +86,12 @@ fn backend_for(url: &str, key: &str) -> Result<HttpBackend, Failure> {
 /// Positive control: a link block to an object in the same space is written and stored.
 /// If this fails, the reading in the other tests means nothing.
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn control_a_link_block_within_one_space_is_stored() -> TestResult {
     if common::skip_unless_set(&[
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_TARGET_SPACE",
-        "ANYTERM_API_KEY",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_TARGET_SPACE",
+        "ANYHERD_API_KEY",
     ]) {
         return Ok(());
     }
@@ -120,12 +120,12 @@ async fn control_a_link_block_within_one_space_is_stored() -> TestResult {
 /// The claim to test: a copy in the target keeps a link block to an object in the source.
 /// Expected from the API notes: refused (400, "link object ... not in this space").
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_link_block_from_the_target_to_the_source_is_refused() -> TestResult {
     if common::skip_unless_set(&[
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_TARGET_SPACE",
-        "ANYTERM_API_KEY",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_TARGET_SPACE",
+        "ANYHERD_API_KEY",
     ]) {
         return Ok(());
     }
@@ -150,12 +150,12 @@ async fn a_link_block_from_the_target_to_the_source_is_refused() -> TestResult {
 
 /// The reverse: a holder in the source with a link block to an object in the target.
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_link_block_from_the_source_to_the_target_is_refused() -> TestResult {
     if common::skip_unless_set(&[
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_TARGET_SPACE",
-        "ANYTERM_API_KEY",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_TARGET_SPACE",
+        "ANYHERD_API_KEY",
     ]) {
         return Ok(());
     }

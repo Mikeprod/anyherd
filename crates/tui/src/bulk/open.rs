@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use anyterm_core::ObjectId;
+use anyherd_core::ObjectId;
 
 use crate::state::{AppState, BulkEdit, BulkStage};
 

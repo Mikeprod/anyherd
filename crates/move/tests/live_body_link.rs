@@ -1,6 +1,6 @@
 //! Live move of a task whose body holds a `link` block to another moved task. The
 //! copy of the linking task must link to the copy, not to the original. Ignored by
-//! default. Writes only to `ANYTERM_TEST_SPACE` (create) and `ANYTERM_TARGET_SPACE`
+//! default. Writes only to `ANYHERD_TEST_SPACE` (create) and `ANYHERD_TARGET_SPACE`
 //! (copies). The probes are swept at the end. The source objects stay: deleting
 //! them is milestone M6.
 
@@ -9,9 +9,9 @@ mod common;
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyterm_backend::{ApiKey, Backend, HttpBackend};
-use anyterm_core::{ObjectId, SpaceId};
-use anyterm_move::{exec, input, parse, FileLog, Record};
+use anyherd_backend::{ApiKey, Backend, HttpBackend};
+use anyherd_core::{ObjectId, SpaceId};
+use anyherd_move::{exec, input, parse, FileLog, Record};
 use serde_json::json;
 
 use common::{live_env, Sweep, TestResult};
@@ -58,7 +58,7 @@ async fn create_probe(
 }
 
 /// The plan must move both tasks, and nothing may be pending or need a fetch.
-fn check_plan(plan: &anyterm_core::plan::Plan, a: &ObjectId, b: &ObjectId) {
+fn check_plan(plan: &anyherd_core::plan::Plan, a: &ObjectId, b: &ObjectId) {
     let moved: BTreeSet<ObjectId> = plan.to_move.iter().cloned().collect();
     assert_eq!(
         moved,
@@ -106,12 +106,12 @@ async fn check_copy_links(
 }
 
 #[tokio::test]
-#[ignore = "writes to ANYTERM_TEST_SPACE and ANYTERM_TARGET_SPACE; needs a running Anytype"]
+#[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 async fn a_body_link_to_a_moved_task_is_rewritten_to_its_copy() -> TestResult {
     if common::skip_unless_set(&[
-        "ANYTERM_TEST_SPACE",
-        "ANYTERM_TARGET_SPACE",
-        "ANYTERM_API_KEY",
+        "ANYHERD_TEST_SPACE",
+        "ANYHERD_TARGET_SPACE",
+        "ANYHERD_API_KEY",
     ]) {
         return Ok(());
     }
@@ -131,7 +131,7 @@ async fn a_body_link_to_a_moved_task_is_rewritten_to_its_copy() -> TestResult {
     let (plan, sources) = input::build_plan(&backend, &source, &target, &roots).await?;
     check_plan(&plan, &a, &b);
 
-    let dir = std::env::temp_dir().join(format!("anyterm-live-body-{stamp}"));
+    let dir = std::env::temp_dir().join(format!("anyherd-live-body-{stamp}"));
     let path = dir.join("move.jsonl");
     let mut log = FileLog::create(&path)?;
     let report = exec::run(&backend, &mut log, &plan, &roots, &sources, &[], stamp).await?;

@@ -60,10 +60,10 @@ jobs:
       - name: Replace the nightly pre-release
         if: steps.check.outputs.skip == 'false'
         run: |
-          (cd dist && sha256sum anyterm-* > SHA256SUMS.txt)
+          (cd dist && sha256sum anyherd-* > SHA256SUMS.txt)
           gh release delete nightly --yes --cleanup-tag 2>/dev/null || true
           gh release create nightly dist/* \
             --prerelease \
             --target "$GITHUB_SHA" \
-            --title "anyterm nightly" \
+            --title "anyherd nightly" \
             --notes "Built from $GITHUB_SHA on $(date -u +%Y-%m-%d). For testing only; not a release."
