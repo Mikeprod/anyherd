@@ -1,7 +1,7 @@
 # VHS tape: the terminal app. Record from the repository root:
 #   vhs docs/media/tui.tape
 # Runs on the default profile, whose Spaces pane lists only the two scratch spaces
-# (anyterm-test-source, anyterm-test-target). The keys used write nothing: browse,
+# (anyherd-test-source, anyherd-test-target). The keys used write nothing: browse,
 # filter, select, open the move review and cancel it with Escape, then quit.
 # Needs the live fixtures in the source space (scripts/live-fixtures.sh).
 # Build the debug binary first (cargo build -p anyherd). Check the GIF before committing it.

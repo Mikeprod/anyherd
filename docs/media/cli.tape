@@ -1,6 +1,6 @@
 # VHS tape: the command line. Record from the repository root:
 #   vhs docs/media/cli.tape
-# Uses only the scratch spaces (anyterm-test-source, anyterm-test-target). It runs
+# Uses only the scratch spaces (anyherd-test-source, anyherd-test-target). It runs
 # list and a dry run only: nothing is written. Do not add a --confirm run here.
 # The object ids are not typed: the dry run reads them from `anyherd list`, by name,
 # so the tape still works after a restore gives an object a new id.
@@ -27,11 +27,11 @@ Enter
 Show
 
 # Read-only: list the demo tasks of the scratch source space
-Type "anyherd list --filter 'space:anyterm-test-source name:demo-move'"
+Type "anyherd list --filter 'space:anyherd-test-source name:demo-move'"
 Enter
 Sleep 3s
 
 # Dry run: the ids come from the list, piped in. Nothing is written
-Type "anyherd list --filter 'space:anyterm-test-source name:demo-move' | anyherd move --from anyterm-test-source --to anyterm-test-target --ids-file - --dry-run"
+Type "anyherd list --filter 'space:anyherd-test-source name:demo-move' | anyherd move --from anyherd-test-source --to anyherd-test-target --ids-file - --dry-run"
 Enter
 Sleep 7s

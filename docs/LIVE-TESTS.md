@@ -20,8 +20,8 @@ In the Anytype desktop app, create two empty spaces:
 
 | Role | Name in Anytype (default) | Env var that holds the name |
 | --- | --- | --- |
-| Source (test space) | `anyterm-test-source` | `ANYHERD_TEST_SPACE_NAME` |
-| Target | `anyterm-test-target` | `ANYHERD_TARGET_SPACE_NAME` |
+| Source (test space) | `anyherd-test-source` | `ANYHERD_TEST_SPACE_NAME` |
+| Target | `anyherd-test-target` | `ANYHERD_TARGET_SPACE_NAME` |
 
 The names must be unique: each name must match exactly one space. If you prefer
 other names, set the two env vars to them before you load the environment. The
@@ -33,6 +33,12 @@ need. The tests write and delete objects in both.
 
 The scripts find each space by its name, and they never write an id into the
 repository. Nothing else needs changing when you make the spaces.
+
+A setup made before the rename (ADR-0041) has the old names `anyterm-test-source`
+and `anyterm-test-target`. Either rename the two spaces in Anytype to the names
+above, or keep the old names and set `ANYHERD_TEST_SPACE_NAME=anyterm-test-source`
+and `ANYHERD_TARGET_SPACE_NAME=anyterm-test-target` before you load the environment.
+The probe reports "No space named ..." for a name it cannot find.
 
 ## Load the environment
 
@@ -78,8 +84,8 @@ The probe reads only. The key is never printed.
 | `ANYHERD_URL` | `http://127.0.0.1:31009` | Anytype API address |
 | `ANYHERD_KEY_FILE` | `~/.config/anyherd/key` | Key file, read when `ANYHERD_API_KEY` is not set |
 | `ANYHERD_API_KEY` | from the key file | The key. Never print it or put it in a file in the repository |
-| `ANYHERD_TEST_SPACE_NAME` | `anyterm-test-source` | Name of the source scratch space |
-| `ANYHERD_TARGET_SPACE_NAME` | `anyterm-test-target` | Name of the target scratch space |
+| `ANYHERD_TEST_SPACE_NAME` | `anyherd-test-source` | Name of the source scratch space |
+| `ANYHERD_TARGET_SPACE_NAME` | `anyherd-test-target` | Name of the target scratch space |
 | `ANYHERD_TEST_SPACE` | set by `live-env` | Id of the source space, found by name |
 | `ANYHERD_TARGET_SPACE` | set by `live-env` | Id of the target space, found by name |
 | `PYTHON` | `python` (PowerShell), `python3` (bash) | Interpreter for the scripts |
@@ -215,9 +221,9 @@ source space, and reuses them by name when they already exist.
 
 | Env var | Object name | What it is |
 | --- | --- | --- |
-| `ANYHERD_BACKUP_ROOT` | `anyterm-fixture-backup-root` | An ordinary task, the root of the backup test. |
-| `ANYHERD_BIN_TARGET` | `anyterm-fixture-bin-target` | A task archived into the Bin. |
-| `ANYHERD_BIN_ROOT` | `anyterm-fixture-bin-root` | A task whose body mentions the archived task. |
+| `ANYHERD_BACKUP_ROOT` | `anyherd-fixture-backup-root` | An ordinary task, the root of the backup test. |
+| `ANYHERD_BIN_TARGET` | `anyherd-fixture-bin-target` | A task archived into the Bin. |
+| `ANYHERD_BIN_ROOT` | `anyherd-fixture-bin-root` | A task whose body mentions the archived task. |
 
 The fixtures script looks only at the first 100 objects of each list. If a space
 holds more objects with a fixture name, the tests that look a fixture up by name
@@ -227,7 +233,7 @@ If a fixture is permanently deleted by hand, its id returns `410`. Run the
 fixtures script again to make a new one.
 
 To remove the fixtures, run the clear script after loading the environment. Without
-a flag it only lists the `anyterm-fixture-*` objects in the source space, active and
+a flag it only lists the `anyherd-fixture-*` objects in the source space, active and
 in the Bin:
 
 ```bash
@@ -241,7 +247,7 @@ in the Bin:
 ```
 
 It refuses any space other than the one `live-env` verified, and touches only
-objects whose name starts with `anyterm-fixture-`. The deletion is permanent. The
+objects whose name starts with `anyherd-fixture-`. The deletion is permanent. The
 fixtures script makes them again on the next run.
 
 ## Troubleshooting

@@ -94,7 +94,7 @@ The container cannot run the live tests. Anytype's local API listens on `127.0.0
 | `PYTHON` | `check.sh`, `coverage.sh`, `live-env.sh`, `live-fixtures.sh`, `clear-live-fixtures.sh` | `python3` |
 | `ANYHERD_URL` | live scripts and tests | `http://127.0.0.1:31009` |
 | `ANYHERD_KEY_FILE` | live scripts and tests | `~/.config/anyherd/key` |
-| `ANYHERD_TEST_SPACE_NAME`, `ANYHERD_TARGET_SPACE_NAME` | live probe | `anyterm-test-source`, `anyterm-test-target` |
+| `ANYHERD_TEST_SPACE_NAME`, `ANYHERD_TARGET_SPACE_NAME` | live probe | `anyherd-test-source`, `anyherd-test-target` |
 | `ANYHERD_ENV_FILE` | live-env scripts | `.env.live` (optional, git-ignored; copy `.env.live.example`) |
 | `ANYHERD_TEST_SPACE`, `ANYHERD_TARGET_SPACE` and the fixture variables | live tests | set by `live-env` and `live-fixtures` |
 
