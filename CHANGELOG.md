@@ -6,6 +6,10 @@ Add entries under `## [Unreleased]` as changes merge. `scripts/release.ps1` move
 
 ## [Unreleased]
 
+### Added
+
+- Each crate has a readme, so its page on [crates.io](https://crates.io/crates/anyherd) says what it is and how to install anyherd.
+
 ### Changed
 
 - **Breaking:** anyterm is now called **anyherd**. The command is `anyherd`, the crates.io package is `anyherd` and the variable for the key is `ANYHERD_API_KEY`. The configuration and key folder is now `~/.config/anyherd`, and the move logs and backups are in `~/.local/share/anyherd`. anyherd does not read the old folders: move them once, before the first run. See [Coming from anyterm](docs/user/install-and-pair.md#coming-from-anyterm).
