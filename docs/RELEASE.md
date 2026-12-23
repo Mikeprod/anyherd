@@ -9,7 +9,7 @@ Developer guide for the CI pipeline and for cutting a release. Design decision: 
 | Pull request | `ci.yml` | Commit subjects must be Conventional Commits; changelog entry or `no-changelog` label; DCO sign-off; licence check (`cargo deny check licenses`); `cargo fmt --check`, `cargo clippy -D warnings`, module-map drift check; `cargo test --workspace` on Linux, Windows and macOS. The licence, fmt, clippy, module-map and test jobs are skipped when the pull request changes only `docs/`, `.github/` or a root `*.md` file; the commit, changelog and DCO checks still run |
 | Push to `main` | `ci.yml` | Same as pull request, with the same skip for docs-only and CI-only pushes |
 | Push to `main` (docs paths) | `docs.yml` | Builds the documentation site and deploys it to GitHub Pages |
-| Every night, 03:17 UTC | `nightly.yml` | Builds all binaries from `main` and replaces the `nightly` pre-release (skipped when it was built from this commit, or when every change since then is under `docs/`, `.github/` or a root `*.md` file) |
+| Every night, 03:17 UTC | `nightly.yml` | Builds all binaries from `main` and publishes them as a new pre-release tagged `nightly-<date>-<sha7>`, keeping the newest 10 (skipped when the newest nightly was built from this commit, or when every change since then is under `docs/`, `.github/` or a root `*.md` file). See [ADR-0042](adr/0042-nightly-tags-per-build.md) |
 | Monday, 05:23 UTC | `audit.yml` | `cargo deny check advisories bans sources` against `deny.toml` |
 | Tag `v*.*.*` | `release.yml` | Reruns `ci.yml`, checks the tag matches the version in `Cargo.toml` and the five inter-crate pins, builds the binaries (`build.yml`), creates the GitHub Release, then publishes the crates to crates.io |
 
@@ -113,4 +113,5 @@ The workflows have been validated as YAML only. They have not run on GitHub, bec
 - the cross-compiled Intel macOS build on the Apple silicon runner;
 - the `anchore/sbom-action` and `actions/attest-build-provenance` steps on the first real tag;
 - the crates.io publish, including the wait between crates, on the first real tag;
-- the Pages deployment on the first push to `main`.
+- the Pages deployment on the first push to `main`;
+- the nightly tags: whether a release and its tag can be deleted under the immutable tag rule (the prune step), and the removal of the old `nightly` release once the first `nightly-` release has built ([ADR-0042](adr/0042-nightly-tags-per-build.md)).
