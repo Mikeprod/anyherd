@@ -1,7 +1,10 @@
 name: Nightly
 
-# Builds main every night and replaces the rolling "nightly" pre-release. Not a release:
-# no crates.io publish, no version tag. Skipped when the nightly release already holds this commit.
+# Builds main every night and publishes it as a new pre-release tagged nightly-<date>-<sha7>.
+# Not a release: no crates.io publish, no version tag. Each nightly gets its own tag and that tag
+# is never moved, so the workflow works with immutable releases and tags. Only the newest
+# KEEP_NIGHTLIES nightlies are kept. Skipped when the newest nightly was built from this commit,
+# or when every change since then is under docs/, .github/ or a root *.md file.
 
 on:
   schedule:
@@ -23,47 +26,70 @@ jobs:
       version: nightly
 
   publish:
-    name: replace the nightly pre-release
+    name: publish the nightly pre-release
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
+      KEEP_NIGHTLIES: "10"
     steps:
       - uses: actions/checkout@v7
         with:
-          # Needed to diff against the commit the nightly was built from.
+          # Needed to diff against the commit the previous nightly was built from.
           fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
-      - name: Check whether the nightly release can be kept
-        # Keeps the nightly when it was built from this commit, or when every change since then is
-        # under docs/, .github/ or a root *.md file, so the binaries would be identical.
+      - name: Check whether a nightly is needed
+        # Publishes nothing when the tag for this commit already exists, when the newest nightly
+        # was built from this commit, or when every change since then is under docs/, .github/
+        # or a root *.md file, so the binaries would be identical.
         id: check
         run: |
-          previous=$(gh release view nightly --json body --jq .body 2>/dev/null | grep -oE '[0-9a-f]{40}' | head -n1 || true)
+          short=$(git rev-parse --short=7 "$GITHUB_SHA")
+          tag="nightly-$(date -u +%Y-%m-%d)-$short"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
           skip=false
-          if [[ "$previous" == "$GITHUB_SHA" ]]; then
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "Release $tag already exists."
             skip=true
-          elif [[ -n "$previous" ]] && git cat-file -e "$previous^{commit}" 2>/dev/null; then
-            files=$(git diff --name-only "$previous..$GITHUB_SHA")
-            code_files=$(grep -vE '^(docs/|\.github/|[^/]*\.md$)' <<< "$files" | grep -v '^$' || true)
-            if [[ -z "$code_files" ]]; then
+          else
+            previous=$(gh release list --limit 200 --json tagName,createdAt \
+              --jq '[.[] | select(.tagName | startswith("nightly-"))] | sort_by(.createdAt) | reverse | .[].tagName' \
+              | head -n1)
+            prev_sha=${previous##*-}
+            if [[ -n "$previous" && "$prev_sha" == "$short" ]]; then
               skip=true
+            elif [[ -n "$previous" ]] && git cat-file -e "$prev_sha^{commit}" 2>/dev/null; then
+              code_files=$(git diff --name-only "$prev_sha..$GITHUB_SHA" | grep -vE '^(docs/|\.github/|[^/]*\.md$)' || true)
+              if [[ -z "$code_files" ]]; then
+                skip=true
+              fi
             fi
           fi
-          echo "Previous nightly: ${previous:-none}; skip=$skip"
+          echo "Previous nightly: ${previous:-none}; tag $tag; skip=$skip"
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
-      - name: Replace the nightly pre-release
+      - name: Publish the nightly pre-release
         if: steps.check.outputs.skip == 'false'
+        env:
+          TAG: ${{ steps.check.outputs.tag }}
         run: |
           (cd dist && sha256sum anyherd-* > SHA256SUMS.txt)
-          gh release delete nightly --yes --cleanup-tag 2>/dev/null || true
-          gh release create nightly dist/* \
+          gh release create "$TAG" dist/* \
             --prerelease \
             --target "$GITHUB_SHA" \
-            --title "anyherd nightly" \
+            --title "anyherd nightly ${TAG#nightly-}" \
             --notes "Built from $GITHUB_SHA on $(date -u +%Y-%m-%d). For testing only; not a release."
+      - name: Prune old nightlies
+        # Keeps the newest KEEP_NIGHTLIES. A failed delete is a warning, not a failed nightly.
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          old_tags=$(gh release list --limit 200 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("nightly-"))] | sort_by(.createdAt) | reverse | .[].tagName' \
+            | tail -n +$((KEEP_NIGHTLIES + 1)))
+          for old in $old_tags; do
+            gh release delete "$old" --yes --cleanup-tag || echo "::warning::Could not delete $old"
+          done
