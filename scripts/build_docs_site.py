@@ -7,7 +7,10 @@ Needs mdbook on PATH and cargo. Standard library only.
 
 The site is built in target/docs-site/src as a copy of docs/, so relative links between the
 Markdown pages keep working. The chapter list below names every page on purpose: a new page
-under docs/user/ or docs/ is not in the site until it is added here.
+under docs/user/ or docs/ is not in the site until it is added here. The decision records are
+the exception: every file in docs/adr/ is listed, folded under one menu entry.
+
+The look of the site (colours, fonts, favicon) is in docs/site/, which becomes the book's theme folder.
 """
 
 import os
@@ -20,9 +23,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
 SITE = os.path.join(ROOT, "target", "docs-site")
 SRC = os.path.join(SITE, "src")
+THEME = os.path.join(SITE, "theme")
 HTML = os.path.join(SITE, "html")
 COPIED_SUFFIXES = (".md", ".gif", ".png", ".svg")
+NOT_PAGES = ("fixtures", "site")
 ADR_FILE = re.compile(r"^\d{4}-.*\.md$")
+ADR_HEADING = re.compile(r"^ADR-(\d{4}): ")
 API_PAGE = "api.md"
 # cargo doc --workspace writes no index at the top of target/doc, so the page points at the anyherd crate.
 API_TARGET = "api/anyherd/index.html"
@@ -54,7 +60,7 @@ DEVELOPER_GUIDE = [
 def copy_docs():
     """Copy the Markdown and image files of docs/ into the book source, keeping the layout."""
     for dirpath, dirnames, filenames in os.walk(DOCS):
-        dirnames[:] = [d for d in dirnames if d != "fixtures"]
+        dirnames[:] = [d for d in dirnames if d not in NOT_PAGES]
         for name in filenames:
             if not name.endswith(COPIED_SUFFIXES):
                 continue
@@ -77,11 +83,17 @@ def link_line(title, relative):
     return f"- [{title}]({relative})"
 
 
+def adr_title(heading):
+    """Shorten 'ADR-0001: Title' to '0001 Title': the parent entry already says these are ADRs."""
+    return ADR_HEADING.sub(r"\1 ", heading)
+
+
 def adr_entries():
+    """One nested menu line for each record, so the menu can fold them under their index."""
     adr_dir = os.path.join(DOCS, "adr")
     names = sorted(n for n in os.listdir(adr_dir) if ADR_FILE.match(n))
     return [
-        link_line(first_heading(os.path.join(adr_dir, n)), f"adr/{n}")
+        "    " + link_line(adr_title(first_heading(os.path.join(adr_dir, n))), f"adr/{n}")
         for n in names
     ]
 
@@ -99,7 +111,7 @@ def write_summary():
     lines += [link_line(title, path) for title, path in USER_GUIDE]
     lines += ["", "# Developer guide", ""]
     lines += [link_line(title, path) for title, path in DEVELOPER_GUIDE]
-    lines += ["", "# Decisions", "", link_line("Index", "adr/README.md")]
+    lines.append(link_line("Decisions (ADRs)", "adr/README.md"))
     lines += adr_entries()
     lines += ["", "# API reference", "", link_line("rustdoc", API_PAGE), ""]
     with open(os.path.join(SRC, "SUMMARY.md"), "w", encoding="utf-8", newline="\n") as handle:
@@ -126,13 +138,25 @@ def write_api_page():
 def write_book_config():
     config = (
         "[book]\n"
-        'title = "anyherd"\n'
+        'title = "Anyherd"\n'
+        'description = "Round up your Anytype objects. Unofficial. Not affiliated with Anytype."\n'
         'language = "en"\n'
         'src = "src"\n'
         "\n"
         "[build]\n"
         'build-dir = "html"\n'
         "create-missing = false\n"
+        "\n"
+        "[output.html]\n"
+        'default-theme = "light"\n'
+        'preferred-dark-theme = "navy"\n'
+        'additional-css = ["theme/anyherd.css"]\n'
+        'git-repository-url = "https://github.com/Mikeprod/anyherd"\n'
+        "no-section-label = true\n"
+        "\n"
+        "[output.html.fold]\n"
+        "enable = true\n"
+        "level = 0\n"
     )
     with open(os.path.join(SITE, "book.toml"), "w", encoding="utf-8", newline="\n") as handle:
         handle.write(config)
@@ -152,6 +176,7 @@ def main():
     shutil.rmtree(SITE, ignore_errors=True)
     os.makedirs(SRC)
     copy_docs()
+    shutil.copytree(os.path.join(DOCS, "site"), THEME)
     write_summary()
     write_api_page()
     write_book_config()
