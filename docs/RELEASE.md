@@ -103,6 +103,9 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 python -I scripts/check_modules_map.py
 cargo deny check
+cargo package --workspace --locked
 ```
 
-`cargo deny` needs the `cargo-deny` tool (`cargo install cargo-deny --locked`). The crates' packaging is only checked by the crates.io job itself, because `cargo package` cannot verify a crate whose dependencies are not on crates.io yet.
+`cargo package --workspace` packages every crate and builds each one from its packaged files, resolving the other workspace crates from the packaged versions. That is how the crates.io job checks them before it publishes.
+
+`cargo deny` needs the `cargo-deny` tool (`cargo install cargo-deny --locked`).
