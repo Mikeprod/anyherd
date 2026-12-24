@@ -44,6 +44,8 @@ Binaries are not code-signed. macOS Gatekeeper and Windows SmartScreen may warn 
 
 The workspace publishes six crates to crates.io, in this order: `anyherd-core`, `anyherd-backend`, `anyherd-move`, `anyherd-cli`, `anyherd-tui`, `anyherd`. `cargo install anyherd` installs the binary from there. The crates share one version, and each inter-crate path dependency in the workspace `Cargo.toml` also states that version, because crates.io needs it. `scripts/release.*` and the **check tag matches Cargo.toml** job keep those five pins equal to the workspace version.
 
+Each crate has its own `README.md`, which Cargo picks up by its name and crates.io shows on the crate's page. crates.io keeps the readme of each published version, so a change shows only after the next release. Use full `https://` links in these files. They are not covered by the default link check.
+
 The **publish crates to crates.io** job runs only for tags without a hyphen and waits for approval in the `crates-io` environment. It authenticates with the `CARGO_REGISTRY_TOKEN` secret. A published version cannot be removed from crates.io, only yanked, so the approval is the last check before it goes out.
 
 ## Cutting a release
