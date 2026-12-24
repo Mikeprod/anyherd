@@ -9,6 +9,7 @@ Add entries under `## [Unreleased]` as changes merge. `scripts/release.ps1` move
 ### Changed
 
 - Dependency stabilisation: the `serde` crates are updated from yanked versions to current ones.
+- The release binaries are stripped and built with link-time optimisation, so they are about 27% smaller. Their panic backtraces show addresses instead of function names.
 
 ## [0.2.0] - 2026-12-24
 
