@@ -104,6 +104,7 @@ Not blocking V1. Each row is a later release or a spike.
 | Backup CLI: `backups list`, `show`, `check` | Not started | Read-only, no key needed. Phase 1 of the backup plan below | 8 |
 | Restore from a backup | Not started | Ask first: five decisions, listed in the backup plan. Writes to Anytype | 8 |
 | Export of spaces to Markdown and JSON | Not started | Ask first: three decisions, and a spike. Read-only, writes only to a folder the user names | 8 |
+| Versioned documentation site | Not started | GitHub Pages holds one site per deploy. Option chosen: build each release tag into its own folder (`/v0.2.0/`) in the same Pages artifact, keep `main` at its own path and point `/` at the latest release. Needs `build_docs_site.py` to take a ref and a folder, a tag trigger in `docs.yml`, a version index page, and a check of the 1 GB Pages size limit. Updates `docs/RELEASE.md` ("Documentation site") | — |
 
 ## Backup and export plan (after V1)
 
