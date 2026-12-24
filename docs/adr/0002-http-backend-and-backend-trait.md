@@ -35,8 +35,8 @@ The move also needs a backup that does not depend on another tool.
 
 ## Consequences
 
-- A new API route needs a row in `docs/API-NOTES.md` before code uses it (CLAUDE.md
-  rule 6). Each route has a live or fixture record there.
+- A new API route needs a row in `docs/API-REFERENCE.md` before code uses it (CLAUDE.md
+  rule 6). Each route has a live or fixture record in `docs/API-NOTES.md`.
 - Tests use the local test server in `crates/backend/src/test_server.rs`, not a
   mock framework. Live tests are `#[ignore]` and run only on request (ADR-0022).
 

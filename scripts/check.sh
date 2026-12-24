@@ -37,6 +37,10 @@ run architecture "$PYTHON" -I scripts/check_architecture.py
 
 run "decision records" "$PYTHON" -I scripts/check_adr.py
 
+run "app version tests" "$PYTHON" -I scripts/tests/test_check_app_version.py
+
+run "app version" "$PYTHON" -I scripts/check_app_version.py
+
 run "user doc links" "$PYTHON" -I scripts/check_links.py
 
 echo "All checks passed."

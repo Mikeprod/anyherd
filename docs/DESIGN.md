@@ -6,8 +6,9 @@ This file describes the system as it is built. It does not record how it got the
   The index is `docs/adr/README.md`.
 - **Status and plans** are in `docs/ROADMAP.md`: what is built, what is waiting, and what
   has not run live.
-- **API facts** are in `docs/API-NOTES.md`. Every route used by the code has an entry
-  there (CLAUDE.md rule 6).
+- **API facts** are in `docs/API-REFERENCE.md` (every route the code uses, and where the backend
+  differs from the spec) and `docs/API-NOTES.md` (live evidence). Every route has an entry in
+  the reference (CLAUDE.md rule 6).
 - **Open questions** are in `docs/OPEN-QUESTIONS.md`, with the same numbers the code comments use.
 - Items marked **[verify]** are not confirmed. Do not implement against them until
   `docs/API-NOTES.md` records the answer.
@@ -47,7 +48,7 @@ anyherd/
     cli/       command-line library: list, move, profiles, setup, config (no TUI, ADR-0035)
     tui/       ratatui app: state, update loop, rendering, runtime
   bin/anyherd/ main.rs: the command-line parsing; wires the CLI and the TUI together
-  docs/        this design, the decision records, the roadmap, API notes, user docs
+  docs/        this design, the decision records, the roadmap, the API reference and notes, user docs
 ```
 
 Dependencies point one way: `tui -> move -> backend -> core` and `cli -> move -> backend
@@ -345,7 +346,7 @@ V1 ends with M7.
 
 Milestone IDs, with their status in `docs/ROADMAP.md`:
 
-- **M0** API spike: endpoints, link storage, ID behaviour. Findings in `docs/API-NOTES.md`.
+- **M0** API spike: endpoints, link storage, ID behaviour. Findings in `docs/API-NOTES.md`; the routes are in `docs/API-REFERENCE.md`.
 - **M1** Read-only TUI.
 - **M2** Filtering and selection (ADR-0005).
 - **M3** Bulk property edit (ADR-0028).

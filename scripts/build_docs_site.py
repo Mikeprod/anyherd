@@ -53,6 +53,7 @@ DEVELOPER_GUIDE = [
     ("Modules", "MODULES.md"),
     ("Live tests", "LIVE-TESTS.md"),
     ("Release process", "RELEASE.md"),
+    ("API reference", "API-REFERENCE.md"),
     ("API notes", "API-NOTES.md"),
 ]
 

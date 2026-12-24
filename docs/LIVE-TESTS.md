@@ -101,6 +101,12 @@ Two notes for Windows:
 
 ## Every run
 
+Note the Anytype app version with each run: the file version of `Anytype.exe` (for
+example `0.58.0.0`, under `%LOCALAPPDATA%\Programs\anytype`) and when the app was
+started. The rate limit and other API behaviour can change between app versions
+(`docs/API-NOTES.md`, "Rate limit, live"). Record the version in the run's entry in
+`docs/API-NOTES.md`, "Live test runs (history)".
+
 Each block is one shell session. Environment variables do not carry over between
 sessions, so load them in the same session as the tests.
 

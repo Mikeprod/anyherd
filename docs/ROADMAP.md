@@ -7,7 +7,7 @@ design is in `docs/DESIGN.md`.
 ## How to run a status check
 
 1. Read the milestone table and the open items below. Check each status against the code
-   (`git log`, the tests) and against the live notes in `docs/API-NOTES.md`.
+   (`git log`, the tests) and against the routes in `docs/API-REFERENCE.md` and the live notes in `docs/API-NOTES.md`.
 2. Change a status only when the evidence changed. A status is one of the values in the
    table below. "Done" means built and its checks pass. "Closed" means the milestone is
    finished as far as its own decisions go, and its remaining work sits in another row.
@@ -24,7 +24,7 @@ Status values for milestones: `Done`, `Closed`, `In progress`, `Not started`, `B
 
 | ID | Milestone | Status | Notes | Design |
 |---|---|---|---|---|
-| M0 | API spike | Done | Endpoints, link storage and ID behaviour confirmed in `docs/API-NOTES.md` | 11 |
+| M0 | API spike | Done | Endpoints, link storage and ID behaviour confirmed in `docs/API-NOTES.md`; routes in `docs/API-REFERENCE.md` | 11 |
 | M1 | Read-only TUI | Done | Spaces, Types, Objects, Markdown preview, first-run pairing | 2, 9 |
 | M2 | Filtering and selection | Done | Filter parser and bar; multi-select; `f` writes into the bar | 4 |
 | M3 | Bulk property edit | Done | `e` and `g`; preview; typed count; verified live for the confirmed formats | ADR-0028 |
@@ -84,8 +84,9 @@ Not blocking V1. Each row is a later release or a spike.
 |---|---|---|---|
 | Rollback | Not started | Deletes the copies listed in the log. Not built (ADR-0019) | 7 |
 | Preview cache for other-space probes | Not started | Per session; accepted until needed (ADR-0026) | 5 |
-| v1 API support | Not started | Only if a user asks. Needs a live v1 check first (ADR-0023) | 11 |
+| v1 API support | Not started | Only if a user asks. Needs a live v1 check first (ADR-0023). History in `docs/API-NOTES.md` | 11 |
 | v1 endpoint field check | Not started | Docs-only check against the v1 reference | 11 |
+| Rate limit on Anytype 0.58.0 or later | Not started | Re-test the write pacing (`crates/backend/tests/live_rate_limit.rs`) on the app version in use. Anytype 0.58.0 changed the limit (user report). Decide whether `pacing.rs` stays. Record the app version in `docs/API-NOTES.md` | 11 |
 | Bookmark blocks | Not started | Needs a spike: a bookmark across spaces | 7 |
 | Named icons, image icons and colours | Not started | Colour write and image route need a spike (ADR-0013) | 7 |
 | Package managers: Homebrew tap, Scoop bucket, winget | Not started | Decided 2026-12-21: after V1. Needs the tap and bucket repositories, their tokens, a winget manifest submitted once by hand, and a job that renders the manifests from `SHA256SUMS.txt` (ADR-0039) | 1 |
@@ -191,7 +192,7 @@ What Anytype offers (checked 2026-12-12):
 - **Markdown export loses data:** relations and object types are dropped and bookmark URLs are
   missing, per community reports.
 - **Developer API:** only a single-object Markdown export, `GET /spaces/:space_id/objects/:object_id/:format`,
-  in the 2025-03-17 reference. The 2025-11-08 reference, the version `docs/API-NOTES.md` requires,
+  in the 2025-03-17 reference. The 2025-11-08 reference, the version `docs/API-REFERENCE.md` requires,
   lists no export section.
 - **Third party:** `anyback` exports whole spaces or selected objects as `.zip`. It is not official,
   and its layout is not documented.

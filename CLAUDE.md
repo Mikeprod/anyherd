@@ -37,6 +37,14 @@ scripts/coverage.sh                         # the same, for bash or zsh (--no-ht
 
 Live integration tests are `#[ignore]` and need `ANYHERD_TEST_SPACE` (a scratch space) and a running Anytype instance. Run them only when the user asks, and follow `docs/LIVE-TESTS.md` for the setup (`scripts/live-env.ps1` and `scripts/live-fixtures.ps1` in PowerShell, `scripts/live-env.sh` and `scripts/live-fixtures.sh` in bash or zsh).
 
+The Anytype app version is part of every live-test and API fact. Record the version
+the app reported (its file version, `Anytype.exe` under
+`%LOCALAPPDATA%\Programs\anytype`, and the app's start time) with each live run and
+each rate-limit or API finding. An investigation of the API limits runs against one
+pinned version: write the pinned version at the top of the record, and do not compare
+numbers across versions without saying so. A finding without a version is not
+confirmed for the current app.
+
 ## Hard rules
 
 1. **Never touch a real space in tests or during development.** Integration tests may only use the space named in `ANYHERD_TEST_SPACE`. If that variable is unset, skip the test.
@@ -44,7 +52,7 @@ Live integration tests are `#[ignore]` and need `ANYHERD_TEST_SPACE` (a scratch 
 3. **Dry run is the default** for every bulk action. Do not add a path that skips the plan.
 4. **No IO in `core` or in `update`/`render`.** The planner, filter parser and TUI state logic must stay pure so they can be tested without a backend.
 5. **Never log secrets.** The API key is read from env or a key file and must be redacted in `tracing` output.
-6. **Do not invent API endpoints or fields.** Use only endpoints recorded in `docs/API-NOTES.md`. If it is missing, add a spike task instead of guessing.
+6. **Do not invent API endpoints or fields.** Use only endpoints listed in `docs/API-REFERENCE.md`, with the live evidence in `docs/API-NOTES.md`. If it is missing, add a spike task instead of guessing.
 7. **Do not add dependencies** outside the list in `docs/DESIGN.md` section 2 without asking first.
 
 ## Conventions
