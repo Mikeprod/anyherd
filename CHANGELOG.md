@@ -6,6 +6,8 @@ Add entries under `## [Unreleased]` as changes merge. `scripts/release.ps1` move
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
 ### Added
 
 - Each crate has a readme, so its page on [crates.io](https://crates.io/crates/anyherd) says what it is and how to install anyherd.

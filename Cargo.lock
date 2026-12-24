@@ -60,7 +60,7 @@ dependencies = [
 
 [[package]]
 name = "anyherd"
-version = "0.1.0-rc.1"
+version = "0.2.0"
 dependencies = [
  "anyherd-backend",
  "anyherd-cli",
@@ -73,7 +73,7 @@ dependencies = [
 
 [[package]]
 name = "anyherd-backend"
-version = "0.1.0-rc.1"
+version = "0.2.0"
 dependencies = [
  "anyherd-core",
  "reqwest",
@@ -86,7 +86,7 @@ dependencies = [
 
 [[package]]
 name = "anyherd-cli"
-version = "0.1.0-rc.1"
+version = "0.2.0"
 dependencies = [
  "anyherd-backend",
  "anyherd-core",
@@ -101,14 +101,14 @@ dependencies = [
 
 [[package]]
 name = "anyherd-core"
-version = "0.1.0-rc.1"
+version = "0.2.0"
 dependencies = [
  "thiserror",
 ]
 
 [[package]]
 name = "anyherd-move"
-version = "0.1.0-rc.1"
+version = "0.2.0"
 dependencies = [
  "anyherd-backend",
  "anyherd-core",
@@ -121,7 +121,7 @@ dependencies = [
 
 [[package]]
 name = "anyherd-tui"
-version = "0.1.0-rc.1"
+version = "0.2.0"
 dependencies = [
  "anyherd-backend",
  "anyherd-core",
