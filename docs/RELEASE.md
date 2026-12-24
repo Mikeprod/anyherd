@@ -106,14 +106,3 @@ cargo deny check
 ```
 
 `cargo deny` needs the `cargo-deny` tool (`cargo install cargo-deny --locked`). The crates' packaging is only checked by the crates.io job itself, because `cargo package` cannot verify a crate whose dependencies are not on crates.io yet.
-
-## Not yet verified
-
-The workflows have been validated as YAML only. They have not run on GitHub, because the repository has no `origin` remote in this checkout. The first pull request, nightly run or tag will be the first real run. Expect to adjust:
-
-- the macOS test job (it has not been run on macOS);
-- the cross-compiled Intel macOS build on the Apple silicon runner;
-- the `anchore/sbom-action` and `actions/attest-build-provenance` steps on the first real tag;
-- the crates.io publish, including the wait between crates, on the first real tag;
-- the Pages deployment on the first push to `main`;
-- the nightly tags: whether a release and its tag can be deleted under the immutable tag rule (the prune step), and the removal of the old `nightly` release once the first `nightly-` release has built ([ADR-0042](adr/0042-nightly-tags-per-build.md)).

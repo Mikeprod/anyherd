@@ -24,7 +24,7 @@ ADR-0039 has the nightly workflow replace a rolling `nightly` pre-release: it de
 - A user who wants the latest nightly opens the releases list and takes the first `nightly-` entry. The tag name changes each day, so a link to one nightly does not stay current.
 - The skip rule reads the commit from the tag name, so the tag name must keep its form. Changing the format needs a new record.
 - The `nightly` release from before this record is removed by hand once the first `nightly-` release has built successfully.
-- Deleting a tag under the immutable tag rule may be refused. If it is, the prune step warns and the old tags stay until they are removed by hand. `docs/RELEASE.md` lists this as not yet verified.
+- Deleting a tag under the immutable tag rule may be refused. If it is, the prune step warns and the old tags stay until they are removed by hand. The prune step has not yet run against more than 10 nightlies, so this is still unexercised.
 
 ## Alternatives considered
 
@@ -35,9 +35,11 @@ ADR-0039 has the nightly workflow replace a rolling `nightly` pre-release: it de
 
 ## Verification
 
-- The workflow has been checked for YAML syntax only. It has not run on GitHub. The first scheduled or manual run is the first real check, and the pruning of tags is the part most likely to need adjusting.
-- `docs/RELEASE.md` lists these checks as not yet verified.
+- The nightly workflow ran on GitHub on 2026-12-24 (run 51565016883) and published `nightly-2026-12-24-690452f`, with all build and publish jobs succeeding.
+- The pruning of tags beyond the newest 10 has not yet been exercised, because only one `nightly-` release exists. It is the part most likely to need adjusting.
+- The old `nightly` release from before this record is still listed and is removed by hand.
 
 ## History
 
 - 2026-12-23: recorded. Amends the nightly part of ADR-0039.
+- 2026-12-24: verification status updated after the first real nightly run.
