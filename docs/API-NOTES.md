@@ -13,6 +13,10 @@ A fact is **confirmed** when it was seen on a live instance (the section gives t
 ## Anytype app version
 
 - Anytype 0.58.0 changed the API rate limit (user report: the limit is no longer hit; the user believes this follows support for AI agents and connectors). The results in "Rate limit, live" were taken on an earlier app. A live re-run on 0.58.0 or later is open.
+- **Versions reported by the user (2026-12-24):** the desktop app is 0.58.0, build 2026-12-16 UTC. The library version the user has set is v0.51.16. Both are typed in by hand, not read from the API.
+- **Write-limit run on 0.58.0 (user report, 2026-12-23):** the write test in `live_rate_limit.rs` failed because no 429 appeared. The test now passes in that case and prints "no write limit observed on this app".
+- **Re-run, 2026-12-24** (`live_rate_limit.rs`, both tests, scratch space, app 0.58.0, build 2026-12-16 UTC): 500 unpaced reads had no 429 (2573 ms). 150 unpaced creates had no 429, so no write limit was observed. All 150 objects were deleted permanently (0 failed). Both tests passed.
+- **The API does not report the app version.** `GET /v2/auth/whoami` returns `api.version`, which is the API version: on 2026-12-24, on app 0.58.0 (build 2026-12-16 UTC), it returned `"2025-11-08"` (the spec gives the field no description). The app version has to be read in the app itself (Settings or About), and each live run should record it by hand.
 
 ## Queries / sets
 
