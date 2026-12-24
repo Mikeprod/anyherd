@@ -1,4 +1,4 @@
-# anyherd: open questions
+# Anyherd: open questions
 
 Each question has a number that code comments refer to. The status of each is kept here.
 The decision, where one was made, is in the record named.

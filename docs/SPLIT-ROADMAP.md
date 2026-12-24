@@ -1,4 +1,4 @@
-# Split roadmap: should anyherd's crates become separate projects or be published?
+# Split roadmap: should Anyherd's crates become separate projects or be published?
 
 Status: **option B chosen 2026-12-20; an outside user is named.** ADR-0035 is accepted. Phase 2 is done (2026-12-20): the command line is in `crates/cli`, and the copy run is in `anyherd-move`. Phases 0, 1 and 3 are not started. The "Current state" section describes the code before phase 2.
 

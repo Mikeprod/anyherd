@@ -1,0 +1,216 @@
+/* The Anyherd brand on the documentation site. Loaded after mdBook's own styles.
+   Orange marks one thing at a time: the current page. It is never text on a light ground. */
+
+:root {
+  --tag-orange: #ff6b0f;
+  --night: #10192b;
+  --night-raised: #1d2942;
+  --on-night: #ffffff;
+  --on-night-muted: #aeb9ce;
+  --herd: #46546e;
+  --text-font: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --display-font: "Martian Mono", ui-monospace, Menlo, Consolas, monospace;
+  --mono-font: var(--display-font);
+  --code-font-size: 0.8em;
+  --content-max-width: 780px;
+}
+
+/* mdBook has five themes and the brand has two. A theme saved in the browser before
+   the brand existed maps to the nearest one. */
+.light,
+.rust {
+  --bg: #ffffff;
+  --fg: #10192b;
+  --muted: #525e76;
+  --raised: #f0f2f6;
+  --line: #76829a;
+  --links: #1d57b0;
+  --color-scheme: light;
+}
+
+.navy,
+.coal,
+.ayu {
+  --bg: #10192b;
+  --fg: #ffffff;
+  --muted: #aeb9ce;
+  --raised: #1d2942;
+  --line: #76829a;
+  --links: #8ab8ff;
+  --color-scheme: dark;
+}
+
+#rust,
+#coal,
+#ayu {
+  display: none;
+}
+
+html.light,
+html.rust,
+html.navy,
+html.coal,
+html.ayu {
+  --sidebar-bg: var(--night);
+  --sidebar-fg: var(--on-night);
+  --sidebar-non-existant: var(--on-night-muted);
+  --sidebar-active: var(--tag-orange);
+  --sidebar-spacer: var(--herd);
+  --scrollbar: var(--line);
+  --icons: var(--muted);
+  --icons-hover: var(--fg);
+  --inline-code-color: var(--fg);
+  --theme-popup-bg: var(--bg);
+  --theme-popup-border: var(--line);
+  --theme-hover: var(--raised);
+  --quote-bg: var(--raised);
+  --quote-border: var(--line);
+  --table-border-color: var(--line);
+  --table-header-bg: var(--raised);
+  --table-alternate-bg: var(--bg);
+  --searchbar-border-color: var(--line);
+  --searchbar-bg: var(--bg);
+  --searchbar-fg: var(--fg);
+  --searchbar-shadow-color: transparent;
+  --searchresults-header-fg: var(--muted);
+  --searchresults-border-color: var(--line);
+  --searchresults-li-bg: var(--raised);
+  --search-mark-bg: var(--tag-orange);
+}
+
+/* Type */
+
+html {
+  font-family: var(--text-font);
+}
+
+.content main {
+  font-size: 1.7rem;
+  line-height: 1.55;
+}
+
+.content h1,
+.content h2,
+.content h3,
+.content h4,
+.menu-title {
+  font-family: var(--display-font);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.content h1 {
+  font-size: 3.2rem;
+  letter-spacing: -0.04em;
+}
+
+.content h2 {
+  font-size: 2.2rem;
+}
+
+.content h3,
+.content h4 {
+  font-size: 1.7rem;
+}
+
+.content h1 code,
+.content h2 code,
+.content h3 code,
+.content h4 code {
+  font-size: 1em;
+}
+
+.menu-title {
+  font-size: 1.8rem;
+  line-height: var(--menu-bar-height);
+}
+
+.content mark {
+  color: var(--night);
+}
+
+/* Fields of colour and code keep square corners. */
+
+.hljs,
+:not(pre) > code.hljs {
+  background: var(--raised);
+  border-radius: 0;
+}
+
+/* Screens drawn with box characters need one font for every cell, and Martian Mono has none.
+   mdBook sets the code font with !important, so this must too. */
+pre > code.language-text {
+  font-family: Consolas, "DejaVu Sans Mono", Menlo, monospace !important;
+}
+
+/* Focus */
+
+:focus-visible {
+  outline: 3px solid var(--links);
+  outline-offset: 2px;
+}
+
+.sidebar :focus-visible {
+  outline-color: var(--tag-orange);
+}
+
+/* Menu */
+
+.sidebar {
+  border-inline-end: 1px solid var(--herd);
+  font-size: 1.5rem;
+}
+
+.sidebar .sidebar-scrollbox {
+  padding: 20px;
+}
+
+.sidebar .sidebar-scrollbox::before {
+  content: "";
+  display: block;
+  height: 48px;
+  margin-block-end: 20px;
+  background: url("../media/brand/anyherd-lockup-white.svg") left center / contain no-repeat;
+}
+
+.chapter li.part-title {
+  color: var(--on-night-muted);
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-block: 20px 0;
+}
+
+.chapter li.chapter-item {
+  margin-block-start: 0;
+  line-height: 1.35;
+}
+
+.chapter li a {
+  padding: 5px 10px;
+}
+
+.chapter li a:first-child {
+  flex: 1;
+}
+
+.chapter li a.active,
+.chapter li a.active:hover {
+  background: var(--tag-orange);
+  color: var(--night);
+  font-weight: 700;
+}
+
+.chapter li > a.toggle {
+  opacity: 1;
+}
+
+.chapter .section {
+  border-inline-start: 1px solid var(--herd);
+  margin-inline-start: 10px;
+  padding-inline-start: 5px;
+}
+
+.chapter .section a:not(.active, :hover) {
+  color: var(--on-night-muted);
+}

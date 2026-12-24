@@ -1,6 +1,6 @@
 # Glossary
 
-**Backup.** A file with a copy of the originals, written before a move or a Bin delete changes anything. See [Moving objects between spaces](move.md#where-the-logs-and-backups-are).
+**Backup.** A file with a copy of the originals, written before a move copies or removes any object, and before a delete from the Bin. See [Moving objects between spaces](move.md#where-the-logs-and-backups-are).
 
 **Bin.** Where archived objects go. Each space has its own Bin. Objects in the Bin can be restored, or deleted for good.
 

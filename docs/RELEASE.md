@@ -1,4 +1,4 @@
-# Releasing anyherd
+# Releasing Anyherd
 
 Developer guide for the CI pipeline and for cutting a release. Design decision: `docs/DESIGN.md` sections 1 and 10. Pipeline decision: `docs/adr/0039-release-pipeline.md`.
 
@@ -79,13 +79,13 @@ If the GitHub Release is published but the crates job fails part way, the crates
 
 ## Documentation site
 
-`scripts/build_docs_site.py` builds the site from `docs/` with mdBook, and adds the rustdoc output under `api/`. The site lists its pages by name, so a new page under `docs/user/` or `docs/` is not shown until it is added to that script. The workflow publishes the `main` branch only; a release does not yet get its own copy of the docs.
+`scripts/build_docs_site.py` builds the site from `docs/` with mdBook, and adds the rustdoc output under `api/`. The site lists its pages by name, so a new page under `docs/user/` or `docs/` is not shown until it is added to that script. The decision records are listed on their own, folded under **Decisions (ADRs)** in the menu. The colours, fonts and favicon are in `docs/site/`. The workflow publishes the `main` branch only; a release does not yet get its own copy of the docs.
 
 To build it locally, install mdBook 0.4.40 and run `python -I scripts/build_docs_site.py`. Open `target/docs-site/html/index.html`.
 
 ## Changelog
 
-`CHANGELOG.md` follows Keep a Changelog. Add an entry under `## [Unreleased]` in the same change as the feature or fix, using these headings: Added, Changed, Deprecated, Removed, Fixed, Security. Write each entry for a user of anyherd, not for the code reviewer.
+`CHANGELOG.md` follows Keep a Changelog. Add an entry under `## [Unreleased]` in the same change as the feature or fix, using these headings: Added, Changed, Deprecated, Removed, Fixed, Security. Write each entry for a user of Anyherd, not for the code reviewer.
 
 CI enforces the entry on every pull request: the **changelog entry** job fails unless the pull request changes `CHANGELOG.md`. Use the `no-changelog` label for docs-only, CI-only or internal changes. Dependabot pull requests are exempt. The label must exist in the GitHub repository before it can be applied.
 

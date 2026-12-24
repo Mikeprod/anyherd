@@ -1,11 +1,11 @@
 # Troubleshooting
 
-Messages are shown as anyherd prints them. Find yours below.
+Messages are shown as Anyherd prints them. Find yours below.
 
 ## Connecting and pairing
 
 **"no API key found for profile <name>. Run `anyherd auth` in a terminal to pair with Anytype, or set ANYHERD_API_KEY (default profile only)"**
-anyherd has no key for that profile, and it is not running in a terminal, so it cannot pair. Run the command it names in a terminal (`anyherd auth`, or `anyherd --profile <name> auth` for another profile). For the default profile you can instead set `ANYHERD_API_KEY`. See [Install and pair](install-and-pair.md).
+Anyherd has no key for that profile, and it is not running in a terminal, so it cannot pair. Run the command it names in a terminal (`anyherd auth`, or `anyherd --profile <name> auth` for another profile). For the default profile you can instead set `ANYHERD_API_KEY`. See [Install and pair](install-and-pair.md).
 
 **"no profile named <name>. Known profiles: ..."**
 The `--profile` name is not in the configuration. The message lists the names that are. Check the spelling, or add a `[profiles.<name>]` table. See [Configuration](config.md#several-instances-profiles).
@@ -17,7 +17,7 @@ Rename the `[profiles.<name>]` table. See [Configuration](config.md#several-inst
 The desktop app is closed, or it listens somewhere else. Open it and unlock it. If you use another address, set `url` in [Configuration](config.md).
 
 **"Anytype could not start pairing after 3 attempts"**
-The app is open but did not answer. Make sure it is unlocked, and that no other pairing request from anyherd is waiting for approval in it. Then run `anyherd auth` again.
+The app is open but did not answer. Make sure it is unlocked, and that no other pairing request from Anyherd is waiting for approval in it. Then run `anyherd auth` again.
 
 **"Anytype did not accept that code"**
 The code was wrong or the request expired. Approve the request in the app again, then run `anyherd auth` and type the new code.
@@ -77,7 +77,7 @@ Nothing would be copied. Check the dry run's output for the reason.
 The run failed part way. Nothing was deleted after the failure. Read the log and the message, then check the target and the source before you try again. Re-running a move skips the objects already copied.
 
 **"no data folder: set XDG_DATA_HOME or HOME"**
-anyherd cannot find a folder for logs and backups, so it writes nothing. This is rare. Set `XDG_DATA_HOME` to a folder you can write to.
+Anyherd cannot find a folder for logs and backups, so it writes nothing. This is rare. Set `XDG_DATA_HOME` to a folder you can write to.
 
 **The copy screen shows a red error about a template or a default**
 Answer the question it asks. Enter does nothing until every template and default question is answered.

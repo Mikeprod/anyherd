@@ -49,7 +49,7 @@ A word with no key is an error.
 
 ## Known limitations
 
-- **Quotes in Windows PowerShell.** Windows PowerShell 5.1 can split a quoted value before anyherd sees it. `anyherd list --filter 'space:"scratch term"'` then fails with "`term` is not key:value, key=value or a flag". Run the command through `cmd /c`, which passes the quotes through:
+- **Quotes in Windows PowerShell.** Windows PowerShell 5.1 can split a quoted value before Anyherd sees it. `anyherd list --filter 'space:"scratch term"'` then fails with "`term` is not key:value, key=value or a flag". Run the command through `cmd /c`, which passes the quotes through:
 
   ```
   cmd /c 'anyherd list --filter "space:\"scratch term\""'
