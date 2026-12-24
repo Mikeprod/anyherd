@@ -11,7 +11,8 @@
 //! Both send their requests with no pacing and no retry, so the limit shows as the API
 //! gives it. The documented limit is a burst of 60, then one request per second
 //! (`https://developers.anytype.io/docs/guides/fundamentals/rate-limits`). The numbers
-//! are printed for you to read; a test fails only when no 429 appears at all.
+//! are printed for you to read. A test fails only on an error. Finding no 429 is a result,
+//! not a failure: the write test passes and prints that no write limit was observed.
 //!
 //! Run only when asked. It takes several minutes:
 //!     cargo test -p anyherd-backend --test `live_rate_limit` -- --ignored --nocapture
@@ -41,7 +42,7 @@ const POLL: Duration = Duration::from_millis(250);
 const SPACINGS_MS: [u64; 3] = [1000, 500, 250];
 const TRIES: usize = 10;
 /// The name of every object the write test creates, so a sweep can find them.
-const NAME_PREFIX: &str = "manual-v1-ratelimit-";
+const NAME_PREFIX: &str = "write-limit-test-";
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -193,16 +194,18 @@ async fn the_request_limit_is_measured_with_reads() -> TestResult {
     Ok(())
 }
 
-/// Creates until the first 429, then measures recovery and the sustained rate. Every object
+/// Creates until the first 429, then measures recovery and the sustained rate. If no 429 comes
+/// within `WRITE_CAP` creates, it reports that no write limit was observed. Every object
 /// made is pushed to `made`, so the caller can remove them whatever happens here.
 async fn measure_writes(probe: &Probe, space: &str, made: &mut Vec<String>) -> Result<(), String> {
     let started = Instant::now();
     let mut successes = 0usize;
     let (retry_after, body) = loop {
         if successes >= WRITE_CAP {
-            return Err(format!(
-                "no 429 after {WRITE_CAP} unpaced creates: the write limit was not reached"
-            ));
+            println!(
+                "no 429 after {WRITE_CAP} unpaced creates: no write limit observed on this app"
+            );
+            return Ok(());
         }
         match probe
             .create(space, &name_for(made.len()))

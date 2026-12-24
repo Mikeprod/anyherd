@@ -9,7 +9,7 @@ This file lists the Anytype API routes `crates/backend` calls, and only the poin
 ## Versions that decide behaviour
 
 - **API version:** `2025-11-08`. Sent in the `Anytype-Version` header (see below).
-- **Anytype app version:** the behaviour below was checked on the desktop app, but the version of each check is not recorded in this file.
+- **Anytype app version:** the behaviour below was checked on the desktop app, but the version of each check is not recorded in this file. The API does not report it: `GET /v2/auth/whoami` returns `api.version`, which is the API version (`2025-11-08`). The user reports the desktop app as 0.58.0, build 2026-12-16 UTC, with the library set to v0.51.16 (see [API-NOTES.md](API-NOTES.md#anytype-app-version)). On that app, the write burst sent no 429 in the user's run of 2026-12-23. Anytype 0.58.0 changed the API rate limit (user report: the limit is no longer hit). Until a live run on 0.58.0 or later confirms it, treat the pacing rule in this file as measured on an earlier app. See [API-NOTES.md](API-NOTES.md#rate-limit-live-2026-12-19).
 
 ## Base URL, auth, headers
 
