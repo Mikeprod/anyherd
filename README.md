@@ -191,7 +191,8 @@ Live integration tests are `#[ignore]`. They need the Anytype desktop app, and `
 - [`docs/DESIGN.md`](docs/DESIGN.md): architecture, keys, the move flow and the safety rules.
 - [`docs/adr/`](docs/adr/README.md): one record per decision.
 - [`docs/MODULES.md`](docs/MODULES.md): where each module and function lives.
-- [`docs/API-NOTES.md`](docs/API-NOTES.md): every Anytype endpoint and field the code uses, and what is confirmed live.
+- [`docs/API-REFERENCE.md`](docs/API-REFERENCE.md): the Anytype routes the backend uses, and where it differs from the spec.
+- [`docs/API-NOTES.md`](docs/API-NOTES.md): live evidence, spike results and open questions for the API.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): milestone status and what is planned next.
 
 ## Status

@@ -25,7 +25,7 @@ for space in backend.spaces().await? {
 }
 ```
 
-The endpoints it uses, and what has been confirmed against a running app, are in the [API notes](https://github.com/Mikeprod/anyherd/blob/main/docs/API-NOTES.md).
+The endpoints it uses are in the [API reference](https://github.com/Mikeprod/anyherd/blob/main/docs/API-REFERENCE.md). What has been confirmed against a running app is in the [API notes](https://github.com/Mikeprod/anyherd/blob/main/docs/API-NOTES.md).
 
 ## The other crates
 

@@ -12,7 +12,7 @@ of the change decides what to act on.
 | Agent | Use it when | Reads | Changes files | Runs |
 |---|---|---|---|---|
 | `safety-rules-reviewer` | Before each commit, and before a PR | the branch diff, `CLAUDE.md`, the design safety section | no | `git` read commands, `scripts/check_architecture.py` |
-| `api-notes-verifier` | Backend code or DTOs changed | `crates/backend/src`, `docs/API-NOTES.md` | no | `git` read commands |
+| `api-notes-verifier` | Backend code or DTOs changed | `crates/backend/src`, `docs/API-REFERENCE.md`, `docs/API-NOTES.md` | no | `git` read commands |
 | `user-docs-checker` | A feature is done and its tests pass | `docs/user/`, `README.md`, the code, `docs/ROADMAP.md` (V1 open items) | no | `git` read commands, `scripts/check_links.py` |
 | `cli-tui-parity-reviewer` | The filter, the planner, the CLI or a TUI move screen changed | filter, planner, `bin/anyherd`, the TUI review and copy screens | no | `git` read commands, `cargo test --workspace` |
 | `docs-drift-keeper` | A module or live test file was added, moved or removed | `docs/MODULES.md`, `docs/LIVE-TESTS.md` | only those two docs | `python -I scripts/check_modules_map.py` |

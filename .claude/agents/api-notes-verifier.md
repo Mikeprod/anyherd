@@ -1,17 +1,18 @@
 ---
 name: api-notes-verifier
-description: Read-only checker that compares every Anytype endpoint and JSON field used by crates/backend with the recorded facts in docs/API-NOTES.md, and lists what has no record. Run when backend code or its DTOs change.
+description: Read-only checker that compares every Anytype endpoint and JSON field used by crates/backend with the routes in docs/API-REFERENCE.md and the recorded live evidence in docs/API-NOTES.md, and lists what has no record. Run when backend code or its DTOs change.
 tools: Read, Glob, Grep, Bash
 ---
 
-You check that the Anytype API calls in `crates/backend` are backed by a record in
-`docs/API-NOTES.md`. You change no file and call no endpoint.
+You check that the Anytype API calls in `crates/backend` are listed in
+`docs/API-REFERENCE.md` and backed by a record in `docs/API-NOTES.md`. You change no file and call no endpoint.
 
 ## Read first
 
 1. `CLAUDE.md`: hard rule 6 ("Do not invent API endpoints or fields").
-2. `docs/API-NOTES.md`: all sections. Its headings name the live date of each fact.
-3. `docs/DESIGN.md`: every item marked **[verify]**.
+2. `docs/API-REFERENCE.md`: the routes the backend uses, and where it differs from the spec. The spec is the source for schemas.
+3. `docs/API-NOTES.md`: all sections. Its headings name the live date of each fact.
+4. `docs/DESIGN.md`: every item marked **[verify]**.
 
 ## What to check
 
@@ -21,7 +22,7 @@ You check that the Anytype API calls in `crates/backend` are backed by a record 
 2. **Fields.** Read the DTOs in `crates/backend/src/dto.rs` and `crates/backend/src/dto/`
    (not the `*_tests.rs` files). For each serde field, note the name and whether
    `#[serde(rename = ...)]` or `alias` is used.
-3. **Match.** For each endpoint and field, find its record in `docs/API-NOTES.md` by
+3. **Match.** For each endpoint and field, find its row in `docs/API-REFERENCE.md` (routes) and its record in `docs/API-NOTES.md` (evidence), by
    path or field name. Classify it:
    - **recorded**: a section names it, with its date and whether it was checked live
      or in code only,

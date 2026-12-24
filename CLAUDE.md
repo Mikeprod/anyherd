@@ -44,7 +44,7 @@ Live integration tests are `#[ignore]` and need `ANYHERD_TEST_SPACE` (a scratch 
 3. **Dry run is the default** for every bulk action. Do not add a path that skips the plan.
 4. **No IO in `core` or in `update`/`render`.** The planner, filter parser and TUI state logic must stay pure so they can be tested without a backend.
 5. **Never log secrets.** The API key is read from env or a key file and must be redacted in `tracing` output.
-6. **Do not invent API endpoints or fields.** Use only endpoints recorded in `docs/API-NOTES.md`. If it is missing, add a spike task instead of guessing.
+6. **Do not invent API endpoints or fields.** Use only endpoints listed in `docs/API-REFERENCE.md`, with the live evidence in `docs/API-NOTES.md`. If it is missing, add a spike task instead of guessing.
 7. **Do not add dependencies** outside the list in `docs/DESIGN.md` section 2 without asking first.
 
 ## Conventions
