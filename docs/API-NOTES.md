@@ -385,6 +385,17 @@ Question: what does a page's file block look like, and can a copy write one that
 - **Client** (`crates/backend/src/http/pacing.rs`, `HttpBackend::send`): only writes take a token from a bucket with capacity 60 that refills at 1 per second. Reads, searches (POSTs that only read, sent through `search_json`) and downloads are sent at once. Every request is retried on a 429: after 1, 2, 4, 8 and 16 seconds (a `Retry-After` in seconds raises the wait, up to 30 seconds), up to 6 sends in all. The last 429 is then reported as before. The retry count and waits are guesses. `crates/backend/tests/live_rate_limit.rs` measures the burst, the recovery and the sustained rate, so the values can be checked. The numbers above come from the raw probe in `live_rate_limit.rs`, which does not use the pacer.
 - **Not covered**: the pairing request (`pairing.rs`) has its own client and no retry.
 
+## Write limit on app 0.58.0.0 (live, 2026-12-23)
+
+- **App**: `Anytype.exe` file version 0.58.0.0 (the user reports the app as 0.58.0, build 2026-12-16 UTC). The running processes started on 2026-12-21 at 08:32, after an update. The 2026-12-19 writes were made on an app version that was not recorded.
+- **Live write test**, `the_write_limit_is_measured_in_the_scratch_space`: 150 creates after a 60-second pause, with no 429. On app 0.58.0.0 the test passes in that case. The later re-run is in "Anytype app version".
+- **Timed burst** (spike, not in the repo): 300 creates after a 60-second pause, with no 429. They took 48.2 s, about 6 per second, against the documented 1 per second after the burst of 60. Median create latency 203 ms, slowest 391 ms.
+- **Uncapped run**, stopped by its owner after about 30 minutes: about 2000 creates, with no 429.
+- **Earlier record**: on 2026-12-19 the probe got a 429 after 62 creates in 2.6 s, about 40 ms per create. The 2026-12-23 creates were about five times slower and were not limited.
+- **Permanent deletes in the uncapped run**: in a one-off cleanup, about 800 permanent deletes returned 403 `not_created_by_this_key`, even though this key made the objects. The cause is not known and was not reproduced. The objects were removed when the owner deleted the scratch space on 2026-12-24.
+- **Not settled**: whether the app now applies a larger or time-based limit, or none. The latency change suggests a different server behaviour, but the cause is not known. A later probe would need a recorded app version and a larger burst to find a ceiling.
+- **Consequence for pacing**: on this build the write benchmark does not reach a 429, so the burst size, refill rate and retry waits in `pacing.rs` cannot be checked against it. They stay as recorded in the 2026-12-19 section.
+
 ## File upload of bytes the space already holds (live, 2026-12-20)
 
 Question: what id does `POST /v2/spaces/{space_id}/files` return when the space already holds a file with the same bytes? Probe: `crates/move/tests/live_file_upload.rs`, in `<target-space-id>` only, with four uploads and then a permanent delete of each distinct id.
