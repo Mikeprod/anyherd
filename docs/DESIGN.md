@@ -335,7 +335,7 @@ layering check, the decision-record check (ADR-0022) and the link and anchor che
 user docs (ADR-0034). The live `#[ignore]` tests run only on request, against the scratch
 spaces (`docs/LIVE-TESTS.md`).
 
-CI (`.github/workflows/ci.yml`) runs the local checks on every pull request and on `main`; the test job runs on Linux, Windows and macOS. Release (`.github/workflows/release.yml`) reruns CI on the tagged commit and then publishes the GitHub Release and the crates (ADR-0039).
+CI (`.github/workflows/ci.yml`) runs the local checks on every pull request and on `main`; the test job runs on Linux, Windows and macOS. Release (`.github/workflows/release.yml`) reruns CI on the tagged commit and then publishes the GitHub Release and the crates (ADR-0039). The release profile in `Cargo.toml` strips symbols and uses thin LTO for every shipped binary (ADR-0043).
 
 ## 11. Milestones
 
