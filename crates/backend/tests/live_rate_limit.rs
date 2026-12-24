@@ -42,7 +42,7 @@ const POLL: Duration = Duration::from_millis(250);
 const SPACINGS_MS: [u64; 3] = [1000, 500, 250];
 const TRIES: usize = 10;
 /// The name of every object the write test creates, so a sweep can find them.
-const NAME_PREFIX: &str = "manual-v1-ratelimit-";
+const NAME_PREFIX: &str = "write-limit-test-";
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
