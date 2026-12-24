@@ -33,6 +33,9 @@ Invoke-Step 'architecture' { python -I scripts/check_architecture.py }
 
 Invoke-Step 'decision records' { python -I scripts/check_adr.py }
 
+Invoke-Step 'app version tests' { python -I scripts/tests/test_check_app_version.py }
+Invoke-Step 'app version' { python -I scripts/check_app_version.py }
+
 Invoke-Step 'user doc links' { python -I scripts/check_links.py }
 
 Write-Host 'All checks passed.' -ForegroundColor Green
