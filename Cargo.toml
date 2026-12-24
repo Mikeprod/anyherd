@@ -4,7 +4,7 @@ members = ["crates/core", "crates/backend", "crates/move", "crates/cli", "crates
 
 [workspace.package]
 edition = "2021"
-version = "0.2.0"
+version = "0.2.1"
 license = "MIT"
 repository = "https://github.com/Mikeprod/anyherd"
 keywords = ["anytype", "tui", "terminal", "cli"]
@@ -12,11 +12,11 @@ categories = ["command-line-utilities"]
 
 # Only crates listed in docs/DESIGN.md section 2 (plus insta from section 10).
 [workspace.dependencies]
-anyherd-core = { path = "crates/core", version = "0.2.0" }
-anyherd-backend = { path = "crates/backend", version = "0.2.0" }
-anyherd-move = { path = "crates/move", version = "0.2.0" }
-anyherd-cli = { path = "crates/cli", version = "0.2.0" }
-anyherd-tui = { path = "crates/tui", version = "0.2.0" }
+anyherd-core = { path = "crates/core", version = "0.2.1" }
+anyherd-backend = { path = "crates/backend", version = "0.2.1" }
+anyherd-move = { path = "crates/move", version = "0.2.1" }
+anyherd-cli = { path = "crates/cli", version = "0.2.1" }
+anyherd-tui = { path = "crates/tui", version = "0.2.1" }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 crossterm = "0.29"

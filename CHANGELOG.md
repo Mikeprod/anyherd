@@ -6,6 +6,8 @@ Add entries under `## [Unreleased]` as changes merge. `scripts/release.ps1` move
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-24
+
 ### Changed
 
 - Dependency stabilisation: the `serde` crates are updated from yanked versions to current ones.
