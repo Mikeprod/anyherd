@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-20
 - Deciders: user
-- Design sections: 5, 7, 8 (`docs/OPEN-QUESTIONS.md`, question 16)
+- Design sections: 5, 7, 8
+- Open questions: 16
 - Supersedes: none
 
 ## Context

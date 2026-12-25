@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-07 (Reference kept in the planner); 2026-12-12 (final rule); 2026-12-13 (body link as text; unreadable mention; mention and body link to one target); 2026-12-15 (body link to an object in neither space); 2026-12-18 (object deleted for good; CLI aligned)
 - Deciders: user
-- Design sections: 7 (step 2), 12 (item 9)
+- Design sections: 7 (step 2)
+- Open questions: 9
 - Supersedes: none
 
 ## Context

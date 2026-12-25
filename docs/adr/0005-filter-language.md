@@ -4,6 +4,7 @@
 - Date: not recorded for section 4; the M2 decisions were made while building M2
 - Deciders: user
 - Design sections: 4, 5
+- Milestones: [M2](../ROADMAP.md#milestones)
 - Supersedes: none
 
 ## Context

@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-10 (notices stay until a key press); 2026-12-13 (the rule for repeated keys and the full wrapped text); names in errors decided with the planning items (2026-12-09)
 - Deciders: user
-- Design sections: 2, 11 (planning)
+- Design sections: 2
+- Milestones: [M7](../ROADMAP.md#milestones)
 - Supersedes: none
 
 ## Context

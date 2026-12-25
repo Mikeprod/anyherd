@@ -3,7 +3,9 @@
 - Status: Accepted
 - Date: 2026-12-06 (log before write, as built); 2026-12-11 (recovery decided and built, question 11)
 - Deciders: user (option a, "build the recovery"; 2026-12-11)
-- Design sections: 7 (move log, failure handling), 12 (item 11)
+- Design sections: 7 (move log, failure handling)
+- Milestones: [M5B](../ROADMAP.md#milestones)
+- Open questions: 11
 - Supersedes: none
 
 ## Context

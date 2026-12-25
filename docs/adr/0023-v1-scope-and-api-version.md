@@ -1,9 +1,10 @@
 # ADR-0023: V1 scope, and the v2 API
 
 - Status: Accepted
-- Date: 2026-12-18 (the v1 API deferred, user); V1 scope as written in section 11 of the design before the split
+- Date: 2026-12-18 (the v1 API deferred, user); V1 scope as written in the design's old milestones section, now in `docs/ROADMAP.md`
 - Deciders: user
-- Design sections: 1, 11
+- Design sections: 1, 9
+- Milestones: [V1](../ROADMAP.md#milestones)
 - Supersedes: none
 
 ## Context
@@ -27,7 +28,7 @@ The project's key and all live work use v2.
   - Templates, block copy and icons would be refused on a v1 profile.
   - A live v1 check comes first. A field-level check of each v1 endpoint against the v1
     reference is docs-only, and is listed in ROADMAP.
-- Anything marked "after V1" in the design is a later release. It does not block V1.
+- Anything listed under "After V1" in `docs/ROADMAP.md` is a later release. It does not block V1.
 
 ## Consequences
 

@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-06 (the approval is decided, and the closing condition set); 2026-12-07 (closed by the user); 2026-12-15 (camel-case built-in keys); 2026-12-16 (sections kept; a type's plural name); 2026-12-16 (aligned keys on the target type)
 - Deciders: user
-- Design sections: 7 (step 0), 12 (item 5)
+- Design sections: 7 (step 0)
+- Open questions: 5
 - Supersedes: none
 
 ## Context

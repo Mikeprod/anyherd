@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-07 (collections and queries copied; filters validated 2026-12-11); 2026-12-12 (files answered); 2026-12-18 (file block in a body; emoji icon)
 - Deciders: user
-- Design sections: 7 (steps 2a, 2b, 3, 5, 6), 12 (item 2)
+- Design sections: 7 (steps 2a, 2b, 3, 5, 6)
+- Open questions: 2
 - Supersedes: none (the 2026-12-07 refusal of files, collections and queries is superseded by the copy path below)
 
 ## Context

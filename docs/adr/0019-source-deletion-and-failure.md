@@ -3,7 +3,9 @@
 - Status: Accepted
 - Date: 2026-12-07 (failure handling and the report); 2026-12-11 (the move action, no flag); 2026-12-12 (the three choices, `P` and `--permanent`)
 - Deciders: user
-- Design sections: 6 (report), 7 (steps 6 and 9), 8, 12 (items 6, 7)
+- Design sections: 5 (log viewer), 7 (steps 6 and 9), 8
+- Milestones: [M6](../ROADMAP.md#milestones)
+- Open questions: 7
 - Supersedes: `--allow-delete` (2026-12-11), and the rollback hint in the report (2026-12-07)
 
 ## Context

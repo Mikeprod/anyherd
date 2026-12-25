@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-20
 - Deciders: user
-- Design sections: 5, 12 (item 15)
+- Design sections: 5
+- Open questions: 15
 - Supersedes: none
 
 ## Context

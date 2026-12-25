@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-10 (decided, user); 2026-12-12 (confirmed as built)
 - Deciders: user
-- Design sections: 5, 11 (planning)
+- Design sections: 3, 5
+- Milestones: [M7](../ROADMAP.md#milestones)
 - Supersedes: none
 
 ## Context

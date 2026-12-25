@@ -3,7 +3,9 @@
 - Status: Accepted
 - Date: 2026-12-07 (verify runs once, after all copies); 2026-12-12 (values and body are compared, built)
 - Deciders: user
-- Design sections: 7 (step 8), 12 (items 10, 13)
+- Design sections: 7 (step 8), 8
+- Milestones: [M5](../ROADMAP.md#milestones)
+- Open questions: 10, 13
 - Supersedes: the first verify (2026-12-06), which checked only space, type key, name and references
 
 ## Context

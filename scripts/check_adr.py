@@ -7,7 +7,14 @@ ADR checks:
 3. The record has a "- Status:" line with an allowed value, a "- Date:" line, and the
    sections Context, Decision and Consequences.
 4. docs/adr/README.md lists every record once, and every link in its index resolves.
-5. Every link from docs/DESIGN.md to a record in docs/adr resolves.
+5. Every link from docs/DESIGN.md to a record in docs/adr resolves, and every ADR number it
+   names exists. It names every record that is not superseded.
+5a. The "- Design sections:" line of a record names sections that exist in docs/DESIGN.md, and
+   the index in docs/adr/README.md gives the same sections.
+5b. The "- Open questions:" line of a record names the same questions as docs/OPEN-QUESTIONS.md
+   gives for that record.
+5c. The "- Milestones:" line of a record names the same items as the milestone table in
+   docs/ROADMAP.md gives for that record.
 
 Roadmap checks (docs/ROADMAP.md):
 
@@ -133,6 +140,63 @@ def check_design_links(problems):
             problems.append(f"docs/DESIGN.md links to {name}, which does not exist")
 
 
+def section_numbers(value):
+    """The numbers in a list such as "5, 7 (steps 2 and 3)", without the notes in brackets."""
+    return re.findall(r"\d+", re.sub(r"\([^)]*\)", "", value))
+
+
+def design_sections(text):
+    match = re.search(r"^- Design sections: (.+)$", text, re.M)
+    return section_numbers(match.group(1)) if match else []
+
+
+def check_design_sections(numbers, problems):
+    design = read(DESIGN)
+    existing = set(re.findall(r"^## (\d+)\. ", design, re.M))
+    for number in sorted(set(re.findall(r"ADR-(\d{4})", design)) - set(numbers)):
+        problems.append(f"docs/DESIGN.md names ADR-{number}, which does not exist")
+    for number, name in numbers.items():
+        superseded = re.search(r"^- Status: Superseded", read(os.path.join(ADR_DIR, name)), re.M)
+        if f"ADR-{number}" not in design and not superseded:
+            problems.append(f"docs/DESIGN.md does not name ADR-{number}")
+    index = read(os.path.join(ADR_DIR, "README.md"))
+    listed = dict(re.findall(r"^\| \[(\d{4})\].*\|([^|]*)\|$", index, re.M))
+    for number, name in numbers.items():
+        sections = design_sections(read(os.path.join(ADR_DIR, name)))
+        if not sections:
+            problems.append(f"{name}: '- Design sections:' names no section")
+        for section in sections:
+            if section not in existing:
+                problems.append(f"{name}: docs/DESIGN.md has no section {section}")
+        if section_numbers(listed.get(number, "")) != sections:
+            problems.append(f"adr/README.md: the sections of ADR-{number} differ from the record's ({', '.join(sections)})")
+
+
+def check_answered_questions(numbers, rows, problems):
+    for number, name in numbers.items():
+        match = re.search(r"^- Open questions: (.+)$", read(os.path.join(ADR_DIR, name)), re.M)
+        named = section_numbers(match.group(1)) if match else []
+        expected = [cells[0] for cells in rows if number in record_numbers(cells[-1])]
+        if named != expected:
+            problems.append(f"{name}: '- Open questions:' should name {', '.join(expected) or 'none (leave the line out)'}")
+
+
+def check_record_milestones(numbers, problems):
+    if not os.path.exists(ROADMAP):
+        return
+    rows = milestone_rows(read(ROADMAP)) or []
+    for number, name in numbers.items():
+        match = re.search(r"^- Milestones: (.+)$", read(os.path.join(ADR_DIR, name)), re.M)
+        named = re.findall(r"\[(\w+)\]\(\.\./ROADMAP\.md#milestones\)", match.group(1)) if match else []
+        expected = [cells[0] for cells in rows if number in record_numbers(cells[-1])]
+        if named != expected:
+            problems.append(f"{name}: '- Milestones:' should link {', '.join(expected) or 'none (leave the line out)'}")
+
+
+def record_numbers(cell):
+    return re.findall(r"\d{4}", cell)
+
+
 def milestone_rows(text):
     section = re.search(r"^## Milestones\n(.*?)(?=^## |\Z)", text, re.M | re.S)
     if not section:
@@ -214,7 +278,7 @@ def check_question(cells, numbers, problems):
         return
     if not QUESTION_STATUS.match(status):
         problems.append(f"docs/OPEN-QUESTIONS.md: question {number} status must start with Answered, Decided or Open")
-    refs = re.findall(r"\d{4}", record)
+    refs = record_numbers(record)
     if not status.startswith("Open") and not refs:
         problems.append(f"docs/OPEN-QUESTIONS.md: question {number} names no record")
     for ref in refs:
@@ -233,6 +297,7 @@ def check_open_questions(numbers, problems):
     check_question_numbers(rows, problems)
     for cells in rows:
         check_question(cells, numbers, problems)
+    check_answered_questions(numbers, rows, problems)
 
 
 def reference_files():
@@ -260,6 +325,8 @@ def main():
     numbers = check_records(problems)
     check_index(numbers, problems)
     check_design_links(problems)
+    check_design_sections(numbers, problems)
+    check_record_milestones(numbers, problems)
     check_roadmap(problems)
     check_open_questions(numbers, problems)
     check_old_location(problems)

@@ -3,7 +3,9 @@
 - Status: Accepted
 - Date: 2026-12-06 (new id, confirmed live); 2026-12-07 (block structure checked; user confirmed the id rule in writing); 2026-12-14 (block copy decided); 2026-12-10 and 2026-12-12 (duplicates and reuse as built)
 - Deciders: user
-- Design sections: 7 (steps 4 and 7), 12 (item 1)
+- Design sections: 7 (steps 4 and 7)
+- Milestones: [M5](../ROADMAP.md#milestones)
+- Open questions: 1
 - Supersedes: none
 
 ## Context

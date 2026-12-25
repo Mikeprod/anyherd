@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-20 (decided); the code and tests were merged with the file reuse work
 - Deciders: user
-- Design sections: 7 (step 4), 12
+- Design sections: 7 (step 4)
 - Supersedes: none. Amends the copy rule of ADR-0011 for duplicates confirmed with `c`
 
 ## Context

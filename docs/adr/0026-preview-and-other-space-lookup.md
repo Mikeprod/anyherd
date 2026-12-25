@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-06 (other-space lookup); 2026-12-15 (preview delay of 300 ms)
 - Deciders: user
-- Design sections: 5, 11 (M7), 12
+- Design sections: 5
+- Milestones: [M7](../ROADMAP.md#milestones)
 - Supersedes: none
 
 ## Context

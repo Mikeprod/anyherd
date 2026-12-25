@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-20
 - Deciders: user
-- Design sections: 7, 11 (ADR-0024 for the rule on names)
+- Design sections: 2, 7
+- Milestones: [M7](../ROADMAP.md#milestones)
 - Supersedes: none (narrows the "structured backend errors" item in ADR-0024)
 
 ## Context
