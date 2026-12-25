@@ -70,7 +70,7 @@ confirmed for the current app.
 
 ## Workflow for each milestone
 
-1. Read the milestone in `docs/ROADMAP.md`, and the open questions in `docs/OPEN-QUESTIONS.md`.
+1. Read the milestone in `docs/ROADMAP.md`, and the open questions (issues labelled `question` in the GitHub project).
 2. Write the failing tests first for the planner, executor and filter parser.
 3. Implement until `cargo test --workspace` passes. Run the agents that the change needs, as `docs/AGENTS.md` lists (the filter, planner, CLI and backend reviewers, and `docs-drift-keeper` for module and live-test changes).
 4. Run clippy and fmt. Fix all warnings.
@@ -100,7 +100,7 @@ The folder is documented in `docs/user/move.md` ("Where the logs and backups are
 Ask before:
 - choosing between the HTTP API and gRPC for a move
 - enabling source deletion (milestone M6)
-- changing defaults that affect data safety (`default_on_missing_dependency`, backup behaviour)
+- changing defaults that affect data safety (what the planner does with an undecided dependency, backup behaviour)
 - adding any dependency not listed in the design
 
 Do not ask about things the design already decides.

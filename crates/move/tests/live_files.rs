@@ -1,4 +1,4 @@
-//! Live checks of files (DESIGN.md section 7, steps 3 and 9; `docs/OPEN-QUESTIONS.md` question 2). Ignored
+//! Live checks of files (DESIGN.md section 7, steps 3 and 9; open question 2, GitHub issue #158). Ignored
 //! by default. Each test writes only to `ANYHERD_TEST_SPACE` (the source) and
 //! `ANYHERD_TARGET_SPACE` (the copies), and every object it makes carries the marker
 //! `files-live-<stamp>`, so the sweep removes it at the end.

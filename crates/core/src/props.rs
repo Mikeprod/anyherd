@@ -1,4 +1,4 @@
-//! Property edits (`docs/DESIGN.md` section 11, M3). Pure: no IO, no serde.
+//! Property edits (ADR-0028; milestone M3 in `docs/ROADMAP.md`). Pure: no IO, no serde.
 //!
 //! The user picks a property from a list, then types a value. The list is the
 //! properties the objects' types define, or every writable property of the

@@ -1,4 +1,4 @@
-//! Templates in a move (`docs/OPEN-QUESTIONS.md`, question 12). A moved template is copied as a new object with its blocks and
+//! Templates in a move (open question 12, GitHub issue #168). A moved template is copied as a new object with its blocks and
 //! values. A target template with the same name, type, values and blocks is reused
 //! instead. A target template with the same name and type but other content is a
 //! conflict: the user decides it on the copy screen (copy it as new, or drop it),

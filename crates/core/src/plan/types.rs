@@ -16,7 +16,7 @@ pub enum Decision {
 }
 
 /// What `plan` does with a dependency the user has not decided on.
-/// Mirrors `move.default_on_missing_dependency` in DESIGN.md section 9.
+/// The terminal app and the command line both use `Ask` (ADR-0008).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum MissingPolicy {
     /// Leave it pending, with a suggestion, for the user to decide.
@@ -91,7 +91,7 @@ pub struct Pending {
     pub in_source: bool,
     /// Move for an object: a link from a moved copy cannot point at another space, so
     /// the user is offered to move the dependency along (`docs/DESIGN.md` section 7).
-    /// None for a template: the user decides it, with no default (`docs/OPEN-QUESTIONS.md`, question 12).
+    /// None for a template: the user decides it, with no default (open question 12, GitHub issue #168).
     pub suggested: Option<Decision>,
     /// The ways the moved objects link to this dependency, sorted. Shown in the review.
     pub via: Vec<Via>,

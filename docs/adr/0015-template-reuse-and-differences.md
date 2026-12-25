@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-09 (matching rules, diff layout); 2026-12-17 (duplicate rule and the separate default dialog); 2026-12-18 (identical templates are reused, not moved)
 - Deciders: user
-- Design sections: 7 (step 2), 12 (item 12)
+- Design sections: 7 (step 2)
+- Open questions: 12
 - Supersedes: the diff-only rule of 2026-12-09 for identical templates
 
 ## Context

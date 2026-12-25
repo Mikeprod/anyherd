@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: not recorded (decided while building M3); verified live in the scratch space (API-NOTES, M3)
 - Deciders: user
-- Design sections: 5, 11 (M3)
+- Design sections: 5
+- Milestones: [M3](../ROADMAP.md#milestones)
 - Supersedes: none
 
 ## Context

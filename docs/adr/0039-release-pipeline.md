@@ -19,7 +19,7 @@ ADR-0033 added CI and a tag-triggered release that builds binaries and creates a
 - The documentation site is built by `scripts/build_docs_site.py` with mdBook, with the rustdoc API reference under `api/`, and deployed to GitHub Pages from `main`. The site lists its pages by name, so a new page is added there on purpose.
 - A nightly workflow builds `main` and replaces a rolling `nightly` pre-release. It is not a release and publishes nothing to crates.io.
 - A weekly workflow runs `cargo deny` for advisories, bans and sources. The licence check stays on pull requests.
-- Package managers (Homebrew, Scoop, winget) are not part of this decision. They are a post-v1 item in `docs/ROADMAP.md`.
+- Package managers (Homebrew, Scoop, winget) are not part of this decision. They are planned for a later release in the [GitHub milestones](https://github.com/Mikeprod/anyherd/milestones).
 
 ## Consequences
 

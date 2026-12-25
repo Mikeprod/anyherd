@@ -3,7 +3,9 @@
 - Status: Accepted
 - Date: 2026-12-06 (mentions and the rewrite order); 2026-12-07 (relations stored as ids, answered live); 2026-12-10 (body links); 2026-12-13 (mentions and body links to one target)
 - Deciders: user
-- Design sections: 3, 7 (steps 2, 7), 12 (item 4)
+- Design sections: 3, 7 (steps 2, 7)
+- Milestones: [M5](../ROADMAP.md#milestones), [M5B](../ROADMAP.md#milestones)
+- Open questions: 4
 - Supersedes: none
 
 ## Context

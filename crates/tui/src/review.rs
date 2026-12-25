@@ -69,7 +69,7 @@ pub struct Row {
     /// The user's answer, or `None` while undecided.
     pub decision: Option<Decision>,
     /// The planner's suggestion: Move for every dependency, except a template, which the
-    /// user decides (`None`). Reference is never suggested (`docs/OPEN-QUESTIONS.md`, question 9).
+    /// user decides (`None`). Reference is never suggested (open question 9, GitHub issue #165).
     pub suggested: Option<Decision>,
     /// A selected object the move starts from. `u` unselects it.
     pub root: bool,

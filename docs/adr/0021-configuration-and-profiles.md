@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: not recorded for key resolution and pairing (M1); 2026-12-17 (profiles, ANYTERM_API_KEY scope); 2026-12-19 (config values in the file, inheritance)
 - Deciders: user
-- Design sections: 9
+- Design sections: 5, 8, 9
 - Supersedes: none
 
 ## Context

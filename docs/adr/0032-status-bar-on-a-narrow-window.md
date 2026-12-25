@@ -3,7 +3,9 @@
 - Status: Accepted
 - Date: 2026-12-20
 - Deciders: user
-- Design sections: 5, 12 (item 17)
+- Design sections: 5
+- Milestones: [M7](../ROADMAP.md#milestones)
+- Open questions: 17
 - Supersedes: none (amends the layout rule of ADR-0027)
 
 ## Context
@@ -53,5 +55,5 @@ fit, and the count was drawn past the right edge, so it disappeared (test
 
 ## History
 
-- 2026-12-20: decided by the user (option 1 of the choices offered). Answers DESIGN section
-  12, item 17.
+- 2026-12-20: decided by the user (option 1 of the choices offered). Answers
+  open question 17, GitHub issue #173.

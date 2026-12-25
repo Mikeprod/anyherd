@@ -135,7 +135,7 @@ Two empty spaces, both granted `readwrite`. Every object created was archived (2
 - **Re-checked live, 2026-12-12** (`crates/move/tests/live_body_cross.rs`): a `link` block PATCHed into an object of the target that names an object of the source returns 400 `validation_failed` ("names no object in this space"), and nothing is stored (`object_node` refs stay empty). The reverse, source to target, is refused the same way. The same-space control is written (200) and read back as a stored reference.
 - **Markdown links are not stored references (2026-12-12)**: a body written as `[text](anytype://object?objectId=ID&spaceId=SPACE)`, created with `POST .../objects`, is accepted in both directions and even within one space, and the markdown read returns the link. But `object_node` reports no outgoing refs for it, even within one space. So a markdown link is text, not a `link` block, and does not count as a body link.
 
-Consequence for the design: a `link` block out of a moved copy must point at an object in the target space, or it must be dropped. A body link kept as a Reference is therefore written as text: the markdown link above, in the copy's body, which the API accepts across spaces (**Decided 2026-12-13**, `docs/OPEN-QUESTIONS.md`, question 9). Not yet run end to end: a live move with a body link kept as a Reference has not been run.
+Consequence for the design: a `link` block out of a moved copy must point at an object in the target space, or it must be dropped. A body link kept as a Reference is therefore written as text: the markdown link above, in the copy's body, which the API accepts across spaces (**Decided 2026-12-13**, open question 9, GitHub issue #165). Not yet run end to end: a live move with a body link kept as a Reference has not been run.
 
 ## Design points to confirm with the user
 
@@ -144,7 +144,7 @@ Consequence for the design: a `link` block out of a moved copy must point at an 
 
 ## Types and properties, create and archive, live (scratch term, 2026-12-06)
 
-Spike for `docs/OPEN-QUESTIONS.md`, question 5. Run in `ANYHERD_TEST_SPACE` (scratch term) only, with the scoped key. Every probe name starts with `spike_`. The type and both properties were archived afterwards (`DELETE`, 200). They were still listed in the space on 2026-12-07 and were deleted then (see the archive notes below).
+Spike for open question 5, GitHub issue #161. Run in `ANYHERD_TEST_SPACE` (scratch term) only, with the scoped key. Every probe name starts with `spike_`. The type and both properties were archived afterwards (`DELETE`, 200). They were still listed in the space on 2026-12-07 and were deleted then (see the archive notes below).
 
 - **Dry run**: `POST .../properties?dry_run=true` and `POST .../types?dry_run=true` return 200 with the would-be `created` list and write nothing. Confirmed.
 - **Create property**: `POST /v2/spaces/{space}/properties` with `{"name":"spike prop a","key":"spike_prop_a","format":"text"}` returns 201 `{"id","key"}`. It appears in `GET .../properties`. Confirmed.
@@ -225,7 +225,7 @@ Consequences for the design (DESIGN section 7, step 7):
 
 ## source_object write, live (scratch spaces `<source-space-id>` and `<target-space-id>`, 2026-12-09)
 
-Spike for `docs/OPEN-QUESTIONS.md`, question 12 (template rule). Probes only; all were permanently deleted (200 each).
+Spike for open question 12, GitHub issue #168 (template rule). Probes only; all were permanently deleted (200 each).
 
 - **Set on create, same space**: `POST .../objects` with `"template": "none"` and `"properties": {"source_object": ["<template id in the same space>"]}` returns 201. The read gives `source_object` holding that id. The body has no blocks: the template's blocks are not applied. Confirmed.
 - **PATCH, same space, source template**: `set_properties` with `{"source_object": ["<id>"]}` returns 200. The read holds the id, and the body has no blocks. Confirmed.
@@ -283,7 +283,7 @@ Run in `ANYHERD_TEST_SPACE` (scratch term) on objects created with `POST .../obj
 - **Note**: created with the same body, the name is not kept as a name. The `name` text appears as the first paragraph block, the markdown read has no heading, and search rows return an empty `name`. The object's properties hold no `name` key either.
 - **Effect**: note objects, live or in the Bin, show without a name in lists. The app falls back to the id in the review and error text, but the object list shows an empty name.
 - **Not decided**: whether a note's name should be set another way (a different create form or a property). Until it is, the app needs a fallback for notes.
-- **Decided 2026-12-10**: the display shows the first line of the body for a nameless object, cut to 40 characters, as DESIGN section 11 says. The Markdown read supplies it. Checked against the live reads above (`TEST Live: Groceries` gives that line as its label).
+- **Decided 2026-12-10**: the display shows the first line of the body for a nameless object, cut to 40 characters, as ADR-0025 says. The Markdown read supplies it. Checked against the live reads above (`TEST Live: Groceries` gives that line as its label).
 
 ## Block order, live (2026-12-11)
 
@@ -364,7 +364,7 @@ Question: how is an object's icon read and written? Read from `<source-space-id>
 Question: what does a page's file block look like, and can a copy write one that points at a file in the same space? Probe in `<target-space-id>` (Target scratch) only: a small text file uploaded, a page with no body created, the block written with `insert_blocks`, read back, then the page and the file permanently deleted.
 
 - **Upload**: `POST .../files` as multipart with the file in a part named `file` returns 201 `{"id", "name", "mime_type", "size"}`. The id is the file object's id: `GET .../objects/{id}` returns `"type": "file"`. Confirmed.
-- **Schema** (`GET /v2/schemas/object`): the block types `file`, `image`, `video`, `audio` and `pdf` take `object_id` (the file object's id) and optional `name`, `hash`, `mime_type`, `size`, `added_at` and `style`. A `bookmark` block also takes an `object_id`, which is not handled by the move (see DESIGN section 11).
+- **Schema** (`GET /v2/schemas/object`): the block types `file`, `image`, `video`, `audio` and `pdf` take `object_id` (the file object's id) and optional `name`, `hash`, `mime_type`, `size`, `added_at` and `style`. A `bookmark` block also takes an `object_id`, which is not handled by the move (planned for a later release: "Bookmark blocks" in the roadmap).
 - **Write**: `PATCH .../objects/{id}` with `{"ops": [{"op": "insert_blocks", "blocks": [{"type": "file", "object_id": "<file id>"}]}]}` returns 200 with one block created. Confirmed.
 - **Read**: `?include=blocks` returns `{"id", "type": "file", "object_id": "<file id>"}`. The id is the same one written. Confirmed.
 - **Markdown**: `?format=md` shows the file as a link, `[<name>](http://127.0.0.1:<port>/file/<file id>)`. The file id is in the link, so a copy's markdown holds its own file's id. Confirmed.

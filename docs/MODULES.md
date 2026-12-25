@@ -123,7 +123,7 @@ Plans the input for, copies, and logs a move. Depends on `backend` and `core`.
 | `exec/links.rs` | Rewrites links and mentions to point at copies. |
 | `exec/markdown_copy.rs` | Copies a note's body as blocks (`copy_blocks`), and gives the markdown the reuse check compares (`copy_markdown`). |
 | `exec/order.rs` | The order in which objects are copied. |
-| `exec/template_copy.rs` | Copies templates in a move, following the template rules in `docs/OPEN-QUESTIONS.md` question 12 (ADR-0014, ADR-0015). |
+| `exec/template_copy.rs` | Copies templates in a move, following the template rules in open question 12, GitHub issue #168 (ADR-0014, ADR-0015). |
 | `exec/delete.rs` | Source deletion (step 9, M6): archives the originals into the source Bin after verify, keeps any that an outside object still links to. Called only through `run_and_delete`. |
 | `exec/recover.rs` | Recovers copies a crashed run started and did not log: adopts the one matching object, copies again when none matches, stops on two or more. |
 | `exec/checks.rs` | Checks that must pass before any delete. |

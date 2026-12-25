@@ -156,7 +156,7 @@ async fn kept_referrers<B: Backend>(
 
 /// Every object of the source space: the object list, each type the list leaves
 /// out, and the Bin, since an archived object can still link to a moved original
-/// (`docs/OPEN-QUESTIONS.md`, question 3). An object found twice is listed once.
+/// (open question 3, GitHub issue #159). An object found twice is listed once.
 async fn source_objects<B: Backend>(
     backend: &B,
     space: &SpaceId,

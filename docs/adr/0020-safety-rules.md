@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-06 (test space rule, from section 8); 2026-12-12 (typed count on the command line); 2026-12-21 (an unset `ANYTERM_TEST_SPACE` skips the live test, and the skip is printed)
 - Deciders: user
-- Design sections: 8
+- Design sections: 7 (step 4), 8
+- Open questions: 6
 - Supersedes: none
 
 ## Context

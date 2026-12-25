@@ -193,7 +193,8 @@ Live integration tests are `#[ignore]`. They need the Anytype desktop app, and `
 - [`docs/MODULES.md`](docs/MODULES.md): where each module and function lives.
 - [`docs/API-REFERENCE.md`](docs/API-REFERENCE.md): the Anytype routes the backend uses, and where it differs from the spec.
 - [`docs/API-NOTES.md`](docs/API-NOTES.md): live evidence, spike results and open questions for the API.
-- [`docs/ROADMAP.md`](docs/ROADMAP.md): milestone status and what is planned next.
+- [`docs/ROADMAP.md`](docs/ROADMAP.md): status of the first milestones and the open V1 checks.
+- [GitHub milestones](https://github.com/Mikeprod/anyherd/milestones): what is planned next, by release.
 
 ## Status
 

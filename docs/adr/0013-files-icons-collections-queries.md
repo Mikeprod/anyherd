@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-07 (collections and queries copied; filters validated 2026-12-11); 2026-12-12 (files answered); 2026-12-18 (file block in a body; emoji icon)
 - Deciders: user
-- Design sections: 7 (steps 2a, 2b, 3, 5, 6), 12 (item 2)
+- Design sections: 7 (steps 2a, 2b, 3, 5, 6)
+- Open questions: 2
 - Supersedes: none (the 2026-12-07 refusal of files, collections and queries is superseded by the copy path below)
 
 ## Context
@@ -22,7 +23,7 @@ A move carries more than objects: files and media, collections (sets of objects)
   moved file is copied first, and the block is written with the copy's id, and the
   markdown link with it. A dropped file's block and its link line are left out. A kept
   file keeps its id. Bookmark blocks also point at an object and are not covered yet
-  (ROADMAP).
+  ([issue 86](https://github.com/Mikeprod/anyherd/issues/86)).
 - **Icon (step 2a).** An emoji icon is copied: the read takes the top-level `icon`
   (`dto::emoji_icon_of`), and the copy sets it with `set_properties` on `icon_emoji` after
   the create. A named icon, an image icon and a colour are not copied yet. Collections,

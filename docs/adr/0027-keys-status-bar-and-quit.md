@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-11 (open points raised); 2026-12-12 (status bar layout; the advanced ID view dropped); 2026-12-13 (Ctrl+C does nothing; Ctrl+Q on the main list only)
 - Deciders: user
-- Design sections: 5, 12 (items 14, 15, 16, 17)
+- Design sections: 5
+- Open questions: 14, 17
 - Supersedes: none
 
 ## Context
@@ -25,7 +26,7 @@ from a view that no longer exists.
 - **Advanced ID view dropped.** The quick-fix list asked for the advanced ID view to move
   off `A`. No such view exists, so the key needs no move (2026-12-12, user).
 
-Open points (see `docs/OPEN-QUESTIONS.md`):
+Open points (see the open question issues in the GitHub project):
 
 - **Ctrl+Q inside modal screens** (help, copy, approval, bulk, Bin, log viewer). Decided
   2026-12-20: it does nothing there. See ADR-0029.

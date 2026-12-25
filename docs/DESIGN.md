@@ -9,7 +9,7 @@ This file describes the system as it is built. It does not record how it got the
 - **API facts** are in `docs/API-REFERENCE.md` (every route the code uses, and where the backend
   differs from the spec) and `docs/API-NOTES.md` (live evidence). Every route has an entry in
   the reference (CLAUDE.md rule 6).
-- **Open questions** are in `docs/OPEN-QUESTIONS.md`, with the same numbers the code comments use.
+- **Open questions** are issues labelled `question` in the GitHub project. Code comments cite them by number and issue.
 - Items marked **[verify]** are not confirmed. Do not implement against them until
   `docs/API-NOTES.md` records the answer.
 
@@ -20,7 +20,7 @@ Sections keep their numbers, so references such as "section 7, step 2" stay vali
 Goals
 
 - Keyboard-driven browsing of spaces, types and objects.
-- Filtering by type, property, name and text, with a visible filter bar.
+- Filtering by type, name, space and Bin, with a visible filter bar.
 - Multi-select and bulk actions: edit a property, move, delete from the Bin.
 - Move objects between spaces, carrying their dependencies, with a review step before
   anything changes (ADR-0008).
@@ -116,7 +116,7 @@ type:task  name:roadmap  -archived  space:Work  type=task
 - Values with spaces are quoted: `name:"road map"`.
 - `type` is matched against type keys and names, with the ranking in ADR-0005.
 - `archived` shows the Bin. `tag` and `status` parse but the bar rejects them until the API
-  location of that data is confirmed (ROADMAP).
+  location of that data is confirmed ([issue 82](https://github.com/Mikeprod/anyherd/issues/82)).
 - The selection is always a subset of the visible objects. Bulk actions never act on hidden
   objects.
 
@@ -146,6 +146,8 @@ Keys
 - `t`: focus the Types pane.
 - `j` `k` / arrows: move in a list. In Preview they scroll a line at a time. `PgUp` `PgDn`
   scroll a page. The preview scroll resets when the selection changes.
+- The preview loads once the highlight has rested on an object for 300 ms. A link target in
+  another space opened in this session is shown with that space's name (ADR-0026).
 - `/`: focus the filter bar. `esc` leaves it. Enter applies, Esc discards the draft.
 - `space`: in Objects, toggle selection of the highlighted object; in Types, filter by the
   highlighted type; in Spaces and Preview, nothing. `a` selects all visible, `A` clears.
@@ -154,8 +156,6 @@ Keys
 - `e`: edit one property of the highlighted object. `g`: set one property on the selection.
   Both open the bulk edit flow (ADR-0028).
 - `m`: move the selection to another space; starts the move wizard (section 7).
-- `d`: delete the selection, with a typed count, outside the Bin.
-- `l`: add the selection to a list.
 - `R` and `D` in the Bin view: restore, and permanently delete, the selected Bin objects or
   the highlighted one (ADR-0007). Outside the Bin they show a notice.
 - `L`: the move log viewer (ADR-0019).
@@ -163,7 +163,8 @@ Keys
 - Clicking the move log path in the status line opens the file. The mouse is captured, so
   Shift-drag selects text in most terminals.
 - `r`: reload from the backend.
-- `?`: help overlay. `Ctrl+Q`: quit, on the main list only (ADR-0027).
+- `?`: help overlay. `Ctrl+Q`: quit, on the main list only (ADR-0027, ADR-0029).
+- On a narrow window the status bar keeps the object count and shortens the actions (ADR-0032).
 
 Keys for the copy screen, the approval screen and the review are shown in those screens.
 Their rules are in section 7.
@@ -181,6 +182,7 @@ Their rules are in section 7.
   `--ids-file -` reads the ids.
 - `anyherd list [--filter <FILTER>]` lists objects, one tab-separated line each
   (space, id, name).
+- Planned for 0.4, not built: the `anyherd backups` commands print JSON with `--json` (ADR-0044).
 
 ## 6. State and update loop
 
@@ -217,6 +219,7 @@ planner never performs IO. Step numbers are the ones the code comments cite, so 
 4. **Confirm.** A summary shows the counts of move, reference, drop and already present.
    The user types the number of objects to move. The typed count is the gate, as on the copy
    screen and in the bulk edit (ADR-0020). Typing the target name was tried and rejected.
+   The copy screen's prompt names the action: move, move for good or copy (ADR-0030).
 5. **Execute,** in this order. Every question is asked before the first write (ADR-0010,
    ADR-0014, ADR-0015), in the order below. The run starts after the last answer, so a cancel
    writes nothing.
@@ -288,7 +291,8 @@ moves, newest first, and reads one log's records.
 
 `$XDG_CONFIG_HOME/anyherd/config.toml`. The first run writes the file with every value set.
 A missing value stops Anyherd with an error naming the table and the key. The code has no
-defaults for these values (ADR-0021).
+defaults for these values (ADR-0021). The folders and variables from before the rename from
+anyterm are not read (ADR-0040).
 
 ```toml
 default_profile = "prod"      # used without --profile; unset means [backend]
@@ -306,12 +310,6 @@ key_file = "~/.config/anyherd/key_test"   # default: key_<name> next to config.t
 [profiles.prod]
 url = "http://127.0.0.1:31009"
 prod = true                   # switching to it asks for its name
-
-[move]
-default_on_missing_dependency = "ask"  # ask | move | reference | drop
-
-[ui]
-theme = "dark"
 ```
 
 Key resolution: `ANYHERD_API_KEY` (default profile only), then the profile's key file, then
@@ -334,29 +332,6 @@ Local checks are `scripts/check.ps1` (Windows PowerShell) and `scripts/check.sh`
 `-D warnings` on all targets (ADR-0036), the test suite, the module-map drift check, the
 layering check, the decision-record check (ADR-0022) and the link and anchor check of the
 user docs (ADR-0034). The live `#[ignore]` tests run only on request, against the scratch
-spaces (`docs/LIVE-TESTS.md`).
+spaces (`docs/LIVE-TESTS.md`), which are found by name (ADR-0038, ADR-0041).
 
-CI (`.github/workflows/ci.yml`) runs the local checks on every pull request and on `main`; the test job runs on Linux, Windows and macOS. Release (`.github/workflows/release.yml`) reruns CI on the tagged commit and then publishes the GitHub Release and the crates (ADR-0039). The release profile in `Cargo.toml` strips symbols and uses thin LTO for every shipped binary (ADR-0043).
-
-## 11. Milestones
-
-**V1** delivers section 1: browse, filter, select, bulk-edit, and move objects between spaces,
-with review, verify, the move log, and the source deleted only after a passing verify (ADR-0023).
-V1 ends with M7.
-
-Milestone IDs, with their status in `docs/ROADMAP.md`:
-
-- **M0** API spike: endpoints, link storage, ID behaviour. Findings in `docs/API-NOTES.md`; the routes are in `docs/API-REFERENCE.md`.
-- **M1** Read-only TUI.
-- **M2** Filtering and selection (ADR-0005).
-- **M3** Bulk property edit (ADR-0028).
-- **M4** Planner (ADR-0008).
-- **M5** Executor on a scratch space: copy, links, verify, log (ADR-0011, 0012, 0018).
-- **M5B** Body links and recovery of unfinished copies (ADR-0012, ADR-0016).
-- **M6** Source deletion as the move action, and the log viewer (ADR-0019).
-- **M7** Polish: help overlay, errors, performance on large spaces (ADR-0024, 0025, 0026).
-- **M8** Create objects (after V1).
-- **M9** Create properties (after V1; needs a spike; changes a type's definition).
-
-Later work, not blocking V1, is listed in `docs/ROADMAP.md` under "After V1".
-
+CI (`.github/workflows/ci.yml`) runs the local checks on every pull request and on `main`; the test job runs on Linux, Windows and macOS. Release (`.github/workflows/release.yml`) reruns CI on the tagged commit and then publishes the GitHub Release and the crates (ADR-0039). The release profile in `Cargo.toml` strips symbols and uses thin LTO for every shipped binary (ADR-0043). Each nightly build gets its own tag (ADR-0042).

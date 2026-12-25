@@ -3,7 +3,9 @@
 - Status: Accepted
 - Date: 2026-12-07 (failure handling and the report); 2026-12-11 (the move action, no flag); 2026-12-12 (the three choices, `P` and `--permanent`)
 - Deciders: user
-- Design sections: 6 (report), 7 (steps 6 and 9), 8, 12 (items 6, 7)
+- Design sections: 5 (log viewer), 7 (steps 6 and 9), 8
+- Milestones: [M6](../ROADMAP.md#milestones)
+- Open questions: 7
 - Supersedes: `--allow-delete` (2026-12-11), and the rollback hint in the report (2026-12-07)
 
 ## Context
@@ -34,8 +36,8 @@ never delete a source.
   Sources are never deleted after a failed verify. Each step is idempotent: a re-run skips
   objects already in the log as copied.
 - **Report.** The report says success, or the first failure, with the path to the log. It
-  has no rollback hint. Rollback is a later milestone (ROADMAP): delete the copies listed
-  in the log.
+  has no rollback hint. Undoing a move is planned ([issue 55](https://github.com/Mikeprod/anyherd/issues/55)): delete the copies
+  listed in the log.
 - Rollback deletes the created copies, adopted ones included (ADR-0016).
 
 ## Consequences

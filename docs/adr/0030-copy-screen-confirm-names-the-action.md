@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-20
 - Deciders: user
-- Design sections: 5, 7, 8 (`docs/OPEN-QUESTIONS.md`, question 16)
+- Design sections: 5, 7, 8
+- Open questions: 16
 - Supersedes: none
 
 ## Context
@@ -50,5 +51,5 @@ though it deletes the originals. ADR-0027 left the wording open.
 
 ## History
 
-- 2026-12-20: decided by the user. Answers `docs/OPEN-QUESTIONS.md`, question 16 and the open point in
+- 2026-12-20: decided by the user. Answers open question 16, GitHub issue #172 and the open point in
   ADR-0027.

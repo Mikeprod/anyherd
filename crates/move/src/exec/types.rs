@@ -44,7 +44,7 @@ pub struct Copyable {
     pub icon: Option<String>,
 }
 
-/// A template as the executor copies it (`docs/OPEN-QUESTIONS.md`, question 12).
+/// A template as the executor copies it (open question 12, GitHub issue #168).
 #[derive(Debug, Clone, PartialEq)]
 pub struct TemplateData {
     pub template_for: String,

@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-09 (source_object and default rules); 2026-12-12 (no suggested decision; the copy-screen question); 2026-12-17 (the copy-screen dialog and the choice that replaces the default question); 2026-12-18 (the default-question refusal rules)
 - Deciders: user
-- Design sections: 7 (step 2), 12 (item 12)
+- Design sections: 3, 7 (step 2)
+- Open questions: 12
 - Supersedes: the Move-by-default rule for a template (2026-12-07) and the "suggested first" rule (2026-12-09)
 
 ## Context
