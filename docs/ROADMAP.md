@@ -22,19 +22,24 @@ Status values for milestones: `Done`, `Closed`, `In progress`, `Not started`, `B
 
 ## Milestones
 
+The initial items, M0 to M9. **V1** delivers the goals in `docs/DESIGN.md` section 1: browse,
+filter, select, bulk-edit, and move objects between spaces, with review, verify, the move log,
+and the source deleted only after a passing verify (ADR-0023). V1 ends with M7. Later work is
+under "After V1".
+
 | ID | Milestone | Status | Notes | Design |
 |---|---|---|---|---|
-| M0 | API spike | Done | Endpoints, link storage and ID behaviour confirmed in `docs/API-NOTES.md`; routes in `docs/API-REFERENCE.md` | 11 |
+| M0 | API spike: endpoints, link storage, ID behaviour | Done | Endpoints, link storage and ID behaviour confirmed in `docs/API-NOTES.md`; routes in `docs/API-REFERENCE.md` | — |
 | M1 | Read-only TUI | Done | Spaces, Types, Objects, Markdown preview, first-run pairing | 2, 9 |
-| M2 | Filtering and selection | Done | Filter parser and bar; multi-select; `f` writes into the bar | 4 |
+| M2 | Filtering and selection | Done | Filter parser and bar; multi-select; `f` writes into the bar | 4, ADR-0005 |
 | M3 | Bulk property edit | Done | `e` and `g`; preview; typed count; verified live for the confirmed formats | ADR-0028 |
 | M4 | Planner | Done | `core::plan` pure, with tests; review screen shows the plan | ADR-0008 |
-| M5 | Executor on a scratch space | Closed | Copy, link rewrite, verify, log; live runs passed 2026-12-07. Its own decisions are closed; the delete step is M6 | ADR-0011, 0012, 0018 |
-| M5B | Body links and recovery | Closed | Body links built 2026-12-10; recovery built 2026-12-11, its three live cases passed that day (ADR-0016). Mentions and body links to one target added 2026-12-13 (ADR-0012). All these live tests passed in the 2026-12-20 full run (`docs/LIVE-TESTS.md`) | ADR-0012, 0016 |
-| M6 | Source deletion and log viewer | Closed | Delete as the move action merged into `main` 2026-12-12. Delete step, Bin permanent delete and log reading passed live 2026-12-20. Log viewer screen check confirmed by hand 2026-12-20 | ADR-0019 |
-| M7 | Polish (V1) | Closed | Built: pagination, preview delay, Bin pane, labels, notices, default confirmation, template diff, narrow status bar. Remaining checks sit in the V1 list | ADR-0024, 0025, 0026, 0032 |
-| M8 | Create objects | Not started | After V1. Needs `POST .../objects` confirmed in a live run | 11 |
-| M9 | Create properties | Not started | After M8. Needs a spike first | 11 |
+| M5 | Executor on a scratch space: copy, links, verify, log | Closed | Copy, link rewrite, verify, log; live runs passed 2026-12-07. Its own decisions are closed; the delete step is M6 | ADR-0011, 0012, 0018 |
+| M5B | Body links and recovery of unfinished copies | Closed | Body links built 2026-12-10; recovery built 2026-12-11, its three live cases passed that day (ADR-0016). Mentions and body links to one target added 2026-12-13 (ADR-0012). All these live tests passed in the 2026-12-20 full run (`docs/LIVE-TESTS.md`) | ADR-0012, 0016 |
+| M6 | Source deletion as the move action, and the log viewer | Closed | Delete as the move action merged into `main` 2026-12-12. Delete step, Bin permanent delete and log reading passed live 2026-12-20. Log viewer screen check confirmed by hand 2026-12-20 | ADR-0019 |
+| M7 | Polish (V1): help overlay, errors, performance on large spaces | Closed | Built: pagination, preview delay, Bin pane, labels, notices, default confirmation, template diff, narrow status bar. Remaining checks sit in the V1 list | ADR-0007, 0024, 0025, 0026, 0031, 0032 |
+| M8 | Create objects | Not started | After V1. Needs `POST .../objects` confirmed in a live run | — |
+| M9 | Create properties | Not started | After M8. Needs a spike first; changes a type's definition | — |
 | V1 | First release | In progress | Ends with M7. Open items below must close first | ADR-0023 |
 
 ## V1: open items
@@ -84,18 +89,20 @@ Not blocking V1. Each row is a later release or a spike.
 |---|---|---|---|
 | Rollback | Not started | Deletes the copies listed in the log. Not built (ADR-0019) | 7 |
 | Preview cache for other-space probes | Not started | Per session; accepted until needed (ADR-0026) | 5 |
-| v1 API support | Not started | Only if a user asks. Needs a live v1 check first (ADR-0023). History in `docs/API-NOTES.md` | 11 |
-| v1 endpoint field check | Not started | Docs-only check against the v1 reference | 11 |
-| Rate limit on Anytype 0.58.0 or later | Not started | Re-test the write pacing (`crates/backend/tests/live_rate_limit.rs`) on the app version in use. Anytype 0.58.0 changed the limit (user report). Decide whether `pacing.rs` stays. Record the app version in `docs/API-NOTES.md` | 11 |
+| v1 API support | Not started | Only if a user asks. Needs a live v1 check first (ADR-0023). History in `docs/API-NOTES.md` | — |
+| v1 endpoint field check | Not started | Docs-only check against the v1 reference | — |
+| Rate limit on Anytype 0.58.0 or later | Not started | Re-test the write pacing (`crates/backend/tests/live_rate_limit.rs`) on the app version in use. Anytype 0.58.0 changed the limit (user report). Decide whether `pacing.rs` stays. Record the app version in `docs/API-NOTES.md` | — |
 | Bookmark blocks | Not started | Needs a spike: a bookmark across spaces | 7 |
 | Named icons, image icons and colours | Not started | Colour write and image route need a spike (ADR-0013) | 7 |
 | Package managers: Homebrew tap, Scoop bucket, winget | Not started | Decided 2026-12-21: after V1. Needs the tap and bucket repositories, their tokens, a winget manifest submitted once by hand, and a job that renders the manifests from `SHA256SUMS.txt` (ADR-0039) | 1 |
 | Icons on collections, files, queries and templates | Not started | Each has its own copy path | 7 |
 | Icon lost on a failed write | Not started | Adopt path does not write the icon again (ADR-0016) | 7 |
-| Rename objects | Not started | Spike first: a name write route is not recorded | 11 |
-| Type colours | Not started | Needs a design decision: per space or global | 11 |
-| Space members view | Not started | Spike first: the members route is not checked live | 11 |
-| Clickable mentions in the preview | Not started | Keyboard first, mouse second | 11 |
+| Add the selection to a collection | Not started | A key that adds the selected objects to a collection. Planned for 0.6, with the collection routes | — |
+| Themes | Not started | Nice to have. Planned for 1.4, with the language setting | — |
+| Rename objects | Not started | Spike first: a name write route is not recorded | — |
+| Type colours | Not started | Needs a design decision: per space or global | — |
+| Space members view | Not started | Spike first: the members route is not checked live | — |
+| Clickable mentions in the preview | Not started | Keyboard first, mouse second | — |
 | Filter on labels (`name:` for nameless objects) | Not started | ADR-0025 | 4 |
 | Filter terms `tag` and `status` | Not started | Parse today, rejected by the bar until the API location is confirmed (ADR-0005) | 4 |
 | Verify of a body with mentions | Not started | Verify does not compare the body of an object that has mentions, since the mentions read back in a different form. Name, type and property values are still compared | 7 |
