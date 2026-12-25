@@ -27,8 +27,9 @@ The project's key and all live work use v2.
     `format=md`) have no v1 form in the spec.
   - Templates, block copy and icons would be refused on a v1 profile.
   - A live v1 check comes first. A field-level check of each v1 endpoint against the v1
-    reference is docs-only, and is listed in ROADMAP.
-- Anything listed under "After V1" in `docs/ROADMAP.md` is a later release. It does not block V1.
+    reference is docs-only.
+- Anything planned in the [GitHub milestones](https://github.com/Mikeprod/anyherd/milestones) after V1 is a
+  later release. It does not block V1.
 
 ## Consequences
 

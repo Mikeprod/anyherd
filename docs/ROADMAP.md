@@ -24,8 +24,11 @@ Status values for milestones: `Done`, `Closed`, `In progress`, `Not started`, `B
 
 The initial items, M0 to M9. **V1** delivers the goals in `docs/DESIGN.md` section 1: browse,
 filter, select, bulk-edit, and move objects between spaces, with review, verify, the move log,
-and the source deleted only after a passing verify (ADR-0023). V1 ends with M7. Later work is
-under "After V1".
+and the source deleted only after a passing verify (ADR-0023). V1 ends with M7.
+
+Later work is planned in the [GitHub milestones](https://github.com/Mikeprod/anyherd/milestones), one per
+release. Items without an issue yet are in `scripts/roadmap_items.json`. Not planned: a gRPC
+backend (ADR-0002) and support for the v1 API (ADR-0023).
 
 | ID | Milestone | Status | Notes | Design |
 |---|---|---|---|---|
@@ -80,39 +83,6 @@ and has not passed on the scratch spaces yet.
 | Scratch-space fixtures after the 2026-12-19 manual run | `scripts/live-fixtures.ps1` (or `.sh`), `docs/LIVE-TESTS.md` | Open. The app's empty-Bin on 2026-12-19 removed `anyterm-fixture-bin-target` from `lj6qsa`, and other objects not made by the checks. Re-run the fixtures script before the next live run, and record a start count of both spaces |
 | Email and phone property writes | ADR-0028 | Formats not in the scratch space |
 | Preview on a space of several hundred objects | ADR-0026 | Checked by hand on 2026-12-19, reported by the user. The list paging at 500 objects passed on 2026-12-20 |
-
-## After V1
-
-Not blocking V1. Each row is a later release or a spike.
-
-| Item | Status | Notes | Design |
-|---|---|---|---|
-| Rollback | Not started | Deletes the copies listed in the log. Not built (ADR-0019) | 7 |
-| Preview cache for other-space probes | Not started | Per session; accepted until needed (ADR-0026) | 5 |
-| v1 API support | Not started | Only if a user asks. Needs a live v1 check first (ADR-0023). History in `docs/API-NOTES.md` | — |
-| v1 endpoint field check | Not started | Docs-only check against the v1 reference | — |
-| Rate limit on Anytype 0.58.0 or later | Not started | Re-test the write pacing (`crates/backend/tests/live_rate_limit.rs`) on the app version in use. Anytype 0.58.0 changed the limit (user report). Decide whether `pacing.rs` stays. Record the app version in `docs/API-NOTES.md` | — |
-| Bookmark blocks | Not started | Needs a spike: a bookmark across spaces | 7 |
-| Named icons, image icons and colours | Not started | Colour write and image route need a spike (ADR-0013) | 7 |
-| Package managers: Homebrew tap, Scoop bucket, winget | Not started | Decided 2026-12-21: after V1. Needs the tap and bucket repositories, their tokens, a winget manifest submitted once by hand, and a job that renders the manifests from `SHA256SUMS.txt` (ADR-0039) | 1 |
-| Icons on collections, files, queries and templates | Not started | Each has its own copy path | 7 |
-| Icon lost on a failed write | Not started | Adopt path does not write the icon again (ADR-0016) | 7 |
-| Add the selection to a collection | Not started | A key that adds the selected objects to a collection. Planned for 0.6, with the collection routes | — |
-| Themes | Not started | Nice to have. Planned for 1.4, with the language setting | — |
-| Rename objects | Not started | Spike first: a name write route is not recorded | — |
-| Type colours | Not started | Needs a design decision: per space or global | — |
-| Space members view | Not started | Spike first: the members route is not checked live | — |
-| Clickable mentions in the preview | Not started | Keyboard first, mouse second | — |
-| Filter on labels (`name:` for nameless objects) | Not started | ADR-0025 | 4 |
-| Filter terms `tag` and `status` | Not started | Parse today, rejected by the bar until the API location is confirmed (ADR-0005) | 4 |
-| Verify of a body with mentions | Not started | Verify does not compare the body of an object that has mentions, since the mentions read back in a different form. Name, type and property values are still compared | 7 |
-| Planning: show dependency reasons in the review | Not started | The reason is recorded in the data (ADR-0008) | 7 |
-| Email and phone property writes | Not started | Decided 2026-12-20: after V1. The formats are not in the scratch space (ADR-0028) | 5 |
-| gRPC backend | Not started | Optional. Only if the HTTP API cannot keep what a move needs (ADR-0002) | 2 |
-| Backup CLI: `backups list`, `show`, `check` | Not started | Read-only, no key needed. Phase 1 of the backup plan below | 8 |
-| Restore from a backup | Not started | Ask first: five decisions, listed in the backup plan. Writes to Anytype | 8 |
-| Export of spaces to Markdown and JSON | Not started | Ask first: three decisions, and a spike. Read-only, writes only to a folder the user names | 8 |
-| Versioned documentation site | Not started | GitHub Pages holds one site per deploy. Option chosen: build each release tag into its own folder (`/v0.2.0/`) in the same Pages artifact, keep `main` at its own path and point `/` at the latest release. Needs `build_docs_site.py` to take a ref and a folder, a tag trigger in `docs.yml`, a version index page, and a check of the 1 GB Pages size limit. Updates `docs/RELEASE.md` ("Documentation site") | — |
 
 ## Backup and export plan (after V1)
 
@@ -285,27 +255,3 @@ When a phase is built and its tests pass, the same change updates:
 - Phase 1 needs no other answers.
 - Phase 2 waits for the five restore answers.
 - Phase 2B waits for its three answers and its spike. The spike is read-only, so it can run once answered.
-
-## Proposed release vision
-
-**Proposal only. Nothing here is decided.** Versions and order need the user's approval. Each scope
-change that makes a decision needs its own ADR. The "v1 API support" row above is the Anytype API
-version, not an Anyherd release.
-
-| Release | Scope | Gate |
-|---|---|---|
-| **1.0** (V1) | M7 closed. Close the V1 open items: the mixed selection move run, the move log check, the CI and release merge (ADR-0033). Separate the crate responsibilities: the CLI split and the TUI decoupling it needs (`docs/SPLIT-ROADMAP.md`, phase 2) | All V1 open items Done; `cargo tree -p anyherd-cli` lists no `ratatui` or `crossterm` |
-| **1.0.x** (fixes) | Icon lost on a failed write (ADR-0016). Verify of a body with mentions (its own row, currently after V1). Live runs still owed: the body link `Reference` in a full move, the Bin restore log, reading an archived object. Re-run the scratch-space fixtures before them | Each fix has a test and a live run where the debt table names one |
-| **1.1** (backups, read-only) | Backup Phase 1: `backups list`, `show`, `check`, in `crates/cli` | The CLI split is done (in 1.0) |
-| **1.2** (restore) | Backup Phase 2 and its Bin-backup rule | The five restore answers, and a restore ADR |
-| **1.3** (export) | Export phase 2B | The three export answers and the spike recorded in `docs/API-NOTES.md` |
-| **1.4** (create) | M8 create objects, then M9 create properties | `POST .../objects` confirmed in a live run (M8); a spike first for M9 |
-| **1.5** (polish, object features) | Clickable mentions, rename objects, dependency reasons in the review, filter terms `tag` and `status`, icons on collections, files, queries and templates, preview cache | Each item's own spike or decision (rows above) |
-| **Later, not scheduled** | Named, image and colour icons; type colours; space members view; email and phone property writes; bookmark blocks | Spikes or a user decision, as each row says |
-| **Not planned** | Rollback (ADR-0019: not built); gRPC backend (only if the HTTP API fails, ADR-0002); v1 API support | Reopen only by a new ADR or a user request |
-
-Why this order: the fixes first, because they close live-test debt and a verify gap in code that
-already ships. The crate split is part of V1, because the backup commands go in its new CLI crate.
-Backups next, because the data already exists and read-only commands need no answers. Restore before export, because the restore data is the only copy for a `--permanent`
-move. Create (M8, M9) after that, since it writes new objects and needs a live confirmation first.
-The user can reorder 1.2 to 1.4 without changing any other row.
