@@ -283,7 +283,7 @@ Run in `ANYHERD_TEST_SPACE` (scratch term) on objects created with `POST .../obj
 - **Note**: created with the same body, the name is not kept as a name. The `name` text appears as the first paragraph block, the markdown read has no heading, and search rows return an empty `name`. The object's properties hold no `name` key either.
 - **Effect**: note objects, live or in the Bin, show without a name in lists. The app falls back to the id in the review and error text, but the object list shows an empty name.
 - **Not decided**: whether a note's name should be set another way (a different create form or a property). Until it is, the app needs a fallback for notes.
-- **Decided 2026-12-10**: the display shows the first line of the body for a nameless object, cut to 40 characters, as DESIGN section 11 says. The Markdown read supplies it. Checked against the live reads above (`TEST Live: Groceries` gives that line as its label).
+- **Decided 2026-12-10**: the display shows the first line of the body for a nameless object, cut to 40 characters, as ADR-0025 says. The Markdown read supplies it. Checked against the live reads above (`TEST Live: Groceries` gives that line as its label).
 
 ## Block order, live (2026-12-11)
 
@@ -364,7 +364,7 @@ Question: how is an object's icon read and written? Read from `<source-space-id>
 Question: what does a page's file block look like, and can a copy write one that points at a file in the same space? Probe in `<target-space-id>` (Target scratch) only: a small text file uploaded, a page with no body created, the block written with `insert_blocks`, read back, then the page and the file permanently deleted.
 
 - **Upload**: `POST .../files` as multipart with the file in a part named `file` returns 201 `{"id", "name", "mime_type", "size"}`. The id is the file object's id: `GET .../objects/{id}` returns `"type": "file"`. Confirmed.
-- **Schema** (`GET /v2/schemas/object`): the block types `file`, `image`, `video`, `audio` and `pdf` take `object_id` (the file object's id) and optional `name`, `hash`, `mime_type`, `size`, `added_at` and `style`. A `bookmark` block also takes an `object_id`, which is not handled by the move (see DESIGN section 11).
+- **Schema** (`GET /v2/schemas/object`): the block types `file`, `image`, `video`, `audio` and `pdf` take `object_id` (the file object's id) and optional `name`, `hash`, `mime_type`, `size`, `added_at` and `style`. A `bookmark` block also takes an `object_id`, which is not handled by the move (see "After V1" in ROADMAP.md).
 - **Write**: `PATCH .../objects/{id}` with `{"ops": [{"op": "insert_blocks", "blocks": [{"type": "file", "object_id": "<file id>"}]}]}` returns 200 with one block created. Confirmed.
 - **Read**: `?include=blocks` returns `{"id", "type": "file", "object_id": "<file id>"}`. The id is the same one written. Confirmed.
 - **Markdown**: `?format=md` shows the file as a link, `[<name>](http://127.0.0.1:<port>/file/<file id>)`. The file id is in the link, so a copy's markdown holds its own file's id. Confirmed.
