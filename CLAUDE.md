@@ -14,7 +14,7 @@ Terminal UI for Anytype: browse, filter, select, bulk-edit, and move objects bet
 Full setup, with install commands for Windows, Linux, macOS and the dev container, is in `docs/DEVELOPMENT.md`. The short list:
 
 - Rust via rustup. `rust-toolchain.toml` (channel `stable`) installs rustfmt, clippy and llvm-tools-preview. Windows also needs the MSVC C++ build tools.
-- `cargo install cargo-insta --locked` (for `cargo insta review`) and `cargo install cargo-llvm-cov --locked` (for coverage).
+- `cargo binstall -y cargo-insta cargo-llvm-cov` (for `cargo insta review` and coverage). This needs `cargo-binstall`, installed once with `cargo install cargo-binstall --locked`. Without it, use `cargo install cargo-insta --locked` and `cargo install cargo-llvm-cov --locked`.
 - Python 3.8 or newer. Scripts run it as `python -I` (PowerShell) or `$PYTHON -I`, default `python3` (bash).
 - PowerShell 5.1 on Windows, or bash and curl on Linux and macOS.
 - The Anytype desktop app, only for the live tests.

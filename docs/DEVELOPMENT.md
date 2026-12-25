@@ -8,8 +8,9 @@ This page lists what a developer needs on their machine, how to set it up on Win
 | --- | --- | --- | --- |
 | Rust toolchain: `rustup`, `cargo`, `rustc` | stable (Rust 1.99 was used for the last full run) | building, tests, clippy, fmt | [rustup.rs](https://rustup.rs). The repo's `rust-toolchain.toml` adds `rustfmt`, `clippy` and `llvm-tools-preview`. |
 | C linker (Windows only) | MSVC build tools | linking on Windows | The "Desktop development with C++" workload of Visual Studio Build Tools. `rustup` offers it during install. |
-| `cargo-insta` | 1.x | `cargo insta review` after an intentional UI change | `cargo install cargo-insta --locked` |
-| `cargo-llvm-cov` | 0.9 (0.9.4 was used) | line coverage (`scripts/coverage.*`) | `cargo install cargo-llvm-cov --locked` |
+| `cargo-insta` | 1.x | `cargo insta review` after an intentional UI change | `cargo binstall -y cargo-insta` (or `cargo install cargo-insta --locked`) |
+| `cargo-llvm-cov` | 0.9 (0.9.4 was used) | line coverage (`scripts/coverage.*`) | `cargo binstall -y cargo-llvm-cov` (or `cargo install cargo-llvm-cov --locked`) |
+| `cargo-deny` | 0.22 | the licence and advisory check in `docs/RELEASE.md` | `cargo binstall -y cargo-deny` (or `cargo install cargo-deny --locked`) |
 | Python | 3.8 or newer | the drift, decision-record and link checks in `scripts/check_*.py` | Windows: [python.org](https://www.python.org/downloads/) or `winget install Python.Python.3.12`. Linux and macOS: the system `python3`, or your package manager. |
 | PowerShell | 5.1 (built into Windows 10 and 11) | the `.ps1` scripts on Windows | Already installed. |
 | bash, curl | any recent | the `.sh` scripts on Linux and macOS | Already installed on most systems. |
@@ -19,14 +20,15 @@ This page lists what a developer needs on their machine, how to set it up on Win
 
 You do not need the Anytype app to build, test or run the checks. Only the `#[ignore]` live tests call it.
 
+The cargo tools below are installed with [cargo-binstall](https://github.com/cargo-bins/cargo-binstall), which downloads a prebuilt binary instead of compiling the tool. Install it once with `cargo install cargo-binstall --locked` (this step compiles). If a tool has no prebuilt binary for your platform, `cargo binstall` compiles it from source, as `cargo install` does. Without cargo-binstall, use `cargo install <tool> --locked` for each tool.
+
 ## Setup on Windows
 
 1. Install rustup and the Visual Studio C++ build tools (see the table). Open a new PowerShell window afterwards.
 2. From the repo root, install the two cargo tools:
 
    ```powershell
-   cargo install cargo-insta --locked
-   cargo install cargo-llvm-cov --locked
+   cargo binstall -y cargo-insta cargo-llvm-cov
    ```
 
 3. Check that Python is on the path as `python`. `scripts/check.ps1` calls `python`, not `python3`:
@@ -49,8 +51,7 @@ You do not need the Anytype app to build, test or run the checks. Only the `#[ig
 3. Install the two cargo tools:
 
    ```sh
-   cargo install cargo-insta --locked
-   cargo install cargo-llvm-cov --locked
+   cargo binstall -y cargo-insta cargo-llvm-cov
    ```
 
 4. Check the setup:

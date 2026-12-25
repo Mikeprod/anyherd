@@ -5,7 +5,7 @@
 #   html/         browsable report (open html/index.html)
 #   badge.json    shields.io endpoint data for a coverage badge
 #
-# Needs: cargo install cargo-llvm-cov --locked, and rustup component add llvm-tools-preview.
+# Needs: cargo binstall -y cargo-llvm-cov (or cargo install cargo-llvm-cov --locked), and rustup component add llvm-tools-preview.
 # Live integration tests are #[ignore] and are not part of the measurement.
 # Test-only files (tests/ folders, *_tests.rs, live_tests/) are excluded, so the
 # figure reflects production code. Live helpers would otherwise count as 0%.
@@ -22,7 +22,7 @@ $out = Join-Path $root 'target/coverage'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 
 if (-not (Get-Command cargo-llvm-cov -ErrorAction SilentlyContinue)) {
-    throw 'cargo-llvm-cov is not installed. Run: cargo install cargo-llvm-cov --locked'
+    throw 'cargo-llvm-cov is not installed. Run: cargo binstall -y cargo-llvm-cov (or: cargo install cargo-llvm-cov --locked)'
 }
 
 # Accepts both / and \ because Windows paths use backslashes.
