@@ -85,7 +85,7 @@ and has not passed on the scratch spaces yet.
 
 ## Waiting for an answer
 
-Work that cannot start until the user answers questions in [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
+Work that cannot start until the user answers questions in the [GitHub project](https://github.com/Mikeprod/anyherd/issues?q=is%3Aissue+is%3Aopen+label%3Aquestion).
 The questions keep their numbers there. When an answer is recorded, the work moves on.
 
 | Work | Release | Waiting on | Notes |

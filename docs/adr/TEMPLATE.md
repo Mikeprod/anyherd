@@ -5,7 +5,7 @@
 - Deciders: user (or: user, after a spike in docs/API-NOTES.md)
 - Design sections: 7, 8 (sections of docs/DESIGN.md this decision governs)
 - Milestones: [M7](../ROADMAP.md#milestones) (rows of the milestone table in docs/ROADMAP.md; leave the line out if none)
-- Open questions: 5 (rows of docs/OPEN-QUESTIONS.md this answers; leave the line out if none)
+- Open questions: 5 (numbers of the question issues in the GitHub project this answers; leave the line out if none)
 - Supersedes: none (or ADR-NNNN)
 
 ## Context

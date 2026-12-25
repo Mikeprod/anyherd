@@ -91,7 +91,7 @@ pub struct Pending {
     pub in_source: bool,
     /// Move for an object: a link from a moved copy cannot point at another space, so
     /// the user is offered to move the dependency along (`docs/DESIGN.md` section 7).
-    /// None for a template: the user decides it, with no default (`docs/OPEN-QUESTIONS.md`, question 12).
+    /// None for a template: the user decides it, with no default (open question 12, GitHub issue #168).
     pub suggested: Option<Decision>,
     /// The ways the moved objects link to this dependency, sorted. Shown in the review.
     pub via: Vec<Via>,

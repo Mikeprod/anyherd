@@ -56,4 +56,4 @@ fit, and the count was drawn past the right edge, so it disappeared (test
 ## History
 
 - 2026-12-20: decided by the user (option 1 of the choices offered). Answers
-  question 17 in `docs/OPEN-QUESTIONS.md`.
+  open question 17, GitHub issue #173.

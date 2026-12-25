@@ -135,7 +135,7 @@ Two empty spaces, both granted `readwrite`. Every object created was archived (2
 - **Re-checked live, 2026-12-12** (`crates/move/tests/live_body_cross.rs`): a `link` block PATCHed into an object of the target that names an object of the source returns 400 `validation_failed` ("names no object in this space"), and nothing is stored (`object_node` refs stay empty). The reverse, source to target, is refused the same way. The same-space control is written (200) and read back as a stored reference.
 - **Markdown links are not stored references (2026-12-12)**: a body written as `[text](anytype://object?objectId=ID&spaceId=SPACE)`, created with `POST .../objects`, is accepted in both directions and even within one space, and the markdown read returns the link. But `object_node` reports no outgoing refs for it, even within one space. So a markdown link is text, not a `link` block, and does not count as a body link.
 
-Consequence for the design: a `link` block out of a moved copy must point at an object in the target space, or it must be dropped. A body link kept as a Reference is therefore written as text: the markdown link above, in the copy's body, which the API accepts across spaces (**Decided 2026-12-13**, `docs/OPEN-QUESTIONS.md`, question 9). Not yet run end to end: a live move with a body link kept as a Reference has not been run.
+Consequence for the design: a `link` block out of a moved copy must point at an object in the target space, or it must be dropped. A body link kept as a Reference is therefore written as text: the markdown link above, in the copy's body, which the API accepts across spaces (**Decided 2026-12-13**, open question 9, GitHub issue #165). Not yet run end to end: a live move with a body link kept as a Reference has not been run.
 
 ## Design points to confirm with the user
 
@@ -144,7 +144,7 @@ Consequence for the design: a `link` block out of a moved copy must point at an 
 
 ## Types and properties, create and archive, live (scratch term, 2026-12-06)
 
-Spike for `docs/OPEN-QUESTIONS.md`, question 5. Run in `ANYHERD_TEST_SPACE` (scratch term) only, with the scoped key. Every probe name starts with `spike_`. The type and both properties were archived afterwards (`DELETE`, 200). They were still listed in the space on 2026-12-07 and were deleted then (see the archive notes below).
+Spike for open question 5, GitHub issue #161. Run in `ANYHERD_TEST_SPACE` (scratch term) only, with the scoped key. Every probe name starts with `spike_`. The type and both properties were archived afterwards (`DELETE`, 200). They were still listed in the space on 2026-12-07 and were deleted then (see the archive notes below).
 
 - **Dry run**: `POST .../properties?dry_run=true` and `POST .../types?dry_run=true` return 200 with the would-be `created` list and write nothing. Confirmed.
 - **Create property**: `POST /v2/spaces/{space}/properties` with `{"name":"spike prop a","key":"spike_prop_a","format":"text"}` returns 201 `{"id","key"}`. It appears in `GET .../properties`. Confirmed.
@@ -225,7 +225,7 @@ Consequences for the design (DESIGN section 7, step 7):
 
 ## source_object write, live (scratch spaces `<source-space-id>` and `<target-space-id>`, 2026-12-09)
 
-Spike for `docs/OPEN-QUESTIONS.md`, question 12 (template rule). Probes only; all were permanently deleted (200 each).
+Spike for open question 12, GitHub issue #168 (template rule). Probes only; all were permanently deleted (200 each).
 
 - **Set on create, same space**: `POST .../objects` with `"template": "none"` and `"properties": {"source_object": ["<template id in the same space>"]}` returns 201. The read gives `source_object` holding that id. The body has no blocks: the template's blocks are not applied. Confirmed.
 - **PATCH, same space, source template**: `set_properties` with `{"source_object": ["<id>"]}` returns 200. The read holds the id, and the body has no blocks. Confirmed.

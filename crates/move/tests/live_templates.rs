@@ -1,5 +1,5 @@
 //! Live copies of tasks that link to a template through `source_object` (DESIGN.md
-//! section 7, step 5; `docs/OPEN-QUESTIONS.md`, question 12). Ignored by default. Writes only to
+//! section 7, step 5; open question 12, GitHub issue #168). Ignored by default. Writes only to
 //! `ANYHERD_TEST_SPACE` and `ANYHERD_TARGET_SPACE`. Every object carries the marker
 //! name. The sweep does not cover templates, so each test deletes its own marked
 //! templates from both spaces before it asserts.

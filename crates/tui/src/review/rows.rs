@@ -99,7 +99,7 @@ impl Review {
             name: node.name.clone(),
             type_key: node.type_key.clone(),
             decision: Some(decision),
-            // The planner suggests Move, except for templates (`docs/OPEN-QUESTIONS.md`).
+            // The planner suggests Move, except for templates (open question 12, GitHub issue #168).
             // An unreadable object cannot be moved, so Move is not suggested for it.
             suggested: (node.type_key != "template" && self.may_move(id)).then_some(Decision::Move),
             root: false,

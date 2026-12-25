@@ -17,7 +17,7 @@ records. `docs/ROADMAP.md` tracks the work and its status.
 - Add the record to the index below in the same change.
 - "Design sections" names sections that exist in `docs/DESIGN.md`, and the index repeats
   them. "Milestones" links to the items of the milestone table in `docs/ROADMAP.md`, and that
-  table names the same records. "Open questions" names the rows of `docs/OPEN-QUESTIONS.md` the record answers.
+  table names the same records. "Open questions" names the question issues (label `question`) the record answers.
   Leave out a line that has nothing to name.
 - `python -I scripts/check_adr.py` checks the file names, the required fields, the
   status values and this index. `scripts/check.ps1` runs it.

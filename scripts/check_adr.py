@@ -11,8 +11,6 @@ ADR checks:
    names exists. It names every record that is not superseded.
 5a. The "- Design sections:" line of a record names sections that exist in docs/DESIGN.md, and
    the index in docs/adr/README.md gives the same sections.
-5b. The "- Open questions:" line of a record names the same questions as docs/OPEN-QUESTIONS.md
-   gives for that record.
 5c. The "- Milestones:" line of a record names the same items as the milestone table in
    docs/ROADMAP.md gives for that record.
 
@@ -22,17 +20,10 @@ Roadmap checks (docs/ROADMAP.md):
 7. Each entry in docs/STATUS-LOG.md is headed "### Status check YYYY-MM-DD", and the dates
    never go backwards (the log is appended, not rewritten).
 
-Open question checks (docs/OPEN-QUESTIONS.md):
-
-8. The table has four cells per row (number, question, status, record). The numbers run
-   1 to N in order, with no gaps and no repeats.
-9. A status starts with Answered, Decided or Open. Every row that is not Open names at least
-   one record, and every ADR number it names exists.
-
 Reference checks:
 
-10. No file names the old location, "DESIGN section 12" or "DESIGN.md section 12". The open
-    questions live in docs/OPEN-QUESTIONS.md.
+8. No file names the old location, "DESIGN section 12" or "DESIGN.md section 12". The open
+   questions are issues labelled question in the GitHub project.
 
 Usage (from the repo root): python -I scripts/check_adr.py
 Exit status 0 when every check holds, 1 otherwise.
@@ -46,7 +37,6 @@ ADR_DIR = os.path.join("docs", "adr")
 DESIGN = os.path.join("docs", "DESIGN.md")
 ROADMAP = os.path.join("docs", "ROADMAP.md")
 STATUS_LOG = os.path.join("docs", "STATUS-LOG.md")
-OPEN_QUESTIONS = os.path.join("docs", "OPEN-QUESTIONS.md")
 
 ADR_FILE = re.compile(r"^(\d{4})-[a-z0-9]+(-[a-z0-9]+)*\.md$")
 STATUS_VALUES = {"Proposed", "Accepted", "Deprecated"}
@@ -54,7 +44,6 @@ SUPERSEDED = re.compile(r"^Superseded by ADR-\d{4}$")
 REQUIRED_SECTIONS = ["## Context", "## Decision", "## Consequences"]
 MILESTONE_STATUS = {"Done", "In progress", "Not started", "Blocked", "Closed"}
 LOG_HEADING = re.compile(r"^### Status check (\d{4}-\d{2}-\d{2})$")
-QUESTION_STATUS = re.compile(r"^(Answered|Decided|Open)\b")
 OLD_LOCATION = re.compile(r"DESIGN(\.md)?[`\s]+section 12", re.IGNORECASE)
 # Files that may name the old location: this script, which names it to detect it.
 OLD_LOCATION_SKIP = {os.path.join("scripts", "check_adr.py")}
@@ -172,15 +161,6 @@ def check_design_sections(numbers, problems):
             problems.append(f"adr/README.md: the sections of ADR-{number} differ from the record's ({', '.join(sections)})")
 
 
-def check_answered_questions(numbers, rows, problems):
-    for number, name in numbers.items():
-        match = re.search(r"^- Open questions: (.+)$", read(os.path.join(ADR_DIR, name)), re.M)
-        named = section_numbers(match.group(1)) if match else []
-        expected = [cells[0] for cells in rows if number in record_numbers(cells[-1])]
-        if named != expected:
-            problems.append(f"{name}: '- Open questions:' should name {', '.join(expected) or 'none (leave the line out)'}")
-
-
 def check_record_milestones(numbers, problems):
     if not os.path.exists(ROADMAP):
         return
@@ -254,52 +234,6 @@ def check_log(problems):
         previous = date
 
 
-def question_rows(text):
-    rows = []
-    for line in text.split("\n"):
-        if not line.startswith("|"):
-            continue
-        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if cells and cells[0].isdigit():
-            rows.append(cells)
-    return rows
-
-
-def check_question_numbers(rows, problems):
-    numbers = [int(cells[0]) for cells in rows]
-    if numbers != list(range(1, len(rows) + 1)):
-        problems.append("docs/OPEN-QUESTIONS.md: question numbers must run 1 to N in order, with no gaps or repeats")
-
-
-def check_question(cells, numbers, problems):
-    number, _question, status, record = cells
-    if len(cells) != 4:
-        problems.append(f"docs/OPEN-QUESTIONS.md: question {number} must have four cells")
-        return
-    if not QUESTION_STATUS.match(status):
-        problems.append(f"docs/OPEN-QUESTIONS.md: question {number} status must start with Answered, Decided or Open")
-    refs = record_numbers(record)
-    if not status.startswith("Open") and not refs:
-        problems.append(f"docs/OPEN-QUESTIONS.md: question {number} names no record")
-    for ref in refs:
-        if ref not in numbers:
-            problems.append(f"docs/OPEN-QUESTIONS.md: question {number} names ADR-{ref}, which does not exist")
-
-
-def check_open_questions(numbers, problems):
-    if not os.path.exists(OPEN_QUESTIONS):
-        problems.append("docs/OPEN-QUESTIONS.md is missing")
-        return
-    rows = question_rows(read(OPEN_QUESTIONS))
-    if not rows:
-        problems.append("docs/OPEN-QUESTIONS.md has no question rows")
-        return
-    check_question_numbers(rows, problems)
-    for cells in rows:
-        check_question(cells, numbers, problems)
-    check_answered_questions(numbers, rows, problems)
-
-
 def reference_files():
     for name in REFERENCE_FILES:
         if os.path.exists(name):
@@ -328,7 +262,6 @@ def main():
     check_design_sections(numbers, problems)
     check_record_milestones(numbers, problems)
     check_roadmap(problems)
-    check_open_questions(numbers, problems)
     check_old_location(problems)
     if problems:
         print(f"check_adr: {len(problems)} problem(s):")

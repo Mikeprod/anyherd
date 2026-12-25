@@ -46,5 +46,5 @@ help overlay and the filter bar, and confirm the app stays open) was confirmed b
 
 ## History
 
-- 2026-12-20: decided by the user. Answers `docs/OPEN-QUESTIONS.md`, question 15 and the open point in
+- 2026-12-20: decided by the user. Answers open question 15, GitHub issue #171 and the open point in
   ADR-0027.

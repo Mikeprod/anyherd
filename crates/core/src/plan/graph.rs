@@ -54,7 +54,7 @@ impl Graph {
     }
 
     /// Marks an object as in the Bin. A Bin object is never moved: a link to it is
-    /// dropped, and the user is not asked (`docs/OPEN-QUESTIONS.md`, question 3).
+    /// dropped, and the user is not asked (open question 3, GitHub issue #159).
     pub fn mark_archived(&mut self, id: ObjectId) {
         self.archived.insert(id);
     }

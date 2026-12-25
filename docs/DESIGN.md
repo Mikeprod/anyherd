@@ -9,7 +9,7 @@ This file describes the system as it is built. It does not record how it got the
 - **API facts** are in `docs/API-REFERENCE.md` (every route the code uses, and where the backend
   differs from the spec) and `docs/API-NOTES.md` (live evidence). Every route has an entry in
   the reference (CLAUDE.md rule 6).
-- **Open questions** are in `docs/OPEN-QUESTIONS.md`, with the same numbers the code comments use.
+- **Open questions** are issues labelled `question` in the GitHub project. Code comments cite them by number and issue.
 - Items marked **[verify]** are not confirmed. Do not implement against them until
   `docs/API-NOTES.md` records the answer.
 

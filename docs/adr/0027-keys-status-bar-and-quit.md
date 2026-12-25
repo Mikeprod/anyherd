@@ -26,7 +26,7 @@ from a view that no longer exists.
 - **Advanced ID view dropped.** The quick-fix list asked for the advanced ID view to move
   off `A`. No such view exists, so the key needs no move (2026-12-12, user).
 
-Open points (see `docs/OPEN-QUESTIONS.md`):
+Open points (see the open question issues in the GitHub project):
 
 - **Ctrl+Q inside modal screens** (help, copy, approval, bulk, Bin, log viewer). Decided
   2026-12-20: it does nothing there. See ADR-0029.
