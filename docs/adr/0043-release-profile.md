@@ -21,7 +21,7 @@ Measured on Windows x86_64 with the anyherd 0.2.0 sources, the release binary wa
 
 ## Consequences
 
-- The release binary is smaller: 7,476,736 bytes with these settings, about 27% less than the default.
+- The release binary is smaller: 7,476,736 bytes with these settings, about 27% less than the default, for the Windows build measured before the release. The published 0.2.1 binaries are 27% to 49% smaller than the 0.2.0 binaries, depending on the platform. The figures are in the history below.
 - Release builds take longer, because LTO and a single codegen unit are slower to compile. The release and nightly jobs take more time, and a `cargo install` takes longer too.
 - Stripped binaries have no function names. A panic backtrace from a release binary shows addresses, not function names. A developer who needs names builds with `cargo build` (the dev profile) or runs `cargo build --release` with `CARGO_PROFILE_RELEASE_STRIP=false`.
 - A change to the release profile needs a new record or an update to this one.
@@ -43,3 +43,11 @@ Measured on Windows x86_64 with the anyherd 0.2.0 sources, the release binary wa
 ## History
 
 - 2026-12-24: recorded.
+- 2026-12-25: measured the published binaries. Each size is the `anyherd` binary inside the release archive, 0.2.0 against 0.2.1, the first release with this profile:
+  - `x86_64-pc-windows-msvc`: 10,124,800 to 7,358,464 bytes (-27.3%).
+  - `x86_64-unknown-linux-gnu`: 12,054,752 to 6,636,224 bytes (-44.9%).
+  - `x86_64-unknown-linux-musl`: 11,669,832 to 6,764,936 bytes (-42.0%).
+  - `aarch64-unknown-linux-gnu`: 10,950,600 to 5,642,616 bytes (-48.5%).
+  - `x86_64-apple-darwin`: 10,597,528 to 6,223,976 bytes (-41.3%).
+  - `aarch64-apple-darwin`: 9,949,776 to 5,565,152 bytes (-44.1%).
+  - The two tags also differ in a serde patch update (1.0.229 to 1.0.230) and in test and example code, which is not in the binary. The drop is attributed to this profile. Stripping and LTO were not measured separately.
