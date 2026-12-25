@@ -64,7 +64,7 @@ These must close before V1 is released. Each row names where its decision lives.
 | Mixed selection move run | Done | Run by hand 2026-12-20. One task and one file, selected together and moved to the target scratch space in one run: both copied, and the copy screen counts add up |
 | Move log of a run | Done | Checked 2026-12-20 on `1797793971-lj6qsa-to-stoaya.jsonl`: `plan` first, `copy_intent` and `copy` for the file and the task, `verify` with `"passed":true`. The file's copy id and the task's copy id are both in `stoaya` |
 | Branch merge | Done | The CI and release work merged into `main` (2026-12-20), the last change before the v1 release (ADR-0033). Its conflicts in `.gitattributes`, `CLAUDE.md`, `README.md` and `docs/DESIGN.md` were resolved in that merge. Merged work branches were deleted (2026-12-20) |
-| Crate responsibilities: CLI split | Done | Phase 2 of `docs/SPLIT-ROADMAP.md`, merged into `main` by fast-forward. The command line is in `crates/cli` and does not depend on the TUI (ADR-0035). `cargo tree -p anyherd-cli` lists no `ratatui` or `crossterm`. Live CLI tests passed 2026-12-20 |
+| Crate responsibilities: CLI split | Done | Merged into `main` by fast-forward. The command line is in `crates/cli` and does not depend on the TUI (ADR-0035). `cargo tree -p anyherd-cli` lists no `ratatui` or `crossterm`. Live CLI tests passed 2026-12-20 |
 
 ## Verification debt
 
@@ -115,7 +115,7 @@ Goal: see and verify backups from the command line. These commands read files on
    the file sizes. `<file>` is a path or a name in the backups folder.
 3. `anyherd backups check <file>`: run `backup::check` and report. Exit 0 when it passes, non-zero otherwise.
 4. Add a `backups` subcommand to `bin/anyherd/src/main.rs`, with the helpers in a `backup_cmd`
-   module. If the CLI split (`docs/SPLIT-ROADMAP.md`, phase 2) is done first, the module goes in `crates/cli`.
+   module in `crates/cli`, where the command line lives.
 5. Expose what the commands need from `anyherd_move::backup` (for example a function that lists
    the folder and reads a header). Keep it IO-free where possible; file reads stay in the move crate.
 
@@ -250,7 +250,7 @@ When a phase is built and its tests pass, the same change updates:
 
 ### Order and dependencies
 
-- Phase 1 waits for the CLI split (`docs/SPLIT-ROADMAP.md`, phase 2). The split is part of V1 and comes first, so the new commands go in `crates/cli`, not `bin/anyherd`.
+- The new commands go in `crates/cli`, not `bin/anyherd`, because the CLI split is done (see the V1 table).
 - Phase 1 needs no other answers.
 - Phase 2 waits for the five restore answers.
 - Phase 2B waits for its three answers and its spike. The spike is read-only, so it can run once answered.

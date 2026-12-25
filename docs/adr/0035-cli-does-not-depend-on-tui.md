@@ -13,7 +13,7 @@ The command line lives in `bin/anyterm/src/` and depends on the TUI crate in two
 - `move_cmd.rs` calls `anyterm_tui::copy_objects` (around L120), so that a CLI move runs the same copy as the TUI (ADR-0006: "A run uses the TUI's own path").
 - `profiles.rs` uses `anyterm_tui::ProfileBackend` (L10). `main.rs` calls `anyterm_tui::run` for the TUI itself, which is correct.
 
-`docs/SPLIT-ROADMAP.md` option B publishes the CLI as its own library crate. While the CLI depends on `anyterm-tui`, that crate would pull in `ratatui` and `crossterm`. The backup and export commands in `docs/ROADMAP.md` also belong in that CLI crate, so the dependency has to go before they are built.
+Publishing the CLI as its own library crate would, while the CLI depends on `anyterm-tui`, pull in `ratatui` and `crossterm`. The backup and export commands in `docs/ROADMAP.md` also belong in that CLI crate, so the dependency has to go before they are built.
 
 The copy run is not UI code. `copy_objects` and `copy_objects_decided` in `crates/tui/src/runtime/copy_run.rs` call the executor, the backup and the move log from `anyterm-move`. Their only TUI type is `ObjectNames`, a name map (`BTreeMap<ObjectId, String>`, in `crates/tui/src/copy_flow/screen.rs`). The functions that return `ObjectFailure` (`checks_of` and `check_failure`) are not called by `copy_objects`.
 
@@ -48,14 +48,14 @@ anyterm-cli   -> anyterm-move -> anyterm-backend -> anyterm-core
 - The TUI and the CLI share one copy function, so a change to the copy changes both, as ADR-0006 requires.
 - ADR-0001 lists the crates. When this is built, its layout gains `anyterm-cli`. This record defines that crate, and ADR-0001 is not rewritten.
 - The current code breaks this rule (see Context). That is expected until the split is built. `scripts/check_architecture.py` will fail on the CLI's `anyterm_tui` use until then, as it should once the CLI row exists.
-- This record is built in phase 2 of `docs/SPLIT-ROADMAP.md`. Phase 2 waits for option B and for the answer on an outside user for the libraries. The roadmap's V1 row "Crate responsibilities: CLI split" stays In progress until it is built.
+- This record was built as phase 2 of the split plan, which has since been removed from the repo. The roadmap's V1 row "Crate responsibilities: CLI split" is Done.
 
 ## Alternatives considered
 
 - Keep the CLI calling `anyterm_tui` and publish a CLI crate that carries `ratatui` and `crossterm`. Rejected: a command-line library would depend on the UI for no reason.
 - Put the copy run in a new crate between `move` and the CLI. Rejected: `anyterm-move` already holds the executor, the backup and the log, and the copy run's only TUI type is a name map. A new layer adds a crate without removing a dependency.
 - Move `ProfileBackend` into `anyterm-move`. Rejected: it is the TUI runtime's handle, so it belongs with the TUI. The CLI needs only a small struct for an opened profile.
-- No split (option A in `docs/SPLIT-ROADMAP.md`, the status quo). Then the CLI keeps calling `anyterm_tui`, and nothing in this record is built.
+- No split (the status quo). Then the CLI keeps calling `anyterm_tui`, and nothing in this record is built.
 
 ## Verification
 
@@ -69,5 +69,5 @@ Not yet. Checks to run when phase 2 is built:
 
 ## History
 
-- 2026-12-20: recorded as Proposed. The rule came from `docs/SPLIT-ROADMAP.md`, decision 3 of 2026-12-20.
+- 2026-12-20: recorded as Proposed. The rule came from the split plan (since removed from the repo), decision 3 of 2026-12-20.
 - 2026-12-20: accepted by the user. Option B is confirmed, with a named outside user for the libraries.
