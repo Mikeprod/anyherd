@@ -108,4 +108,4 @@ cargo package --workspace --locked
 
 `cargo package --workspace` packages every crate and builds each one from its packaged files, resolving the other workspace crates from the packaged versions. That is how the crates.io job checks them before it publishes.
 
-`cargo deny` needs the `cargo-deny` tool (`cargo install cargo-deny --locked`).
+`cargo deny` needs the `cargo-deny` tool (`cargo binstall -y cargo-deny`, or `cargo install cargo-deny --locked` without cargo-binstall; see [Developing](DEVELOPMENT.md)).

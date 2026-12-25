@@ -7,7 +7,7 @@
 #   badge.json    shields.io endpoint data for a coverage badge
 #
 # Usage (from the repo root):  ./scripts/coverage.sh [--no-html]
-# Needs: cargo install cargo-llvm-cov --locked, and rustup component add llvm-tools-preview.
+# Needs: cargo binstall -y cargo-llvm-cov (or cargo install cargo-llvm-cov --locked), and rustup component add llvm-tools-preview.
 # Live integration tests are #[ignore] and are not part of the measurement.
 # Test-only files (tests/ folders, *_tests.rs, live_tests/) are excluded, so the
 # figure reflects production code. Live helpers would otherwise count as 0%.
@@ -28,7 +28,7 @@ out="target/coverage"
 mkdir -p "$out"
 
 if ! command -v cargo-llvm-cov >/dev/null 2>&1; then
-    echo "cargo-llvm-cov is not installed. Run: cargo install cargo-llvm-cov --locked" >&2
+    echo "cargo-llvm-cov is not installed. Run: cargo binstall -y cargo-llvm-cov (or: cargo install cargo-llvm-cov --locked)" >&2
     exit 1
 fi
 
