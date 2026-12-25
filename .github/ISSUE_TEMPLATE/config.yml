@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/Mikeprod/anyherd/security/policy
+    about: Report it privately. Please do not open a public issue.
+  - name: Troubleshooting
+    url: https://github.com/Mikeprod/anyherd/blob/main/docs/user/troubleshooting.md
+    about: Look up an error message and what to do about it.
+  - name: Planned work
+    url: https://github.com/Mikeprod/anyherd/milestones
+    about: See what each coming release will contain.
