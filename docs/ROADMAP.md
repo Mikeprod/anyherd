@@ -82,3 +82,14 @@ and has not passed on the scratch spaces yet.
 | Scratch-space fixtures after the 2026-12-19 manual run | `scripts/live-fixtures.ps1` (or `.sh`), `docs/LIVE-TESTS.md` | Open. The app's empty-Bin on 2026-12-19 removed `anyterm-fixture-bin-target` from `lj6qsa`, and other objects not made by the checks. Re-run the fixtures script before the next live run, and record a start count of both spaces |
 | Email and phone property writes | ADR-0028 | Formats not in the scratch space |
 | Preview on a space of several hundred objects | ADR-0026 | Checked by hand on 2026-12-19, reported by the user. The list paging at 500 objects passed on 2026-12-20 |
+
+## Waiting for an answer
+
+Work that cannot start until the user answers questions in [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
+The questions keep their numbers there. When an answer is recorded, the work moves on.
+
+| Work | Release | Waiting on | Notes |
+|---|---|---|---|
+| Backup list, show and check commands | 0.4 | Q24 | The items file already plans JSON output for release 0.4 (`cli-backups`), so Q24 must settle that first. The rest needs no answer |
+| Restore from a backup | 0.4 | Q18 to Q23 | Needs its decision record (`restore-decisions`) before any code |
+| Export of spaces | 1.3 | Q25 to Q27 | Needs a read-only spike and its decision record (`export-decisions`) first |
