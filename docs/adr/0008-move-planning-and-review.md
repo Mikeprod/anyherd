@@ -4,6 +4,8 @@
 - Date: not recorded for the planner shape (M4); the review keys and the setup were built in M4
 - Deciders: user
 - Design sections: 7 (steps 1 to 3)
+- Milestones: [M4](../ROADMAP.md#milestones)
+- Open questions: 8
 - Supersedes: none
 
 ## Context
@@ -19,8 +21,8 @@ the decisions are reviewed in one place and the executor only follows the plan.
 - The planner takes a `Graph` of nodes (space, type key, outgoing references) that the
   caller fills. A reference to an object not in the graph goes to `needs_fetch`. The
   caller reads it and plans again.
-- Explicit decisions override the `MissingPolicy` (`ask`, `move`, `reference`, `drop`,
-  matching `[move] default_on_missing_dependency`, ADR-0021).
+- Explicit decisions override the `MissingPolicy` (`ask`, `move`, `reference`, `drop`).
+  The terminal app and the command line both use `ask`. No setting changes it.
 - Under `ask`, an undecided dependency is `pending` with a suggestion. The suggestion
   is Move for every dependency, except a template, which has no default (ADR-0014).
   Reference is offered only where ADR-0009 allows it.
@@ -59,3 +61,8 @@ the decisions are reviewed in one place and the executor only follows the plan.
 
 - `crates/core/src/plan/` tests (cycles, already in target, decisions, re-plan).
 - `crates/tui/src/review/tests/` and `crates/tui/src/move_flow/tests.rs`.
+
+## History
+
+- 2026-12-25: the planned setting `[move] default_on_missing_dependency` is dropped (user). It was
+  never read by the code. Both apps always ask.

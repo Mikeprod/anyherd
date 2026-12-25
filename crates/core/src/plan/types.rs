@@ -16,7 +16,7 @@ pub enum Decision {
 }
 
 /// What `plan` does with a dependency the user has not decided on.
-/// Mirrors `move.default_on_missing_dependency` in DESIGN.md section 9.
+/// The terminal app and the command line both use `Ask` (ADR-0008).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum MissingPolicy {
     /// Leave it pending, with a suggestion, for the user to decide.
