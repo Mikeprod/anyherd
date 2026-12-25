@@ -1,0 +1,30 @@
+name: Idea
+description: Suggest an improvement or something new for Anyherd
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing an idea. Only the first question is required, and you do not need to know how it would be built.
+
+        Your idea may already be planned: look through the [releases to come](https://github.com/Mikeprod/anyherd/milestones), and comment on the issue there if you find it.
+
+        **This page is public.** Leave out the names and content of private objects.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the task, and what makes it slow, hard or impossible today.
+      placeholder: I want to ... but ...
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: Optional. How you imagine it working in Anyherd.
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+      description: Optional. For example by hand in Anytype, with another tool, or not at all.
