@@ -13,7 +13,7 @@ The command line lives in `bin/anyterm/src/` and depends on the TUI crate in two
 - `move_cmd.rs` calls `anyterm_tui::copy_objects` (around L120), so that a CLI move runs the same copy as the TUI (ADR-0006: "A run uses the TUI's own path").
 - `profiles.rs` uses `anyterm_tui::ProfileBackend` (L10). `main.rs` calls `anyterm_tui::run` for the TUI itself, which is correct.
 
-Publishing the CLI as its own library crate would, while the CLI depends on `anyterm-tui`, pull in `ratatui` and `crossterm`. The backup and export commands in `docs/ROADMAP.md` also belong in that CLI crate, so the dependency has to go before they are built.
+Publishing the CLI as its own library crate would, while the CLI depends on `anyterm-tui`, pull in `ratatui` and `crossterm`. The planned backup and export commands also belong in that CLI crate, so the dependency has to go before they are built.
 
 The copy run is not UI code. `copy_objects` and `copy_objects_decided` in `crates/tui/src/runtime/copy_run.rs` call the executor, the backup and the move log from `anyterm-move`. Their only TUI type is `ObjectNames`, a name map (`BTreeMap<ObjectId, String>`, in `crates/tui/src/copy_flow/screen.rs`). The functions that return `ObjectFailure` (`checks_of` and `check_failure`) are not called by `copy_objects`.
 
@@ -43,7 +43,7 @@ anyterm-cli   -> anyterm-move -> anyterm-backend -> anyterm-core
 ## Consequences
 
 - The CLI library carries no `ratatui` or `crossterm`, so option B can publish it. `cargo tree -p anyterm-cli` must list neither.
-- The backup and export commands (`docs/ROADMAP.md`, backup and export plan) go into `crates/cli`.
+- The planned backup and export commands go into `crates/cli`.
 - The move crate now holds user-facing message text for the copy run. The rules in ADR-0024 and ADR-0031 (names from a lookup, no ids in messages) still apply to that text, and its tests move with it.
 - The TUI and the CLI share one copy function, so a change to the copy changes both, as ADR-0006 requires.
 - ADR-0001 lists the crates. When this is built, its layout gains `anyterm-cli`. This record defines that crate, and ADR-0001 is not rewritten.

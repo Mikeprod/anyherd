@@ -22,6 +22,16 @@ The decision, where one was made, is in the record named.
 | 15 | Ctrl+Q inside modal screens | Decided 2026-12-20: it does nothing inside a modal; quit is on the main list only | ADR-0029 |
 | 16 | Copy screen confirm names the action | Decided 2026-12-20: the prompt says "move", "move for good" or "copy" | ADR-0030 |
 | 17 | Status bar layout | Decided 2026-12-12; narrow window decided 2026-12-20: the count stays, the actions shorten (ADR-0032) | ADR-0027, 0032 |
+| 18 | Restore scope: only `--permanent` backups, or also move backups whose originals are in the source Bin? | Open (restore is planned for release 0.4) | — |
+| 19 | Restore ids: a restored object is new (ADR-0011), and links from other objects are not rewritten back. Accept that, and report an old-to-new id map? | Open | — |
+| 20 | Restore target: the source space in the backup header, or a space chosen with `--to`? | Open | — |
+| 21 | Restore confirmation: dry run by default, `--confirm N`, and a refusal for a backup that fails `backup::check`. Confirm the rule | Open | — |
+| 22 | Restore duplicates: an object with the same name and type exists in the target. Skip, create anyway, or stop? The move's `find_duplicates` is a candidate | Open | — |
+| 23 | Restore of Bin-delete backups (`*-bin-delete.jsonl`, target `null`): accept them? The move check refuses them | Open | — |
+| 24 | Backup list and show output: add `--json` for scripts? It is not in the design | Open | — |
+| 25 | Export compatibility: (a) Markdown and JSON that Anyherd reads back, or (b) a format Anytype's Import reads (Any-Block or Protobuf, which needs a spike). Markdown export drops relations and types. The single-object export route is in the 2025-03-17 reference only (CLAUDE.md rule 6) | Open (release 1.3) | — |
+| 26 | Export layout: one folder per space, or one archive per space? | Open | — |
+| 27 | Export files: included by default, or only with `--include-files`? | Open | — |
 
 When a question is answered, add a record, set this row to its outcome, and link the record.
 Do not renumber the rows.
