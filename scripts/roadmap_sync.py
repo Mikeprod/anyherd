@@ -14,6 +14,8 @@ that, so a second run only adds what is missing:
   --reschedule works them out again from "schedule" in the items file: one item at a time, in
   release order, after the items that block it. With --apply it saves them in the items file
   and writes them over the dates of open issues.
+- "blocked_by" names other items. "blocked_by_issues" holds the numbers of issues that are not
+  items, such as open questions. Only those still open are linked.
 - Nothing is deleted. A difference is printed as a note.
 - --relink also adds a missing milestone, parent or "blocked by" link to open issues.
 
@@ -70,6 +72,9 @@ def roadmap_problems(roadmap):
         for other in needs(item):
             if other not in keys:
                 problems.append(f"{item['key']}: unknown item {other}")
+        for number in item.get("blocked_by_issues", []):
+            if type(number) is not int:
+                problems.append(f"{item['key']}: blocked_by_issues takes issue numbers, not {number!r}")
         for field, value in field_values(item).items():
             if value not in roadmap["fields"][field]:
                 problems.append(f"{item['key']}: unknown {field} {value}")
@@ -239,7 +244,13 @@ def merged_options(name, wanted, existing):
     return merged
 
 
-def missing_links(item, issue, found):
+def open_blocking_issues(item, issues):
+    """Numbers from the item's "blocked_by_issues" that are open issues on GitHub."""
+    still_open = {issue["number"] for issue in issues if issue["state"] == "OPEN"}
+    return [number for number in item.get("blocked_by_issues", []) if number in still_open]
+
+
+def missing_links(item, issue, found, blocking_issues=()):
     """Milestone, parent and blockers in the roadmap that an existing issue does not have."""
     missing = {}
     if item["release"] and not issue["milestone"]:
@@ -252,6 +263,9 @@ def missing_links(item, issue, found):
                 if key not in found or (found[key]["state"] == "OPEN" and found[key]["number"] not in linked)]
     if blockers:
         missing["blocked_by"] = blockers
+    numbers = [number for number in blocking_issues if number not in linked]
+    if numbers:
+        missing["blocked_by_issues"] = numbers
     return missing
 
 
@@ -304,12 +318,13 @@ def make_plan(roadmap, state, project_title, only_release=None, relink=False, re
             planned.add(item["key"])
             actions.append({"do": "issue", "item": item,
                             "parent": item.get("parent") if item.get("parent") in available else None,
-                            "blocked_by": [key for key in item.get("blocked_by", []) if key in available]})
+                            "blocked_by": [key for key in item.get("blocked_by", []) if key in available],
+                            "blocked_by_issues": open_blocking_issues(item, state["issues"])})
             actions.append({"do": "values", "item": item, "values": wanted_values(item)})
             continue
         if issue["state"] != "OPEN":
             continue
-        missing = missing_links(item, issue, found)
+        missing = missing_links(item, issue, found, open_blocking_issues(item, state["issues"]))
         if missing and relink:
             actions.append({"do": "relink", "item": item, "missing": missing})
         elif missing:
@@ -323,6 +338,10 @@ def make_plan(roadmap, state, project_title, only_release=None, relink=False, re
     return actions, notes
 
 
+def issue_list(numbers):
+    return ", ".join(f"#{number}" for number in numbers)
+
+
 def link_text(missing):
     parts = []
     if "milestone" in missing:
@@ -331,6 +350,8 @@ def link_text(missing):
         parts.append(f"parent {missing['parent']}")
     if "blocked_by" in missing:
         parts.append("\"blocked by\" " + ", ".join(missing["blocked_by"]))
+    if "blocked_by_issues" in missing:
+        parts.append("\"blocked by\" " + issue_list(missing["blocked_by_issues"]))
     return "; ".join(parts)
 
 
@@ -353,6 +374,8 @@ def describe(action):
         links = [f"part of {action['parent']}"] if action["parent"] else []
         if action["blocked_by"]:
             links.append("blocked by " + ", ".join(action["blocked_by"]))
+        if action["blocked_by_issues"]:
+            links.append("blocked by " + issue_list(action["blocked_by_issues"]))
         suffix = f"  [{'; '.join(links)}]" if links else ""
         return f"create issue      {item['release'] or 'later'}  {item['title']}{suffix}"
     if kind == "relink":
@@ -536,8 +559,8 @@ class Applier:
             args += ["--milestone", self.milestone_name(item["release"])]
         if action["parent"]:
             args += ["--parent", str(self.issues[action["parent"]]["number"])]
-        if action["blocked_by"]:
-            args += ["--blocked-by", self.numbers(action["blocked_by"])]
+        if action["blocked_by"] or action["blocked_by_issues"]:
+            args += ["--blocked-by", self.numbers(action["blocked_by"], action["blocked_by_issues"])]
         url = gh_write(*args, stdin=issue_body(item)).strip().splitlines()[-1]
         self.issues[item["key"]] = {"number": int(url.rsplit("/", 1)[1]), "url": url}
 
@@ -549,8 +572,9 @@ class Applier:
         if missing.get("parent") in self.issues:
             args += ["--parent", str(self.issues[missing["parent"]]["number"])]
         blockers = [key for key in missing.get("blocked_by", []) if key in self.issues]
-        if blockers:
-            args += ["--add-blocked-by", self.numbers(blockers)]
+        issues = missing.get("blocked_by_issues", [])
+        if blockers or issues:
+            args += ["--add-blocked-by", self.numbers(blockers, issues)]
         if len(args) > 5:
             gh_write(*args)
 
@@ -591,8 +615,10 @@ class Applier:
                             "Run the apply again in a moment.")
         return item_id
 
-    def numbers(self, keys):
-        return ",".join(str(self.issues[key]["number"]) for key in keys)
+    def numbers(self, keys, issue_numbers=()):
+        """Issue numbers for gh: those of the item keys, then the given ones, each once."""
+        numbers = [self.issues[key]["number"] for key in keys] + list(issue_numbers)
+        return ",".join(str(number) for number in dict.fromkeys(numbers))
 
 
 # --- Command line ----------------------------------------------------------------------

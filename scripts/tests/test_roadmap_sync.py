@@ -77,6 +77,9 @@ class FakeGitHub:
             return json.dumps({"id": f"I{number}"})
         if args[:2] == ("issue", "create"):
             return self.create_issue(flags, stdin)
+        if args[:2] == ("issue", "edit"):
+            nodes = self.issues[int(args[2]) - 1]["blockedBy"]["nodes"]
+            nodes += [{"number": int(n)} for n in flags.get("--add-blocked-by", "").split(",") if n]
         if args[:2] == ("api", "graphql"):
             self.mutate(json.loads(stdin)["variables"])
             return '{"data": {}}'
@@ -232,6 +235,53 @@ class RoadmapSync(unittest.TestCase):
         writes = github.writes
         self.assertEqual(run(github, "--apply")[0], 0)
         self.assertEqual(github.writes, writes)
+
+    def questions_roadmap(self, numbers):
+        """Point the items file at a copy whose first item is blocked by these issues."""
+        roadmap = json.loads(json.dumps(ROADMAP))
+        for item in roadmap["items"]:
+            item.pop("blocked_by_issues", None)
+        roadmap["items"][0]["blocked_by_issues"] = numbers
+        copy = Path(tempfile.mkdtemp()) / "items.json"
+        copy.write_text(json.dumps(roadmap), encoding="utf-8")
+        patch = mock.patch.object(sync, "ITEMS_FILE", copy)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.addCleanup(shutil.rmtree, copy.parent)
+        return roadmap["items"][0]["title"]
+
+    def test_open_questions_block_a_new_issue_and_closed_ones_do_not(self):
+        github = FakeGitHub()
+        for title in ("Q1: Open", "Q2: Closed", "Q3: Open"):
+            github.create_issue({"--title": title}, "")
+        github.issues[1]["state"] = "CLOSED"
+        title = self.questions_roadmap([1, 2, 3])
+        code, out = run(github, "--apply")
+        self.assertEqual(code, 0, out)
+        issue = next(issue for issue in github.issues if issue["title"] == title)
+        self.assertEqual([node["number"] for node in issue["blockedBy"]["nodes"]], [1, 3])
+        self.assertIn("nothing to do", run(github, "--relink")[1])
+
+    def test_relink_adds_only_the_missing_question(self):
+        github = FakeGitHub()
+        for title in ("Q1: Open", "Q2: Open"):
+            github.create_issue({"--title": title}, "")
+        title = self.questions_roadmap([1])
+        run(github, "--apply")
+        self.questions_roadmap([1, 2])
+        writes = github.writes
+        code, out = run(github, "--apply")
+        self.assertEqual((code, github.writes), (0, writes))
+        self.assertIn('has no "blocked by" #2 (--relink adds it)', out)
+        run(github, "--apply", "--relink")
+        self.assertEqual(github.writes, writes + 1)
+        issue = next(issue for issue in github.issues if issue["title"] == title)
+        self.assertEqual([node["number"] for node in issue["blockedBy"]["nodes"]], [1, 2])
+
+    def test_a_question_that_is_not_an_issue_number_is_a_mistake(self):
+        roadmap = json.loads(json.dumps(ROADMAP))
+        roadmap["items"][0]["blocked_by_issues"] = ["Q18"]
+        self.assertIn("takes issue numbers", sync.roadmap_problems(roadmap)[0])
 
     def test_an_issue_made_by_hand_is_matched_by_title(self):
         github = FakeGitHub()
