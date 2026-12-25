@@ -20,7 +20,7 @@ row, which the user cannot tell apart from another blank row.
 - The list, the preview, the review, the copy screen and the Bin use the same label.
 - The label is read with one Markdown read per nameless object when a list loads. A large
   space with many notes therefore costs one read per note.
-- `name:` filters do not match a label yet (ROADMAP).
+- `name:` filters do not match a label yet ([issue 83](https://github.com/Mikeprod/anyherd/issues/83)).
 
 ## Consequences
 

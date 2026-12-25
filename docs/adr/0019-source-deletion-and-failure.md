@@ -36,8 +36,8 @@ never delete a source.
   Sources are never deleted after a failed verify. Each step is idempotent: a re-run skips
   objects already in the log as copied.
 - **Report.** The report says success, or the first failure, with the path to the log. It
-  has no rollback hint. Rollback is a later milestone (ROADMAP): delete the copies listed
-  in the log.
+  has no rollback hint. Undoing a move is planned ([issue 55](https://github.com/Mikeprod/anyherd/issues/55)): delete the copies
+  listed in the log.
 - Rollback deletes the created copies, adopted ones included (ADR-0016).
 
 ## Consequences

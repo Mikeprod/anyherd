@@ -25,7 +25,7 @@ object in another space that the user has opened in this session.
   an opened space means the object was deleted for good, and shows as `(gone)`, as it does in
   the same space.
 - **Not cached yet.** Each preview probes again. This is accepted for now. A session cache
-  is a later item (ROADMAP).
+  is a later item ([issue 85](https://github.com/Mikeprod/anyherd/issues/85)).
 - **Mentions into other spaces** are shown in italics with the space name, so the user sees
   where a link points.
 
@@ -38,7 +38,7 @@ object in another space that the user has opened in this session.
 ## Alternatives considered
 
 - Loading the preview immediately. Rejected: a held key floods the API.
-- Caching the probe for the session. Deferred, not rejected (ROADMAP).
+- Caching the probe for the session. Deferred, not rejected ([issue 85](https://github.com/Mikeprod/anyherd/issues/85)).
 
 ## Verification
 

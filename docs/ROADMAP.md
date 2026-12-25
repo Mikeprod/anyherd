@@ -27,8 +27,7 @@ filter, select, bulk-edit, and move objects between spaces, with review, verify,
 and the source deleted only after a passing verify (ADR-0023). V1 ends with M7.
 
 Later work is planned in the [GitHub milestones](https://github.com/Mikeprod/anyherd/milestones), one per
-release. Items without an issue yet are in `scripts/roadmap_items.json`. Not planned: a gRPC
-backend (ADR-0002) and support for the v1 API (ADR-0023).
+release. Not planned: a gRPC backend (ADR-0002) and support for the v1 API (ADR-0023).
 
 | ID | Milestone | Status | Notes | Design |
 |---|---|---|---|---|
