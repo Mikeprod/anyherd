@@ -90,6 +90,5 @@ The questions keep their numbers there. When an answer is recorded, the work mov
 
 | Work | Release | Waiting on | Notes |
 |---|---|---|---|
-| Backup list, show and check commands | 0.4 | Q24 | The items file already plans JSON output for release 0.4 (`cli-backups`), so Q24 must settle that first. The rest needs no answer |
 | Restore from a backup | 0.4 | Q18 to Q23 | Needs its decision record (`restore-decisions`) before any code |
 | Export of spaces | 1.3 | Q25 to Q27 | Needs a read-only spike and its decision record (`export-decisions`) first |

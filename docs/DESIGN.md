@@ -182,6 +182,7 @@ Their rules are in section 7.
   `--ids-file -` reads the ids.
 - `anyherd list [--filter <FILTER>]` lists objects, one tab-separated line each
   (space, id, name).
+- Planned for 0.4, not built: the `anyherd backups` commands print JSON with `--json` (ADR-0044).
 
 ## 6. State and update loop
 

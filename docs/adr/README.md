@@ -73,3 +73,4 @@ were split out of that file on 2026-12-19.
 | [0041](0041-scratch-space-names-anyherd.md) | The default scratch space names are anyherd-test-source and anyherd-test-target | Accepted | 10 |
 | [0042](0042-nightly-tags-per-build.md) | Each nightly is published under its own tag | Accepted | 10 |
 | [0043](0043-release-profile.md) | Release binaries are stripped and built with thin LTO | Accepted | 10 |
+| [0044](0044-backup-commands-json-output.md) | Backup commands print JSON with `--json` | Accepted | 5 |
