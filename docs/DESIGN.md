@@ -17,23 +17,51 @@ Sections keep their numbers, so references such as "section 7, step 2" stay vali
 
 ## 1. Goals and non-goals
 
+This section is the scope of the whole project, not of one release. The order of releases
+and what each one ships is on the [GitHub milestones](https://github.com/Mikeprod/anyherd/milestones)
+(the "Anyherd roadmap" project). The latest published release is 0.2.1. Status of the
+shipped work and its open checks is in `docs/ROADMAP.md`. Decisions are in `docs/adr/`.
+
 Goals
 
-- Keyboard-driven browsing of spaces, types and objects.
-- Filtering by type, name, space and Bin, with a visible filter bar.
-- Multi-select and bulk actions: edit a property, move, delete from the Bin.
+- Keyboard-driven browsing of spaces, types and objects in the terminal app, and the same
+  answers from the command line (ADR-0006). JSON output and fixed exit codes for scripts (0.5, 0.6, 1.0).
+- Filtering and sorting by type, name, space, Bin, properties, tags, statuses and dates,
+  with a visible filter bar (ADR-0005; 0.5).
+- Multi-select and bulk actions: edit properties, move, and restore or permanently delete
+  Bin objects (ADR-0028, ADR-0007). Each bulk run has a dry run first (ADR-0020).
+- Create, read, update and delete objects, types, properties, templates and collections,
+  with a preview of each change and undo (0.6).
 - Move objects between spaces, carrying their dependencies, with a review step before
-  anything changes (ADR-0008).
+  anything changes (ADR-0008). The source is archived only after a passing verify, and the
+  move is logged (ADR-0016, ADR-0018, ADR-0019).
 - Every destructive operation is previewed, logged, backed up, and gated on a passing
-  verify (ADR-0017, ADR-0018, ADR-0019).
+  verify (ADR-0017, ADR-0018, ADR-0019). A backup can be restored (0.4).
+- Run on Linux (x86-64, musl and ARM), macOS (Intel and Apple silicon) and Windows. All
+  three are built for each release and tested in CI (ADR-0033, ADR-0039). Releases carry
+  checksums, a software bill of materials and build provenance. The crates are on crates.io.
+- Tested without a live Anytype instance in CI. Live tests run by hand, against scratch
+  spaces only (ADR-0022, ADR-0038).
+- Safe use from AI tools: a plan the user approves before anything is applied (1.1).
 
-Non-goals (v1)
+Non-goals (not planned; a new decision is needed before any of them is built)
 
-- Editing object bodies in the TUI.
-- Real-time sync with the desktop app.
-- Multi-user or remote access.
-- Windows support is best-effort; Linux and macOS are the targets.
-- CI/CD pipelines are in scope from 2026-12-12, as ADR-0033 records; it amends ADR-0022, which deferred CI until after v1. GitHub Actions runs the checks in section 10 on pull requests and on `main`. A `v*.*.*` tag builds binaries for Linux (x86-64, musl and ARM), macOS (Intel and Apple silicon) and Windows, publishes them as a GitHub Release with a software bill of materials and build provenance, and then publishes the six crates to crates.io. The docs site is deployed from `main`, and a nightly build and a weekly dependency audit run on a schedule. See `docs/RELEASE.md` and ADR-0039. The live `#[ignore]` tests never run in CI.
+- Real-time sync with the Anytype desktop app.
+- Multi-user accounts, and a hosted service that runs anyherd for other people.
+- A gRPC backend. The HTTP API is the only backend (ADR-0002).
+- The v1 Anytype API. The v2 API is the only one used (ADR-0023).
+
+Planned, not built yet (milestone in brackets)
+
+- Editing object body text from the preview (1.4).
+- Duplicate merge and a space health check (1.2).
+- Export of spaces, scheduled snapshots, and import from CSV or Markdown (1.3). Waits on
+  open questions Q25 to Q27 (issues #181 to #183).
+- Restore of objects from backups (0.4). Waits on open questions Q18 to Q23 (issues #174 to #179).
+- A second language and themes for the terminal app (1.4). Waits on the language decision.
+- Package managers: Homebrew, Scoop and winget (1.0). Versioned documentation (1.0).
+- Agent mode: a saved plan that the user approves in anyherd, a skill file, and an MCP
+  server (1.1).
 
 ## 2. Architecture
 
