@@ -1,4 +1,4 @@
-"""Build the documentation site: the docs/ Markdown as an mdBook, plus the rustdoc API reference.
+"""Build the documentation site: the docs/ Markdown as an mdBook, plus the rustdoc code reference.
 
 Usage:  python -I scripts/build_docs_site.py
 
@@ -114,7 +114,7 @@ def write_summary():
     lines += [link_line(title, path) for title, path in DEVELOPER_GUIDE]
     lines.append(link_line("Decisions (ADRs)", "adr/README.md"))
     lines += adr_entries()
-    lines += ["", "# API reference", "", link_line("rustdoc", API_PAGE), ""]
+    lines += ["", "# Code reference", "", link_line("Rust crates", API_PAGE), ""]
     with open(os.path.join(SRC, "SUMMARY.md"), "w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(lines))
 
@@ -125,7 +125,7 @@ def write_api_page():
     mdBook reads every link in SUMMARY.md as a chapter file, so the rustdoc index cannot be listed directly.
     """
     lines = [
-        "# API reference",
+        "# Rust crates",
         "",
         f"The rustdoc reference is at [{API_TARGET}]({API_TARGET}).",
         "",
