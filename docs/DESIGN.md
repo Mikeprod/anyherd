@@ -180,12 +180,12 @@ Keys
 - `space`: in Objects, toggle selection of the highlighted object; in Types, filter by the
   highlighted type; in Spaces and Preview, nothing. `a` selects all visible, `A` clears.
 - `F`: clear the filter bar.
-- `enter`: open detail.
 - `e`: edit one property of the highlighted object. `g`: set one property on the selection.
   Both open the bulk edit flow (ADR-0028).
 - `m`: move the selection to another space; starts the move wizard (section 7).
 - `R` and `D` in the Bin view: restore, and permanently delete, the selected Bin objects or
-  the highlighted one (ADR-0007). Outside the Bin they show a notice.
+  the highlighted one (ADR-0007). Outside the Bin they show a notice. In the Bin, `m`, `e` and `g`
+  show a notice, and `r` must be pressed twice before the reload.
 - `L`: the move log viewer (ADR-0019).
 - `p`: switch profile (ADR-0021). A prod profile asks for its name first.
 - Clicking the move log path in the status line opens the file. The mouse is captured, so
@@ -243,7 +243,7 @@ planner never performs IO. Step numbers are the ones the code comments cite, so 
    default (ADR-0014). A reference is offered only where ADR-0009 allows it.
 3. **Review.** A table lists each pending dependency with its origin space, type, suggested
    action and reason. Set Move, Reference or Drop per row, or in bulk. Each answer re-plans.
-   Enter opens the approval for step 5, step 0, when a type or property must be created.
+   Enter opens the approval of the types and properties the move must create (step 5, sub-step 0).
 4. **Confirm.** A summary shows the counts of move, reference, drop and already present.
    The user types the number of objects to move. The typed count is the gate, as on the copy
    screen and in the bulk edit (ADR-0020). Typing the target name was tried and rejected.
@@ -326,9 +326,9 @@ anyterm are not read (ADR-0040).
 default_profile = "prod"      # used without --profile; unset means [backend]
 
 [backend]
-kind = "http"                 # http | grpc (grpc is not built)
+kind = "http"                 # the only backend (ADR-0002)
 url = "http://127.0.0.1:31009"
-api_version = "2025-11-08"    # [verify] the v2 header value; v1 is not supported (ADR-0023)
+api_version = "2025-11-08"    # [verify] the value is the spec version; whether v2 uses it is open (API-NOTES); v1 is not supported (ADR-0023)
 key_file = "~/.config/anyherd/key"
 
 [profiles.test]
