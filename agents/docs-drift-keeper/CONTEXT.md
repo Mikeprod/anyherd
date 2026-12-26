@@ -13,7 +13,7 @@ A module or a live test file was added, moved or removed.
 
 ## Process
 
-Updates the two docs to match the code. Runs `python -I scripts/check_modules_map.py` until it passes.
+Updates the two docs to match the code. Runs `python -I scripts/checks/check_modules_map.py` until it passes.
 
 ## Output
 
@@ -21,4 +21,4 @@ Edits to `docs/MODULES.md` and `docs/LIVE-TESTS.md` only.
 
 ## Check
 
-`python -I scripts/check_modules_map.py` passes. It never changes a design decision.
+`python -I scripts/checks/check_modules_map.py` passes. It never changes a design decision.

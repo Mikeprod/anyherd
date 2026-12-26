@@ -14,7 +14,7 @@ Rules:
    `anyherd-tui` in any dependency kind (ADR-0035). Rule 1 already forbids it; this
    rule names the reason in the message.
 
-Usage (from the repo root): python -I scripts/check_architecture.py
+Usage (from the repo root): python -I scripts/checks/check_architecture.py
 Exit status 0 when every rule holds, 1 otherwise, 2 when cargo metadata fails.
 """
 

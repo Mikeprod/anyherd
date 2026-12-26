@@ -54,7 +54,7 @@ _anyherd_live_fixtures() {
     fi
     # The source must be the space the probe finds by name, not any id set by hand.
     local verified
-    verified="$("$_anyherd_python" -I scripts/probe_anytype.py)" || return 1
+    verified="$("$_anyherd_python" -I scripts/live/probe_anytype.py)" || return 1
     if ! printf '%s\n' "$verified" | grep -Fqx "ANYHERD_TEST_SPACE=$ANYHERD_TEST_SPACE"; then
         echo "ANYHERD_TEST_SPACE is not the source scratch space. Load the environment: . ./scripts/live-env.sh" >&2
         return 1

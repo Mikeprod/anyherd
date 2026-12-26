@@ -2,7 +2,7 @@
 # Adds the Signed-off-by line that the DCO check needs (CONTRIBUTING.md), once,
 # then rejects a commit whose subject is not Conventional Commits (CLAUDE.md, Conventions).
 # Enable once in each clone:   git config core.hooksPath .githooks
-# The check itself is scripts/check_commit_messages.py (standard library, no install).
+# The check itself is scripts/checks/check_commit_messages.py (standard library, no install).
 set -eu
 
 name=$(git config user.name || true)
@@ -20,4 +20,4 @@ if [ -z "$python" ]; then
   echo "commit-msg: no python3 or python found, so the commit message cannot be checked." >&2
   exit 1
 fi
-exec "$python" -I "$root/scripts/check_commit_messages.py" --message-file "$1"
+exec "$python" -I "$root/scripts/checks/check_commit_messages.py" --message-file "$1"

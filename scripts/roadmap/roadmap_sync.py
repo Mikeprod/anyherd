@@ -1,10 +1,10 @@
 """Create the roadmap on GitHub: milestones, issues, and a project with its fields.
 
-    python -I scripts/roadmap_sync.py                    # dry run: print the plan, write nothing
-    python -I scripts/roadmap_sync.py --release 0.3      # limit the issues to one release
-    python -I scripts/roadmap_sync.py --apply            # carry out the plan
+    python -I scripts/roadmap/roadmap_sync.py                    # dry run: print the plan, write nothing
+    python -I scripts/roadmap/roadmap_sync.py --release 0.3      # limit the issues to one release
+    python -I scripts/roadmap/roadmap_sync.py --apply            # carry out the plan
 
-The items come from scripts/roadmap_items.json. GitHub is the place to edit them after
+The items come from scripts/roadmap/roadmap_items.json. GitHub is the place to edit them after
 that, so a second run only adds what is missing:
 
 - An issue is found by the hidden marker in its body, or by its exact title. An issue that

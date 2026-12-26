@@ -2,7 +2,7 @@
 
 Run it from the repository root:
 
-    python -I scripts/probe_anytype.py
+    python -I scripts/live/probe_anytype.py
 
 It reads the environment, and it only reads from Anytype. It checks, in order:
 the key is present, the API answers, the key is accepted, and the two scratch

@@ -7,8 +7,8 @@ each agent.md is copied there as .claude/agents/<name>.md. The copy is generated
 edit agent.md, never the copy.
 
 Usage (from the repo root):
-    python -I scripts/sync_agents.py           # write the copies
-    python -I scripts/sync_agents.py --check   # exit 1 when a copy is missing, stale or stray
+    python -I scripts/agents/sync_agents.py           # write the copies
+    python -I scripts/agents/sync_agents.py --check   # exit 1 when a copy is missing, stale or stray
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import argparse
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 AGENTS_DIR = ROOT / "agents"
 COPY_DIR = ROOT / ".claude" / "agents"
 
@@ -103,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
         for diff in diffs:
             print(f"sync_agents: {diff}", file=sys.stderr)
         if diffs:
-            print("sync_agents: run python -I scripts/sync_agents.py", file=sys.stderr)
+            print("sync_agents: run python -I scripts/agents/sync_agents.py", file=sys.stderr)
             return 1
         print(f"sync_agents: {len(names)} agent copies are in step")
         return 0

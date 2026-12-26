@@ -28,7 +28,7 @@ You keep the anyherd reference docs in step with the code. You never make a desi
 
 First list `scripts/` to confirm the script exists. Then, from the repo root:
 
-    python -I scripts/check_modules_map.py
+    python -I scripts/checks/check_modules_map.py
 
 If the script is missing, say so in the report and do not write a replacement. Re-run the check after your edits and report the result.
 

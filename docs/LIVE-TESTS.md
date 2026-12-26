@@ -66,7 +66,7 @@ is `NAME=value`, and only `ANYHERD_*` names are read. A variable already set in 
 shell wins over the file, except the two space ids, which the probe always sets. Do not put the key in it: `ANYHERD_API_KEY` in the file is
 refused, and the key stays in the key file.
 
-`live-env` runs `scripts/probe_anytype.py`, which checks these in order and stops
+`live-env` runs `scripts/live/probe_anytype.py`, which checks these in order and stops
 at the first failure with a message that says what to do:
 
 1. the key is present (`ANYHERD_API_KEY`, or the key file);

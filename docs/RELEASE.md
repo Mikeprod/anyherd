@@ -81,9 +81,9 @@ If the GitHub Release is published but the crates job fails part way, the crates
 
 ## Documentation site
 
-`scripts/build_docs_site.py` builds the site from `docs/` with mdBook, and adds the rustdoc output under `api/`. The site lists its pages by name, so a new page under `docs/user/` or `docs/` is not shown until it is added to that script. The decision records are listed on their own, folded under **Decisions (ADRs)** in the menu. The colours, fonts and favicon are in `docs/site/`. The workflow publishes the `main` branch only; a release does not yet get its own copy of the docs.
+`scripts/docs/build_docs_site.py` builds the site from `docs/` with mdBook, and adds the rustdoc output under `api/`. The site lists its pages by name, so a new page under `docs/user/` or `docs/` is not shown until it is added to that script. The decision records are listed on their own, folded under **Decisions (ADRs)** in the menu. The colours, fonts and favicon are in `docs/site/`. The workflow publishes the `main` branch only; a release does not yet get its own copy of the docs.
 
-To build it locally, install mdBook 0.5.4 and run `python -I scripts/build_docs_site.py`. Open `target/docs-site/html/index.html`.
+To build it locally, install mdBook 0.5.4 and run `python -I scripts/docs/build_docs_site.py`. Open `target/docs-site/html/index.html`.
 
 ## Changelog
 
@@ -91,7 +91,7 @@ To build it locally, install mdBook 0.5.4 and run `python -I scripts/build_docs_
 
 CI enforces the entry on every pull request: the **changelog entry** job fails unless the pull request changes `CHANGELOG.md`. Use the `no-changelog` label for docs-only, CI-only or internal changes. Dependabot pull requests are exempt. The label must exist in the GitHub repository before it can be applied.
 
-Release notes are the section for the tagged version. `scripts/changelog_notes.py` prints it and fails when it is missing or empty. The release helper and the release workflow both use this script, so a release cannot be tagged or published without notes.
+Release notes are the section for the tagged version. `scripts/release/changelog_notes.py` prints it and fails when it is missing or empty. The release helper and the release workflow both use this script, so a release cannot be tagged or published without notes.
 
 ## Checking the pipeline locally
 
@@ -101,7 +101,7 @@ Run the same checks as CI:
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
-python -I scripts/check_modules_map.py
+python -I scripts/checks/check_modules_map.py
 cargo deny check
 cargo package --workspace --locked
 ```

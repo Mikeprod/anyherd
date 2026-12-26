@@ -3,7 +3,7 @@ names the live tests create.
 
 Read-only. It writes a JSON report and prints what it found. It never deletes.
 
-    python -I scripts/scratch_listing.py [report.json]
+    python -I scripts/live/scratch_listing.py [report.json]
 
 Load the live environment first (docs/LIVE-TESTS.md), so the two scratch space ids
 and the key are set. Only those two spaces are read (CLAUDE.md rule 1).

@@ -9,7 +9,7 @@ Before planning a release, or when a roadmap item is added or changed.
 ## Inputs
 
 - `docs/ROADMAP.md`, the last entry of `docs/STATUS-LOG.md`, and the sections of `docs/DESIGN.md` that each open item cites.
-- The GitHub state, from `python -I scripts/roadmap_sync.py` (dry run) and read-only `gh issue` commands.
+- The GitHub state, from `python -I scripts/roadmap/roadmap_sync.py` (dry run) and read-only `gh issue` commands.
 - `docs/adr/README.md`, when an item cites a decision.
 
 ## Process

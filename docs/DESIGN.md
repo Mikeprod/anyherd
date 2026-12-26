@@ -82,7 +82,7 @@ anyherd/
 Dependencies point one way: `tui -> move -> backend -> core` and `cli -> move -> backend
 -> core`. The binary may depend on `cli` and `tui`. `cli` never depends on `tui`
 (ADR-0035). `core` depends on no internal crate. The rules are checked by
-`scripts/check_architecture.py` (ADR-0001, ADR-0035).
+`scripts/checks/check_architecture.py` (ADR-0001, ADR-0035).
 
 **Backend.** The `Backend` trait is in `crates/backend/src/lib.rs`, which is the source
 of truth for its methods. The methods are grouped as follows. The list is a summary; the trait has more methods.

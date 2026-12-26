@@ -75,7 +75,7 @@ jobs:
       - name: Clippy (warnings are errors)
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Module map drift
-        run: python3 -I scripts/check_modules_map.py
+        run: python3 -I scripts/checks/check_modules_map.py
 
   changelog:
     name: changelog entry
@@ -134,7 +134,7 @@ jobs:
           else
             range="$BEFORE..$GITHUB_SHA"
           fi
-          python3 -I scripts/check_commit_messages.py "$range"
+          python3 -I scripts/checks/check_commit_messages.py "$range"
 
   dco:
     name: sign-off (DCO)

@@ -1,10 +1,10 @@
-"""Tests for scripts/check_app_version.py (run with: python -I -m unittest discover -s scripts/tests)."""
+"""Tests for scripts/checks/check_app_version.py (run with: python -I -m unittest discover -s scripts/tests)."""
 
 import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "checks"))
 import check_app_version as check  # noqa: E402
 
 

@@ -15,7 +15,7 @@ anything, read these, in this order:
 ## Rules you must keep
 
 - **Only the scratch spaces.** A live test uses only the space named in
-  `ANYHERD_TEST_SPACE` and `ANYHERD_TARGET_SPACE`. The probe (`scripts/probe_anytype.py`)
+  `ANYHERD_TEST_SPACE` and `ANYHERD_TARGET_SPACE`. The probe (`scripts/live/probe_anytype.py`)
   finds them by name (`ANYHERD_TEST_SPACE_NAME`, `ANYHERD_TARGET_SPACE_NAME`). Never
   hard-code a space id or name in a test, and never add a path that reads another space.
 - **Never print or log the key.** `ANYHERD_API_KEY` is read from the environment

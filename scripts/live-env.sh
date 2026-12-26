@@ -3,7 +3,7 @@
 # repository root and source it:
 #   . ./scripts/live-env.sh
 # It reads the key from the key file and never prints it. The two scratch spaces
-# are found by name by scripts/probe_anytype.py, which must pass before anything
+# are found by name by scripts/live/probe_anytype.py, which must pass before anything
 # is exported.
 #
 # Sourced, not executed, so the variables stay in your shell. A failure prints a
@@ -46,13 +46,13 @@ _anyherd_live_env() {
         export ANYHERD_API_KEY
     fi
 
-    if [ ! -f scripts/probe_anytype.py ]; then
+    if [ ! -f scripts/live/probe_anytype.py ]; then
         echo "Run this from the repository root: . ./scripts/live-env.sh" >&2
         return 1
     fi
 
     local probe_output name value
-    if ! probe_output="$("$python" -I scripts/probe_anytype.py)"; then
+    if ! probe_output="$("$python" -I scripts/live/probe_anytype.py)"; then
         return 1
     fi
     while IFS='=' read -r name value; do

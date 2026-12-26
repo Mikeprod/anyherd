@@ -1,7 +1,7 @@
 name: Docs
 
 # Publishes the documentation site (docs/ as a book, plus the rustdoc API reference) to GitHub Pages
-# after each change on main. Built by scripts/build_docs_site.py. Release tags do not get their own copy yet.
+# after each change on main. Built by scripts/docs/build_docs_site.py. Release tags do not get their own copy yet.
 
 on:
   push:
@@ -11,7 +11,7 @@ on:
       - "crates/**"
       - "bin/**"
       - "README.md"
-      - "scripts/build_docs_site.py"
+      - "scripts/docs/build_docs_site.py"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
 
@@ -34,7 +34,7 @@ jobs:
         with:
           tool: mdbook@0.5.4
       - name: Build the site
-        run: python3 -I scripts/build_docs_site.py
+        run: python3 -I scripts/docs/build_docs_site.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5
         with:
