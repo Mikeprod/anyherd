@@ -1,0 +1,3 @@
+# Findings are working output, not project records: ignore everything here except this file.
+*
+!.gitignore
