@@ -8,7 +8,7 @@ Every command reads the same key and configuration as the app. See [Install and 
 anyherd [--config <FILE>] [--profile <NAME>] [command]
 ```
 
-`--profile` chooses one of the profiles in the configuration, such as `test` or `prod`. Without it, the configuration's `default_profile` is used, or `[backend]`. See [Configuration](config.md#several-instances-profiles).
+`--profile` chooses one of the profiles in the configuration, such as `test` or `prod`. Without it, the configuration's `default_profile` is used. If `default_profile` is not set, `[backend]` is used. See [Configuration](config.md#several-instances-profiles).
 
 | Command | What it does |
 |---|---|
@@ -54,7 +54,7 @@ Adds a `[profiles.<NAME>]` table to the configuration file, then pairs the profi
 
 | Option | Meaning |
 |---|---|
-| `<NAME>` | The profile's name: letters, digits, `-` and `_`. `default` is reserved for `[backend]`. |
+| `<NAME>` | The profile's name: letters, digits, `-` and `_`. `default` is a reserved profile name. |
 | `--url` | The Anytype server. Without it, the new profile takes the `url` of `[backend]`. The desktop app is `http://127.0.0.1:31009`; the headless server is `http://127.0.0.1:31012`. |
 | `--prod` | Marks the profile as real data. Switching to it in the app asks for its name. |
 | `--no-pair` | Only writes the table. Pair later with `anyherd --profile <NAME> auth`. |
@@ -79,7 +79,7 @@ Makes the profile the one used without `--profile`. It sets `default_profile` in
 anyherd profile prod <NAME> [--off]
 ```
 
-Sets `prod = true` in the profile's table, so switching to it in the app asks for its name first. `--off` sets `prod = false`. The profile must already exist; `profile add --prod` marks a new one. `default` is refused, because `[backend]` is edited in the file.
+Sets `prod = true` in the profile's table, so switching to it in the app asks for its name first. `--off` sets `prod = false`. The profile must already exist; `profile add --prod` marks a new one. `default` is refused, because it is the `[backend]` table. Set its `prod` flag in the configuration file.
 
 ## `anyherd profile remove`
 

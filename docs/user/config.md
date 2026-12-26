@@ -57,7 +57,7 @@ prod = true
 | Setting | Meaning |
 |---|---|
 | `default_profile` | The profile used when `--profile` is not given. Without it, `[backend]` is used. It must name a `[profiles.<name>]` table. |
-| `[profiles.<name>]` | One more profile. It sets the values that differ from `[backend]`; the rest are inherited. The name may use letters, digits, `-` and `_`. `default` is reserved for `[backend]`. |
+| `[profiles.<name>]` | One more profile. It sets the values that differ from `[backend]`; the rest are inherited. The name may use letters, digits, `-` and `_`. `default` is a reserved profile name. |
 | `prod = true` | In the app, switching to this profile asks you to type its name first. |
 
 Choose a profile on the command line with `--profile`, and switch in the app with `p`:
