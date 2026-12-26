@@ -16,7 +16,7 @@ struct Cli {
 
     /// The profile to use: its exact name, or `default`. Without it, the config's
     /// default profile is used.
-    #[arg(long, global = true)]
+    #[arg(short, long, global = true)]
     profile: Option<String>,
 
     #[command(subcommand)]
@@ -288,4 +288,39 @@ fn load_config(path: Option<&Path>) -> Result<Config> {
         config::parse(&text).with_context(|| format!("in the config file {}", path.display()))?;
     config::validate(&config)?;
     Ok(config)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn profile_of(args: &[&str]) -> Option<String> {
+        Cli::try_parse_from(args)
+            .unwrap_or_else(|error| panic!("{args:?} does not parse: {error}"))
+            .profile
+    }
+
+    #[test]
+    fn short_p_selects_the_same_profile_as_the_long_flag() {
+        for flag in ["--profile", "-p"] {
+            let expected = Some("test".to_owned());
+            assert_eq!(profile_of(&["anyherd", flag, "test"]), expected);
+            assert_eq!(profile_of(&["anyherd", flag, "test", "list"]), expected);
+            assert_eq!(profile_of(&["anyherd", "list", flag, "test"]), expected);
+        }
+    }
+
+    #[test]
+    fn short_p_on_move_is_the_profile_and_never_permanent() {
+        let cli = Cli::try_parse_from([
+            "anyherd", "move", "-p", "test", "--from", "a", "--to", "b", "id1",
+        ])
+        .expect("move -p parses");
+        assert_eq!(cli.profile.as_deref(), Some("test"));
+        let Some(Command::Move { permanent, ids, .. }) = cli.command else {
+            panic!("not a move: {:?}", cli.command);
+        };
+        assert!(!permanent);
+        assert_eq!(ids, ["id1"]);
+    }
 }
