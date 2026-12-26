@@ -415,8 +415,7 @@ Question: what id does `POST /v2/spaces/{space_id}/files` return when the space 
 
 ## Live test runs (history)
 
-- **2026-12-26, headless server on 127.0.0.1:31012** (not the desktop app). Server version not
-  recorded: the CLI version was not read. Scratch spaces `anyherd-test-source` and
+- **2026-12-26, headless server on 127.0.0.1:31012, with the Anytype desktop app running at the same time** (app 0.58.0.0: `Anytype.exe` file version, app started 2026-12-26 12:46). The headless server is anytype-cli v0.5.4 (build 2026-11-17), read with `anytype --version` in WSL, running `anytype serve` since 2026-12-26 13:30; it has no separate server version. Scratch spaces `anyherd-test-source` and
   `anyherd-test-target`, created through `POST /v1/spaces` (one-off, approved; ADR-0023 keeps
   v1 out of the code). Full `cargo test --workspace -- --ignored --test-threads=1` with the
   fixture ids exported. Three tests failed; every other live test passed:
