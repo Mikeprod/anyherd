@@ -11,7 +11,7 @@ Thanks for helping. This guide covers what a pull request needs. The design is i
 
 ## Set up and check your change
 
-Once in each clone, turn on the local commit-message check. It rejects a commit whose subject is not Conventional Commits, before the commit is made:
+Once in each clone, turn on the local commit hooks. The commit-message hook adds the sign-off line (see Developer Certificate of Origin below) and rejects a commit whose subject is not Conventional Commits, before the commit is made. Set `user.name` and `user.email` first, because the sign-off line is taken from them:
 
 ```bash
 git config core.hooksPath .githooks
@@ -50,7 +50,8 @@ Commit subjects follow [Conventional Commits](https://www.conventionalcommits.or
 - **Breaking change:** put `!` after the type or scope (`feat(core)!: rename the key`), or add a `BREAKING CHANGE:` footer.
 - **Description:** imperative mood, no full stop.
 - **One logical change per commit.** A commit that changes a decision in `docs/DESIGN.md` says so in its body.
-- Sign off every commit (see below).
+- Sign off and sign every commit (see below).
+- Do not add a model name, a session link or an AI co-author trailer to a commit message or a pull request description.
 
 CI checks the subject of every commit in a pull request (the **commit messages (Conventional Commits)** check), and every commit pushed to `main`. A subject that does not follow the rules fails the check. The commit type does not decide whether a changelog entry is needed: the change does, as described under Changelog above.
 
@@ -71,6 +72,19 @@ git commit -s -m "feat(core): add filter parser"
 ```
 
 This adds a line `Signed-off-by: Your Name <you@example.com>` to the commit message. On pull requests, the **sign-off (DCO)** CI check fails if any commit in the pull request lacks the sign-off. If you forgot, amend or rebase the commits with `git commit --amend -s` or `git rebase --signoff main`.
+
+The commit-message hook adds the line itself when `user.name` and `user.email` are set, so `-s` is optional. A commit that already has the line gets no second copy.
+
+## Signing commits
+
+Sign every commit with your PGP key. Set it once in each clone:
+
+```bash
+git config commit.gpgsign true
+git config user.signingkey <your key id>
+```
+
+The local hooks do not check signatures. The remote checks the signature on the commits of a pull request.
 
 ## Licence
 
