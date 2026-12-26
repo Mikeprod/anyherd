@@ -94,7 +94,7 @@ Other tables in the file, such as `[ui]`, are ignored.
 
 ## Example
 
-Use the headless Anytype server instead of the desktop app, on its own port. Every value is still set; only the URL differs from the desktop setup:
+Use the headless Anytype server instead of the desktop app, on its own port. How to start it is in [Headless Anytype server](install-and-pair.md#headless-anytype-server-optional). Every value is still set; only the URL differs from the desktop setup:
 
 ```toml
 [backend]
