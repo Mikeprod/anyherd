@@ -129,7 +129,10 @@ def write_api_page():
         "",
         f"The rustdoc reference is at [{API_TARGET}]({API_TARGET}).",
         "",
-        f'<meta http-equiv="refresh" content="0; url={API_TARGET}">',
+        "<script>",
+        "  // The print page carries this chapter too, so it must not redirect.",
+        f"  if (!location.pathname.endsWith('print.html')) location.replace('{API_TARGET}');",
+        "</script>",
         "",
     ]
     with open(os.path.join(SRC, API_PAGE), "w", encoding="utf-8", newline="\n") as handle:
