@@ -22,7 +22,7 @@ and what each one ships is on the [GitHub milestones](https://github.com/Mikepro
 (the "Anyherd roadmap" project). The latest published release is 0.2.1. Status of the
 shipped work and its open checks is in `docs/ROADMAP.md`. Decisions are in `docs/adr/`.
 
-Goals
+Goals (the plan: a number in brackets is the release that adds the part not built yet)
 
 - Keyboard-driven browsing of spaces, types and objects in the terminal app, and the same
   answers from the command line (ADR-0006). JSON output and fixed exit codes for scripts (0.5, 0.6, 1.0).
@@ -178,7 +178,7 @@ Keys
   another space opened in this session is shown with that space's name (ADR-0026).
 - `/`: focus the filter bar. `esc` leaves it. Enter applies, Esc discards the draft.
 - `space`: in Objects, toggle selection of the highlighted object; in Types, filter by the
-  highlighted type; in Spaces and Preview, nothing. `a` selects all visible, `A` clears.
+  highlighted type or the Bin row; in Spaces and Preview, nothing. `a` selects all visible, `A` clears.
 - `F`: clear the filter bar.
 - `e`: edit one property of the highlighted object. `g`: set one property on the selection.
   Both open the bulk edit flow (ADR-0028).
@@ -207,7 +207,8 @@ Their rules are in section 7.
 - Without `--dry-run`, it needs `--confirm N`, where N is the number of objects the plan
   moves.
 - `--permanent` deletes the originals for good (ADR-0019). `--ids-file <path>` or
-  `--ids-file -` reads the ids.
+  `--ids-file -` reads the ids. `--show-ids` adds the ids to the dry run's tables.
+- `anyherd auth` pairs with the desktop app and saves a key. `anyherd profile list`, `add`, `default`, `prod` and `remove` manage the profiles in the config file (docs/user/cli.md).
 - `anyherd list [--filter <FILTER>]` lists objects, one tab-separated line each
   (space, id, name).
 - Planned for 0.4, not built: the `anyherd backups` commands print JSON with `--json` (ADR-0044).
@@ -276,7 +277,7 @@ planner never performs IO. Step numbers are the ones the code comments cite, so 
       not markdown (ADR-0011). Each old id and new id is logged before the write that uses it
       (ADR-0016). An object already in the target with the same content is reused and logged as
       `reuse`. A moved object that duplicates a target object is listed on the copy screen, and
-      the run refuses it until the user presses `c` (copy anyway) or `h` (hold it out). A
+      the run refuses it until the user presses `c` (copy anyway) or `h` (hold it out). `v` shows or hides the comparison with the matching object. A
       confirmed object is copied even when the target holds an equal one (ADR-0037).
    5. **Collections** are created after their members, with `items` mapped through the id map
       (ADR-0013).
@@ -310,7 +311,7 @@ moves, newest first, and reads one log's records.
 - A permanent delete is never the default. It is `P` on the copy screen and `--permanent` on
   the command line.
 - A backup is always taken before a move and before a permanent delete. It has no off switch
-  (ADR-0017).
+  (ADR-0017). The backup options will change in releases 0.4 and 0.5 (GitHub milestones).
 - The API key is read from `ANYHERD_API_KEY` or a key file, never logged, and redacted in
   `tracing` output (ADR-0020, ADR-0021).
 - Integration tests touch only the scratch space named in `ANYHERD_TEST_SPACE` (ADR-0020).
