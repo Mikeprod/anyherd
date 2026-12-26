@@ -252,7 +252,7 @@ impl AppState {
             .unwrap_or_else(|| "an object without a name".to_owned())
     }
 
-    /// " on <name>" for a failure on one object, and nothing for a failure on the whole space.
+    /// `" on <name>"` for a failure on one object, and nothing for a failure on the whole space.
     #[must_use]
     pub fn on_object(&self, object: Option<&ObjectId>) -> String {
         object.map_or_else(String::new, |id| format!(" on {}", self.name_of(id)))
