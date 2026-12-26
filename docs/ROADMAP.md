@@ -22,9 +22,7 @@ Status values for milestones: `Done`, `Closed`, `In progress`, `Not started`, `B
 
 ## Milestones
 
-The initial items, M0 to M9. **V1** delivers the goals in `docs/DESIGN.md` section 1: browse,
-filter, select, bulk-edit, and move objects between spaces, with review, verify, the move log,
-and the source deleted only after a passing verify (ADR-0023). V1 ends with M7.
+The first scope is M0 to M7. It was the plan for the first release, anyterm 0.1.0, which was stopped at M7. That release was deleted. anyherd 0.2.0 (2026-12-24) is the first published release. M8 and M9 are not built; they are in the later GitHub milestones (0.6). The goals in `docs/DESIGN.md` section 1 are wider than M0 to M7.
 
 Later work is planned in the [GitHub milestones](https://github.com/Mikeprod/anyherd/milestones), one per
 release. Not planned: a gRPC backend (ADR-0002) and support for the v1 API (ADR-0023).
@@ -39,14 +37,13 @@ release. Not planned: a gRPC backend (ADR-0002) and support for the v1 API (ADR-
 | M5 | Executor on a scratch space: copy, links, verify, log | Closed | Copy, link rewrite, verify, log; live runs passed 2026-12-07. Its own decisions are closed; the delete step is M6 | ADR-0011, 0012, 0018 |
 | M5B | Body links and recovery of unfinished copies | Closed | Body links built 2026-12-10; recovery built 2026-12-11, its three live cases passed that day (ADR-0016). Mentions and body links to one target added 2026-12-13 (ADR-0012). All these live tests passed in the 2026-12-20 full run (`docs/LIVE-TESTS.md`) | ADR-0012, 0016 |
 | M6 | Source deletion as the move action, and the log viewer | Closed | Delete as the move action merged into `main` 2026-12-12. Delete step, Bin permanent delete and log reading passed live 2026-12-20. Log viewer screen check confirmed by hand 2026-12-20 | ADR-0019 |
-| M7 | Polish (V1): help overlay, errors, performance on large spaces | Closed | Built: pagination, preview delay, Bin pane, labels, notices, default confirmation, template diff, narrow status bar. Remaining checks sit in the V1 list | ADR-0007, 0024, 0025, 0026, 0031, 0032 |
-| M8 | Create objects | Not started | After V1. Needs `POST .../objects` confirmed in a live run | — |
+| M7 | Polish: help overlay, errors, performance on large spaces | Closed | Built: pagination, preview delay, Bin pane, labels, notices, default confirmation, template diff, narrow status bar. Remaining checks sit in the list of items closed at M7 | ADR-0007, 0024, 0025, 0026, 0031, 0032 |
+| M8 | Create objects | Not started | After M7; in GitHub milestone 0.6. Needs `POST .../objects` confirmed in a live run | — |
 | M9 | Create properties | Not started | After M8. Needs a spike first; changes a type's definition | — |
-| V1 | First release | In progress | Ends with M7. Open items below must close first | ADR-0023 |
 
-## V1: open items
+## Items closed at M7
 
-These must close before V1 is released. Each row names where its decision lives.
+These were the checks for the first scope. All are Done. Each row names where its decision lives.
 
 | Item | Status | Notes |
 |---|---|---|
@@ -63,7 +60,7 @@ These must close before V1 is released. Each row names where its decision lives.
 | Loading and refused `a` on screen | Done | Refused `a` and its notice, and select-all after loading, confirmed on screen 2026-12-20. The `(loading more)` status is not checked by hand (the loading window is about 150 ms); it is covered by `status_tests.rs` |
 | Mixed selection move run | Done | Run by hand 2026-12-20. One task and one file, selected together and moved to the target scratch space in one run: both copied, and the copy screen counts add up |
 | Move log of a run | Done | Checked 2026-12-20 on `1797793971-lj6qsa-to-stoaya.jsonl`: `plan` first, `copy_intent` and `copy` for the file and the task, `verify` with `"passed":true`. The file's copy id and the task's copy id are both in `stoaya` |
-| Branch merge | Done | The CI and release work merged into `main` (2026-12-20), the last change before the v1 release (ADR-0033). Its conflicts in `.gitattributes`, `CLAUDE.md`, `README.md` and `docs/DESIGN.md` were resolved in that merge. Merged work branches were deleted (2026-12-20) |
+| Branch merge | Done | The CI and release work merged into `main` (2026-12-20), the last change before the first release (ADR-0033). Its conflicts in `.gitattributes`, `CLAUDE.md`, `README.md` and `docs/DESIGN.md` were resolved in that merge. Merged work branches were deleted (2026-12-20) |
 | Crate responsibilities: CLI split | Done | Merged into `main` by fast-forward. The command line is in `crates/cli` and does not depend on the TUI (ADR-0035). `cargo tree -p anyherd-cli` lists no `ratatui` or `crossterm`. Live CLI tests passed 2026-12-20 |
 
 ## Verification debt
@@ -86,9 +83,9 @@ and has not passed on the scratch spaces yet.
 ## Waiting for an answer
 
 Work that cannot start until the user answers questions in the [GitHub project](https://github.com/Mikeprod/anyherd/issues?q=is%3Aissue+is%3Aopen+label%3Aquestion).
-The questions keep their numbers there. When an answer is recorded, the work moves on.
+Each open question is an issue labelled `question`. The numbers below are the question numbers in its title. When an answer is recorded, the work moves on.
 
 | Work | Release | Waiting on | Notes |
 |---|---|---|---|
-| Restore from a backup | 0.4 | Q18 to Q23 | Needs its decision record (`restore-decisions`) before any code |
-| Export of spaces | 1.3 | Q25 to Q27 | Needs a read-only spike and its decision record (`export-decisions`) first |
+| Restore from a backup | 0.4 | Q18 to Q23 (issues #174 to #179) | Needs its decision record (`restore-decisions`) before any code |
+| Export of spaces | 1.3 | Q25 to Q27 (issues #181 to #183) | Needs a read-only spike and its decision record (`export-decisions`) first |

@@ -4,7 +4,6 @@
 - Date: 2026-12-18 (the v1 API deferred, user); V1 scope as written in the design's old milestones section, now in `docs/ROADMAP.md`
 - Deciders: user
 - Design sections: 1, 9
-- Milestones: [V1](../ROADMAP.md#milestones)
 - Supersedes: none
 
 ## Context
