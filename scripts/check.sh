@@ -33,6 +33,10 @@ run "probe tests" "$PYTHON" -I scripts/tests/test_probe_anytype.py
 
 run "module map" "$PYTHON" -I scripts/check_modules_map.py
 
+run "agent sync tests" "$PYTHON" -I scripts/tests/test_sync_agents.py
+
+run "agent copies" "$PYTHON" -I scripts/sync_agents.py --check
+
 run architecture "$PYTHON" -I scripts/check_architecture.py
 
 run "decision records" "$PYTHON" -I scripts/check_adr.py

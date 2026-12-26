@@ -29,6 +29,10 @@ Invoke-Step 'probe tests' { python -I scripts/tests/test_probe_anytype.py }
 
 Invoke-Step 'module map' { python -I scripts/check_modules_map.py }
 
+Invoke-Step 'agent sync tests' { python -I scripts/tests/test_sync_agents.py }
+
+Invoke-Step 'agent copies' { python -I scripts/sync_agents.py --check }
+
 Invoke-Step 'architecture' { python -I scripts/check_architecture.py }
 
 Invoke-Step 'decision records' { python -I scripts/check_adr.py }
