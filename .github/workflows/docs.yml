@@ -32,7 +32,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@v2
         with:
-          tool: mdbook@0.4.40
+          tool: mdbook@0.5.4
       - name: Build the site
         run: python3 -I scripts/build_docs_site.py
       - uses: actions/configure-pages@v5

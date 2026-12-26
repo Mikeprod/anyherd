@@ -101,7 +101,7 @@ enum ProfileAction {
     /// Mark an existing profile as prod, or unmark it with `--off`. Switching to a prod
     /// profile in the app asks for its name first.
     Prod {
-        /// The profile's name. `default` is refused: edit [backend] in the file.
+        /// The profile's name. `default` is refused: edit `[backend]` in the file.
         name: String,
         /// Unmark the profile instead.
         #[arg(long)]
