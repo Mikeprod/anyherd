@@ -193,12 +193,12 @@ Live integration tests are `#[ignore]`. They need the Anytype desktop app, and `
 - [`docs/MODULES.md`](docs/MODULES.md): where each module and function lives.
 - [`docs/API-REFERENCE.md`](docs/API-REFERENCE.md): the Anytype routes the backend uses, and where it differs from the spec.
 - [`docs/API-NOTES.md`](docs/API-NOTES.md): live evidence, spike results and open questions for the API.
-- [`docs/ROADMAP.md`](docs/ROADMAP.md): status of the first milestones and the open V1 checks.
+- [`docs/ROADMAP.md`](docs/ROADMAP.md): status of milestones M0 to M7 and the open manual checks.
 - [GitHub milestones](https://github.com/Mikeprod/anyherd/milestones): what is planned next, by release.
 
 ## Status
 
-The terminal app, filters, bulk property edit, move with backup and verify, the Bin, the move log and the command line are built and tested. The remaining V1 checks are recorded in [`docs/ROADMAP.md`](docs/ROADMAP.md). Planned after V1, not built yet: backup commands, restore from a backup, export of spaces, and creating objects.
+The terminal app, filters, bulk property edit, move with backup and verify, the Bin, the move log and the command line are built and tested. The remaining manual checks are recorded in [`docs/ROADMAP.md`](docs/ROADMAP.md). Planned, not built yet (see the GitHub milestones): backup commands, restore from a backup, export of spaces, and creating objects.
 
 ## Contributing
 

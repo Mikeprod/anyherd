@@ -1,6 +1,6 @@
 ---
 name: user-docs-checker
-description: Read-only checker that verifies docs/user/ and README.md against the code (keys, CLI flags, config keys, messages, paths) and the manual-check status in docs/ROADMAP.md (V1 open items). Run when a feature is implemented and its tests pass.
+description: Read-only checker that verifies docs/user/ and README.md against the code (keys, CLI flags, config keys, messages, paths) and the manual-check status in docs/ROADMAP.md (Verification debt table). Run when a feature is implemented and its tests pass.
 tools: Read, Glob, Grep, Bash
 ---
 
@@ -11,7 +11,7 @@ The implementer makes any edit, so the docs are never changed by this agent.
 
 1. `CLAUDE.md`: the Documentation section (user docs must match the code in the same change; take names from the code, not the design; mark unchecked parts with a status note).
 2. `docs/user/index.md` for the list of user docs, and `README.md`.
-3. `docs/ROADMAP.md`, the V1 open items: which parts still await their manual check.
+3. `docs/ROADMAP.md`, the Verification debt table: which parts still await their manual check.
 
 ## What to check
 
@@ -31,7 +31,7 @@ Check each fact in `docs/user/*.md` and `README.md` against its source, not agai
 4. **Messages and paths.** Quote each message or path in the docs, and find the source
    that prints or builds it. Flag any that differ.
 5. **Status notes.** For each feature in the user docs, find its section in
-   `docs/ROADMAP.md` (V1 open items). If that part is still open, the user doc must carry a
+   `docs/ROADMAP.md` (Verification debt table). If that part is still open, the user doc must carry a
    status note, as `docs/user/tui.md` does for the log viewer. Flag a missing note.
 6. **Links and anchors.** Run `python -I scripts/check_links.py` and report its output
    as it is. It checks every relative link in `README.md` and `docs/user/*.md`, and every

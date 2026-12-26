@@ -82,7 +82,7 @@ confirmed for the current app.
 
 - When a new feature is implemented and its tests pass, the user docs in `docs/user/` (and `README.md` if it mentions the feature) must describe it in the same change: keys, CLI flags, config keys, messages and paths, as the code now does.
 - Check the docs against the code, not the design. Take key names from `crates/tui/src/render/help.rs` and the key handlers, flags from `anyherd --help`, and messages from the source that prints them.
-- A part whose manual check is still open (the V1 open items in `docs/ROADMAP.md`) gets a status note in the user doc, as `docs/user/tui.md` does for the log viewer.
+- A part whose manual check is still open (its row in the Verification debt table in `docs/ROADMAP.md`) gets a status note in the user doc, as `docs/user/tui.md` does for the log viewer.
 - Do not document a config key or feature the code does not read or build.
 - Run the link and anchor check on the user docs before reporting the change as done.
 
