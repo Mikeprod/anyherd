@@ -1,10 +1,12 @@
 # Agents
 
-The project agents live in `.claude/agents/`. Each file is one agent: its name, when to
-use it, the tools it gets, and its rules. Ask for one by name, for example "run the
+The project agents live in `agents/<name>/`. Each folder is one agent: `agent.md` is its
+prompt (its name, when to use it, the tools it gets, and its rules), and `CONTEXT.md` is its
+contract (inputs, process, output and check). Ask for one by name, for example "run the
 safety-rules-reviewer on this branch". The agent reports back in its final message.
 
-Agents are advice. They do not commit, and the reviewers do not edit files. The author
+Agents are advice. They do not commit, and the reviewers do not edit files.
+`roadmap-challenger` writes its findings to its output folder and nothing else. The author
 of the change decides what to act on.
 
 ## The agents
@@ -17,6 +19,7 @@ of the change decides what to act on.
 | `cli-tui-parity-reviewer` | The filter, the planner, the CLI or a TUI move screen changed | filter, planner, `bin/anyherd`, the TUI review and copy screens | no | `git` read commands, `cargo test --workspace` |
 | `docs-drift-keeper` | A module or live test file was added, moved or removed | `docs/MODULES.md`, `docs/LIVE-TESTS.md` | only those two docs | `python -I scripts/check_modules_map.py` |
 | `live-test-author` | A new live test is needed, or a live test must follow a changed flow | the live tests and the screens they drive | yes: live test files | `cargo test --workspace --no-run`, `cargo test --workspace` |
+| `roadmap-challenger` | Before planning a release, or when a roadmap item is added or changed | `docs/ROADMAP.md`, the last entry of `docs/STATUS-LOG.md`, the design sections the open items cite, the GitHub state (dry run of `scripts/roadmap_sync.py`, read-only `gh issue` commands) | only its output folder, `agents/roadmap-challenger/output/` | `python -I scripts/roadmap_sync.py` (dry run), `gh issue` read commands |
 
 What each agent refuses to do:
 
@@ -54,6 +57,12 @@ Example prompts:
     Run the safety-rules-reviewer on this branch (git diff main...HEAD and the working tree).
     Run the api-notes-verifier on crates/backend.
     Run the cli-tui-parity-reviewer for the filter string "type:task -archived".
+
+## Generated copies
+
+Claude Code loads agents only from `.claude/agents/`. Each `agents/<name>/agent.md` is copied
+there by `python -I scripts/sync_agents.py`. Edit the folder, then run the script. Do not edit
+the copy: `scripts/check.ps1` and `scripts/check.sh` fail when a copy is missing, stale or stray.
 
 ## Known gaps
 

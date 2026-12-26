@@ -1,8 +1,18 @@
 #!/bin/sh
-# Rejects a commit whose subject is not Conventional Commits (CLAUDE.md, Conventions).
+# Adds the Signed-off-by line that the DCO check needs (CONTRIBUTING.md), once,
+# then rejects a commit whose subject is not Conventional Commits (CLAUDE.md, Conventions).
 # Enable once in each clone:   git config core.hooksPath .githooks
 # The check itself is scripts/check_commit_messages.py (standard library, no install).
 set -eu
+
+name=$(git config user.name || true)
+email=$(git config user.email || true)
+if [ -z "$name" ] || [ -z "$email" ]; then
+  echo "commit-msg: set user.name and user.email first, so the Signed-off-by line can be added." >&2
+  exit 1
+fi
+git interpret-trailers --in-place --if-exists doNothing \
+  --trailer "Signed-off-by: $name <$email>" "$1"
 
 root=$(git rev-parse --show-toplevel)
 python=$(command -v python3 || command -v python || true)
