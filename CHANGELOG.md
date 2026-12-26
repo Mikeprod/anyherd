@@ -6,6 +6,10 @@ Add entries under `## [Unreleased]` as changes merge. `scripts/release.ps1` move
 
 ## [Unreleased]
 
+### Added
+
+- `-p` is the short form of `--profile`: `anyherd -p test list`. See [Command line](docs/user/cli.md).
+
 ## [0.2.1] - 2026-12-24
 
 ### Changed

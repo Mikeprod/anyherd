@@ -60,7 +60,7 @@ prod = true
 | `[profiles.<name>]` | One more profile. It sets the values that differ from `[backend]`; the rest are inherited. The name may use letters, digits, `-` and `_`. `default` is a reserved profile name. |
 | `prod = true` | In the app, switching to this profile asks you to type its name first. |
 
-Choose a profile on the command line with `--profile`, and switch in the app with `p`:
+Choose a profile on the command line with `--profile` (or `-p`), and switch in the app with `p`:
 
 ```sh
 anyherd --profile test list --filter "type:task"

@@ -5,10 +5,10 @@
 Every command reads the same key and configuration as the app. See [Install and pair](install-and-pair.md) and [Configuration](config.md).
 
 ```
-anyherd [--config <FILE>] [--profile <NAME>] [command]
+anyherd [--config <FILE>] [-p, --profile <NAME>] [command]
 ```
 
-`--profile` chooses one of the profiles in the configuration, such as `test` or `prod`. Without it, the configuration's `default_profile` is used. If `default_profile` is not set, `[backend]` is used. See [Configuration](config.md#several-instances-profiles).
+`--profile`, or `-p` for short, chooses one of the profiles in the configuration, such as `test` or `prod`. Without it, the configuration's `default_profile` is used. If `default_profile` is not set, `[backend]` is used. See [Configuration](config.md#several-instances-profiles).
 
 | Command | What it does |
 |---|---|
