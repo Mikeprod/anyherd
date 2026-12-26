@@ -143,7 +143,7 @@ type:task  name:roadmap  -archived  space:Work  type=task
 - `key:value` is a substring match; `key=value` an exact match; `-key:value` a negation.
 - Values with spaces are quoted: `name:"road map"`.
 - `type` is matched against type keys and names, with the ranking in ADR-0005.
-- `archived` shows the Bin. `tag` and `status` parse but the bar rejects them until the API
+- `archived` shows the Bin. `tag` and `status` parse, but the bar and `anyherd list` refuse them until the API
   location of that data is confirmed ([issue 82](https://github.com/Mikeprod/anyherd/issues/82)).
 - The selection is always a subset of the visible objects. Bulk actions never act on hidden
   objects.
