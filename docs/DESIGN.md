@@ -17,23 +17,51 @@ Sections keep their numbers, so references such as "section 7, step 2" stay vali
 
 ## 1. Goals and non-goals
 
-Goals
+This section is the scope of the whole project, not of one release. The order of releases
+and what each one ships is on the [GitHub milestones](https://github.com/Mikeprod/anyherd/milestones)
+(the "Anyherd roadmap" project). The latest published release is 0.2.1. Status of the
+shipped work and its open checks is in `docs/ROADMAP.md`. Decisions are in `docs/adr/`.
 
-- Keyboard-driven browsing of spaces, types and objects.
-- Filtering by type, name, space and Bin, with a visible filter bar.
-- Multi-select and bulk actions: edit a property, move, delete from the Bin.
+Goals (the plan: a number in brackets is the release that adds the part not built yet)
+
+- Keyboard-driven browsing of spaces, types and objects in the terminal app, and the same
+  answers from the command line (ADR-0006). JSON output and fixed exit codes for scripts (0.5, 0.6, 1.0).
+- Filtering and sorting by type, name, space, Bin, properties, tags, statuses and dates,
+  with a visible filter bar (ADR-0005; 0.5).
+- Multi-select and bulk actions: edit properties, move, and restore or permanently delete
+  Bin objects (ADR-0028, ADR-0007). Each bulk run has a dry run first (ADR-0020).
+- Create, read, update and delete objects, types, properties, templates and collections,
+  with a preview of each change and undo (0.6).
 - Move objects between spaces, carrying their dependencies, with a review step before
-  anything changes (ADR-0008).
+  anything changes (ADR-0008). The source is archived only after a passing verify, and the
+  move is logged (ADR-0016, ADR-0018, ADR-0019).
 - Every destructive operation is previewed, logged, backed up, and gated on a passing
-  verify (ADR-0017, ADR-0018, ADR-0019).
+  verify (ADR-0017, ADR-0018, ADR-0019). A backup can be restored (0.4).
+- Run on Linux (x86-64, musl and ARM), macOS (Intel and Apple silicon) and Windows. All
+  three are built for each release and tested in CI (ADR-0033, ADR-0039). Releases carry
+  checksums, a software bill of materials and build provenance. The crates are on crates.io.
+- Tested without a live Anytype instance in CI. Live tests run by hand, against scratch
+  spaces only (ADR-0022, ADR-0038).
+- Safe use from AI tools: a plan the user approves before anything is applied (1.1).
 
-Non-goals (v1)
+Non-goals (not planned; a new decision is needed before any of them is built)
 
-- Editing object bodies in the TUI.
-- Real-time sync with the desktop app.
-- Multi-user or remote access.
-- Windows support is best-effort; Linux and macOS are the targets.
-- CI/CD pipelines are in scope from 2026-12-12, as ADR-0033 records; it amends ADR-0022, which deferred CI until after v1. GitHub Actions runs the checks in section 10 on pull requests and on `main`. A `v*.*.*` tag builds binaries for Linux (x86-64, musl and ARM), macOS (Intel and Apple silicon) and Windows, publishes them as a GitHub Release with a software bill of materials and build provenance, and then publishes the six crates to crates.io. The docs site is deployed from `main`, and a nightly build and a weekly dependency audit run on a schedule. See `docs/RELEASE.md` and ADR-0039. The live `#[ignore]` tests never run in CI.
+- Real-time sync with the Anytype desktop app.
+- Multi-user accounts, and a hosted service that runs anyherd for other people.
+- A gRPC backend. The HTTP API is the only backend (ADR-0002).
+- The v1 Anytype API. The v2 API is the only one used (ADR-0023).
+
+Planned, not built yet (milestone in brackets)
+
+- Editing object body text from the preview (1.4).
+- Duplicate merge and a space health check (1.2).
+- Export of spaces, scheduled snapshots, and import from CSV or Markdown (1.3). Waits on
+  open questions Q25 to Q27 (issues #181 to #183).
+- Restore of objects from backups (0.4). Waits on open questions Q18 to Q23 (issues #174 to #179).
+- A second language and themes for the terminal app (1.4). Waits on the language decision.
+- Package managers: Homebrew, Scoop and winget (1.0). Versioned documentation (1.0).
+- Agent mode: a saved plan that the user approves in anyherd, a skill file, and an MCP
+  server (1.1).
 
 ## 2. Architecture
 
@@ -115,7 +143,7 @@ type:task  name:roadmap  -archived  space:Work  type=task
 - `key:value` is a substring match; `key=value` an exact match; `-key:value` a negation.
 - Values with spaces are quoted: `name:"road map"`.
 - `type` is matched against type keys and names, with the ranking in ADR-0005.
-- `archived` shows the Bin. `tag` and `status` parse but the bar rejects them until the API
+- `archived` shows the Bin. `tag` and `status` parse, but the bar and `anyherd list` refuse them until the API
   location of that data is confirmed ([issue 82](https://github.com/Mikeprod/anyherd/issues/82)).
 - The selection is always a subset of the visible objects. Bulk actions never act on hidden
   objects.
@@ -150,14 +178,14 @@ Keys
   another space opened in this session is shown with that space's name (ADR-0026).
 - `/`: focus the filter bar. `esc` leaves it. Enter applies, Esc discards the draft.
 - `space`: in Objects, toggle selection of the highlighted object; in Types, filter by the
-  highlighted type; in Spaces and Preview, nothing. `a` selects all visible, `A` clears.
+  highlighted type or the Bin row; in Spaces and Preview, nothing. `a` selects all visible, `A` clears.
 - `F`: clear the filter bar.
-- `enter`: open detail.
 - `e`: edit one property of the highlighted object. `g`: set one property on the selection.
   Both open the bulk edit flow (ADR-0028).
 - `m`: move the selection to another space; starts the move wizard (section 7).
 - `R` and `D` in the Bin view: restore, and permanently delete, the selected Bin objects or
-  the highlighted one (ADR-0007). Outside the Bin they show a notice.
+  the highlighted one (ADR-0007). Outside the Bin they show a notice. In the Bin, `m`, `e` and `g`
+  show a notice, and `r` must be pressed twice before the reload.
 - `L`: the move log viewer (ADR-0019).
 - `p`: switch profile (ADR-0021). A prod profile asks for its name first.
 - Clicking the move log path in the status line opens the file. The mouse is captured, so
@@ -179,7 +207,8 @@ Their rules are in section 7.
 - Without `--dry-run`, it needs `--confirm N`, where N is the number of objects the plan
   moves.
 - `--permanent` deletes the originals for good (ADR-0019). `--ids-file <path>` or
-  `--ids-file -` reads the ids.
+  `--ids-file -` reads the ids. `--show-ids` adds the ids to the dry run's tables.
+- `anyherd auth` pairs with the desktop app and saves a key. `anyherd profile list`, `add`, `default`, `prod` and `remove` manage the profiles in the config file (docs/user/cli.md).
 - `anyherd list [--filter <FILTER>]` lists objects, one tab-separated line each
   (space, id, name).
 - Planned for 0.4, not built: the `anyherd backups` commands print JSON with `--json` (ADR-0044).
@@ -215,7 +244,7 @@ planner never performs IO. Step numbers are the ones the code comments cite, so 
    default (ADR-0014). A reference is offered only where ADR-0009 allows it.
 3. **Review.** A table lists each pending dependency with its origin space, type, suggested
    action and reason. Set Move, Reference or Drop per row, or in bulk. Each answer re-plans.
-   Enter opens the approval for step 5, step 0, when a type or property must be created.
+   Enter opens the approval of the types and properties the move must create (step 5, sub-step 0).
 4. **Confirm.** A summary shows the counts of move, reference, drop and already present.
    The user types the number of objects to move. The typed count is the gate, as on the copy
    screen and in the bulk edit (ADR-0020). Typing the target name was tried and rejected.
@@ -248,7 +277,7 @@ planner never performs IO. Step numbers are the ones the code comments cite, so 
       not markdown (ADR-0011). Each old id and new id is logged before the write that uses it
       (ADR-0016). An object already in the target with the same content is reused and logged as
       `reuse`. A moved object that duplicates a target object is listed on the copy screen, and
-      the run refuses it until the user presses `c` (copy anyway) or `h` (hold it out). A
+      the run refuses it until the user presses `c` (copy anyway) or `h` (hold it out). `v` shows or hides the comparison with the matching object. A
       confirmed object is copied even when the target holds an equal one (ADR-0037).
    5. **Collections** are created after their members, with `items` mapped through the id map
       (ADR-0013).
@@ -282,7 +311,7 @@ moves, newest first, and reads one log's records.
 - A permanent delete is never the default. It is `P` on the copy screen and `--permanent` on
   the command line.
 - A backup is always taken before a move and before a permanent delete. It has no off switch
-  (ADR-0017).
+  (ADR-0017). The backup options will change in releases 0.4 and 0.5 (GitHub milestones).
 - The API key is read from `ANYHERD_API_KEY` or a key file, never logged, and redacted in
   `tracing` output (ADR-0020, ADR-0021).
 - Integration tests touch only the scratch space named in `ANYHERD_TEST_SPACE` (ADR-0020).
@@ -298,9 +327,9 @@ anyterm are not read (ADR-0040).
 default_profile = "prod"      # used without --profile; unset means [backend]
 
 [backend]
-kind = "http"                 # http | grpc (grpc is not built)
+kind = "http"                 # the only backend (ADR-0002)
 url = "http://127.0.0.1:31009"
-api_version = "2025-11-08"    # [verify] the v2 header value; v1 is not supported (ADR-0023)
+api_version = "2025-11-08"    # [verify] the value is the spec version; whether v2 uses it is open (API-NOTES); v1 is not supported (ADR-0023)
 key_file = "~/.config/anyherd/key"
 
 [profiles.test]

@@ -26,7 +26,7 @@
 
 **Property.** A named value on an object, such as a date, a checkbox, or a link to another object.
 
-**Reference.** A dependency choice that keeps a mention pointing at the original object. Only mentions can use it.
+**Reference.** A dependency choice that keeps a mention or a body link pointing at the original object. A property link and a file cannot use it.
 
 **Selection.** The objects you have marked with `space` (or `a`). Bulk actions act on the selection.
 

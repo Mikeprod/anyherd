@@ -57,7 +57,7 @@ prod = true
 | Setting | Meaning |
 |---|---|
 | `default_profile` | The profile used when `--profile` is not given. Without it, `[backend]` is used. It must name a `[profiles.<name>]` table. |
-| `[profiles.<name>]` | One more profile. It sets the values that differ from `[backend]`; the rest are inherited. The name may use letters, digits, `-` and `_`. `default` is reserved for `[backend]`. |
+| `[profiles.<name>]` | One more profile. It sets the values that differ from `[backend]`; the rest are inherited. The name may use letters, digits, `-` and `_`. `default` is a reserved profile name. |
 | `prod = true` | In the app, switching to this profile asks you to type its name first. |
 
 Choose a profile on the command line with `--profile`, and switch in the app with `p`:
@@ -94,7 +94,7 @@ Other tables in the file, such as `[ui]`, are ignored.
 
 ## Example
 
-Use the headless Anytype server instead of the desktop app, on its own port. Every value is still set; only the URL differs from the desktop setup:
+Use the headless Anytype server instead of the desktop app, on its own port. How to start it is in [Headless Anytype server](install-and-pair.md#headless-anytype-server-optional). Every value is still set; only the URL differs from the desktop setup:
 
 ```toml
 [backend]

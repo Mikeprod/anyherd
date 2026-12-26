@@ -26,6 +26,18 @@ Every key the app responds to, grouped by screen. Press `?` in the app to see th
 | `?` | Show or hide the help |
 | `ctrl+q` | Quit (on the main list only; inside a help, filter or other modal screen it does nothing) |
 
+In the Bin, `m`, `e` and `g` show a notice and do nothing. Leave the Bin first.
+
+## Choose the target space (`m`)
+
+Shown after `m` when there is another space to move to. The list leaves out the current space.
+
+| Key | Action |
+|---|---|
+| `j` `k` or arrows | Move through the spaces |
+| `enter` | Choose the highlighted space and start the review |
+| `esc` | Close the list. Nothing is moved |
+
 ## Switching profile (`p`)
 
 Shown when the configuration has more than one profile. With one profile (the default), `p` says so and gives the command to add one: `anyherd profile add <NAME> --url <URL>`, run in a terminal. Restart Anyherd afterwards, because the app reads the profiles when it starts.
@@ -84,7 +96,7 @@ Shown only when a type or property must be created in the target space. Type the
 | `k` | Copy only: the originals stay where they are |
 | `enter` | Start the run, once the action is chosen and the number is typed |
 | `c` | Copy anyway, for an object that already has a match in the target |
-| `h` | Hold that object out of the move |
+| `h` | Hold that object out of the move. Shown only when an object already has a match in the target |
 | `v` | Show or hide the comparison with the matching object |
 | `m` `d` | For a template with other content in the target: copy as new, or drop the template link |
 | `y` `n` | In the **Default template** dialog, shown only when a moved default would replace the target's: make it the default, or keep the target's |

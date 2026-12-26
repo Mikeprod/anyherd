@@ -85,6 +85,10 @@ export ANYHERD_API_KEY="your-key"
 
 If you run `anyherd` and no key is saved, Anyherd starts pairing on its own, but only in an interactive terminal. In a script it stops with: "no API key found for profile default. Run `anyherd auth` in a terminal to pair with Anytype, or set ANYHERD_API_KEY (default profile only)." For another profile the message names its command instead, for example `anyherd --profile test auth`.
 
+## Headless Anytype server (optional)
+
+Anyherd can also talk to Anytype's headless server, on its own port, instead of the desktop app. How to install and run the server is in the [anytype-cli](https://github.com/anyproto/anytype-cli) documentation. Set the profile's `url` to the server's HTTP API address, as in the [configuration example](config.md#example).
+
 ## Coming from anyterm
 
 Anyherd was called anyterm before version 0.2.0. It does not read anyterm's folders or variables, so move them once, **before you run `anyherd` for the first time**. The commands do not replace an `anyherd` folder that already exists: they say so and leave both folders as they are.

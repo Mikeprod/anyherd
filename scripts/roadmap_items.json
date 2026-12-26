@@ -187,7 +187,7 @@
     {"key": "other-icons", "release": "0.7", "title": "Icons on collections, files, queries and templates", "start": "2027-04-22", "target": "2027-04-23", "size": "Medium", "theme": "Links and moves", "parent": "complete-copies",
      "today": "Each has its own copy path."},
     {"key": "windows", "release": "0.7", "title": "Windows as a supported system", "start": "2027-04-24", "target": "2027-04-24", "size": "Small", "theme": "Foundations", "risk": "Low",
-     "today": "Best-effort, tested in CI."},
+     "today": "Supported. Built and tested in CI on Windows, Linux and macOS."},
     {"key": "open-in-anytype", "release": "0.7", "title": "Open an object in Anytype, or copy its link", "start": "2027-04-25", "target": "2027-04-25", "size": "Small", "theme": "Browse and see", "risk": "Low",
      "today": "Not possible."},
     {"key": "version-warning", "release": "0.7", "title": "Warning for an untested Anytype version", "start": "2027-04-26", "target": "2027-04-27", "size": "Medium", "theme": "Safety net", "risk": "Low",

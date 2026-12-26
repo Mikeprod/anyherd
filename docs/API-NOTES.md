@@ -415,6 +415,20 @@ Question: what id does `POST /v2/spaces/{space_id}/files` return when the space 
 
 ## Live test runs (history)
 
+- **2026-12-26, headless server on 127.0.0.1:31012** (not the desktop app). Server version not
+  recorded: the CLI version was not read. Scratch spaces `anyherd-test-source` and
+  `anyherd-test-target`, created through `POST /v1/spaces` (one-off, approved; ADR-0023 keeps
+  v1 out of the code). Full `cargo test --workspace -- --ignored --test-threads=1` with the
+  fixture ids exported. Three tests failed; every other live test passed:
+  - `object_list_paging_is_timed_in_the_scratch_space`: after 101 objects were created and
+    removed, 43 of them were still missing from the paged list. The 101 creates and the paged walk
+    of 2 pages (101 distinct objects) passed. Cause not known.
+  - `the_permanent_move_deletes_the_originals_for_good_after_the_backup` and
+    `the_preview_names_links_and_backlinks`: HTTP 429 on `POST /v2/spaces/{s}/objects`. The
+    headless server has a write limit that the desktop app did not show in the 2026-12-24 run.
+    Not measured.
+  - Status: the headless path works for reads and writes; the three findings are open.
+
 Dated results of full and targeted live runs. They were made on the maintainer's
 scratch spaces, named "scratch term" (`<source-space-id>`) and "Target scratch" (`<target-space-id>`).
 The live tests now find their spaces by name (docs/LIVE-TESTS.md). The counts and

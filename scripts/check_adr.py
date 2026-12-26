@@ -167,7 +167,7 @@ def check_record_milestones(numbers, problems):
     rows = milestone_rows(read(ROADMAP)) or []
     for number, name in numbers.items():
         match = re.search(r"^- Milestones: (.+)$", read(os.path.join(ADR_DIR, name)), re.M)
-        named = re.findall(r"\[(\w+)\]\(\.\./ROADMAP\.md#milestones\)", match.group(1)) if match else []
+        named = re.findall(r"\[([\w.]+)\]\(\.\./ROADMAP\.md#milestones\)", match.group(1)) if match else []
         expected = [cells[0] for cells in rows if number in record_numbers(cells[-1])]
         if named != expected:
             problems.append(f"{name}: '- Milestones:' should link {', '.join(expected) or 'none (leave the line out)'}")

@@ -56,8 +56,8 @@ Two spaces share the name. Use the space's id.
 **"no type matches the filter"**
 A `type` term matched no type in any space. Check the type's key or name. Use `type=<key>` for an exact match.
 
-**A filter bar message about `tag` or `status`**
-Those keys are not supported yet. Remove them.
+**"`tag` filters need the API spike first"** (or `status`)
+The filter bar and `anyherd list` refuse `tag` and `status` until they are supported. Remove the term. The terms that work are `type`, `name`, `space` and `archived`.
 
 ## Moves
 
@@ -79,8 +79,8 @@ The run failed part way. Nothing was deleted after the failure. Read the log and
 **"no data folder: set XDG_DATA_HOME or HOME"**
 Anyherd cannot find a folder for logs and backups, so it writes nothing. This is rare. Set `XDG_DATA_HOME` to a folder you can write to.
 
-**The copy screen shows a red error about a template or a default**
-Answer the question it asks. Enter does nothing until every template and default question is answered.
+**"Answer the template first: m copies it as new, d drops it."** or **"Answer the default first: y makes it the default, n keeps the target's."**
+Answer the question the copy screen asks. Other keys, Enter included, are refused until every template and default question is answered.
 
 ## The screen
 

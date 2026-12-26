@@ -221,3 +221,20 @@ appended as a new entry and never edited. How to run a check is in
 
 - Added the release pipeline for crates.io, the docs site, nightly builds and the weekly `cargo deny` audit, recorded in ADR-0039. Nothing has run on GitHub yet; the first run of each workflow is listed in `docs/RELEASE.md`.
 - Added the package managers row to After V1. Homebrew, Scoop and winget are out of the first release.
+
+### Status check 2026-12-26
+
+- Set the 0.1.0 row to Done. Every item in the 0.1.0 open list was already Done, and the code is built and checked.
+- The row's note records a gap: `v0.1.0` exists only as a local tag (created 2026-12-21). It was never pushed, and no GitHub release or crates.io version exists for 0.1.0. `CHANGELOG.md` still has a `[0.1.0] - 2026-12-21` section. 0.2.0 (2026-12-24) is the first published release. Not checked: whether the release workflow failed for 0.1.0, or the tag was made by hand.
+
+### Status check 2026-12-26
+
+- Correction to the entry above. The 0.1.0 row set to Done was wrong, and the row is removed. Release 0.1.0 was the old anyterm project, and it was deleted. anyherd 0.2.0 (2026-12-24) is the first published release.
+- The M0 to M7 table is the first scope, which was stopped at M7. Its open items are now under "Items closed at M7", all Done. The later GitHub milestones (0.3 to 1.4) hold the wider plan. M8 and M9 point to milestone 0.6.
+- The open questions are no longer kept in `docs/OPEN-QUESTIONS.md`. They are issues labelled `question` in the GitHub project. The roadmap's waiting table gives their issue numbers. The earlier entries that name the file are not edited.
+- Dropped the milestone line from ADR-0023. Its scope is the first scope (M0 to M7), which no roadmap row now cites.
+
+### Status check 2026-12-26
+
+- `docs/OPEN-QUESTIONS.md` is no longer in the repo. The open questions are issues labelled `question` in the GitHub project. Entries above that name the file are records and are not edited.
+- Kept the local and remote tags `v0.1.0` and `v0.1.0-rc.1`, and the `[0.1.0]` and `[0.1.0-rc.1]` sections in `CHANGELOG.md`. Kept the ADR records and their index as they are, including the "V1" wording.
