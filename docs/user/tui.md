@@ -66,7 +66,7 @@ The Bin holds archived objects. Each space has its own Bin.
 - Highlight the **Bin** row in Types, or press `space` on it, to list the Bin's objects.
 - `R` restores the selected objects after you type their number. With nothing selected, it restores the highlighted object. Each restore writes a log to the moves folder (`<data>/anyherd/moves/<started>-<space>-restore.jsonl`); the status line shows its path, and `L` lists it as a restore from the Bin. If that log cannot be written, nothing is restored.
 - `D` deletes the selected objects for good, after you type their number. With nothing selected, it deletes the highlighted object. Anyherd backs them up first, and the status line shows the backup's path (`<data>/anyherd/backups/`). If the object was created in the Anytype app, Anyherd cannot delete it and says so; delete it in the app instead.
-- `m`, `e` and `g` do nothing in the Bin. Leave the Bin first.
+- `m`, `e` and `g` show a notice and do nothing in the Bin. Leave the Bin first.
 - `r` in the Bin does not reload at once. It shows a warning, because `R` is restore. Press `r` again to reload.
 
 ## Notices and warnings
@@ -84,7 +84,7 @@ Press `ctrl+q` on the main list. A plain `q` does not quit, and `ctrl+c` does no
 
 `L` opens the list of past moves, newest first. Enter opens one move's records. `j` and `k` move through them, `esc` goes back, and a second `esc` closes the viewer.
 
-Status: built and covered by tests. Not yet checked by hand in the app.
+Status: checked on a live log and by hand in the app (2026-12-20).
 
 ## Moving objects
 

@@ -26,6 +26,8 @@ Every key the app responds to, grouped by screen. Press `?` in the app to see th
 | `?` | Show or hide the help |
 | `ctrl+q` | Quit (on the main list only; inside a help, filter or other modal screen it does nothing) |
 
+In the Bin, `m`, `e` and `g` show a notice and do nothing. Leave the Bin first.
+
 ## Switching profile (`p`)
 
 Shown when the configuration has more than one profile. With one profile (the default), `p` says so and gives the command to add one: `anyherd profile add <NAME> --url <URL>`, run in a terminal. Restart Anyherd afterwards, because the app reads the profiles when it starts.

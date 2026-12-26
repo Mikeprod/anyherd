@@ -56,8 +56,8 @@ Two spaces share the name. Use the space's id.
 **"no type matches the filter"**
 A `type` term matched no type in any space. Check the type's key or name. Use `type=<key>` for an exact match.
 
-**A filter bar message about `tag` or `status`**
-Those keys are not supported yet. Remove them.
+**"`tag` filters need the API spike first"** (or `status`)
+The filter bar and `anyherd list` refuse `tag` and `status` until they are supported. Remove the term. The terms that work are `type`, `name`, `space` and `archived`.
 
 ## Moves
 
