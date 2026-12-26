@@ -1,11 +1,11 @@
-"""Tests for scripts/sync_agents.py (run with: python -I -m unittest discover -s scripts/tests)."""
+"""Tests for scripts/agents/sync_agents.py (run with: python -I -m unittest discover -s scripts/tests)."""
 
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "agents"))
 import sync_agents as sync  # noqa: E402
 
 AGENT = "---\nname: demo\ndescription: A demo.\n---\n\nBody.\n"

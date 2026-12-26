@@ -1,6 +1,6 @@
 """Build the documentation site: the docs/ Markdown as an mdBook, plus the rustdoc code reference.
 
-Usage:  python -I scripts/build_docs_site.py
+Usage:  python -I scripts/docs/build_docs_site.py
 
 Output: target/docs-site/html/ (publish this folder to GitHub Pages).
 Needs mdbook on PATH and cargo. Standard library only.
@@ -19,7 +19,7 @@ import shutil
 import subprocess
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DOCS = os.path.join(ROOT, "docs")
 SITE = os.path.join(ROOT, "target", "docs-site")
 SRC = os.path.join(SITE, "src")

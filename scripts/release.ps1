@@ -39,7 +39,7 @@ $changelogPath = Join-Path (Get-Location) 'CHANGELOG.md'
 $changelog = [System.IO.File]::ReadAllText($changelogPath)
 $unreleased = '## [Unreleased]'
 if (-not $changelog.Contains($unreleased)) { throw 'CHANGELOG.md has no "## [Unreleased]" heading.' }
-python -I scripts/changelog_notes.py Unreleased > $null
+python -I scripts/release/changelog_notes.py Unreleased > $null
 if ($LASTEXITCODE -ne 0) { throw 'The [Unreleased] section of CHANGELOG.md is empty. Add the release notes first.' }
 
 $manifest = Join-Path (Get-Location) 'Cargo.toml'
@@ -62,8 +62,8 @@ Invoke-Step 'Update Cargo.lock' { cargo update --workspace }
 Invoke-Step 'Format check' { cargo fmt --all --check }
 Invoke-Step 'Clippy' { cargo clippy --workspace --all-targets --locked -- -D warnings }
 Invoke-Step 'Tests' { cargo test --workspace --locked }
-Invoke-Step 'Module map' { python -I scripts/check_modules_map.py }
-Invoke-Step 'Release notes' { python -I scripts/changelog_notes.py $Version > $null }
+Invoke-Step 'Module map' { python -I scripts/checks/check_modules_map.py }
+Invoke-Step 'Release notes' { python -I scripts/release/changelog_notes.py $Version > $null }
 
 Invoke-Step 'Commit' { git add Cargo.toml Cargo.lock CHANGELOG.md; git commit -m "chore(release): $tag" }
 Invoke-Step 'Tag' { git tag -a $tag -m "anyherd $tag" }

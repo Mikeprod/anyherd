@@ -27,19 +27,19 @@ Invoke-Step 'tests' { cargo test --workspace }
 
 Invoke-Step 'probe tests' { python -I scripts/tests/test_probe_anytype.py }
 
-Invoke-Step 'module map' { python -I scripts/check_modules_map.py }
+Invoke-Step 'module map' { python -I scripts/checks/check_modules_map.py }
 
 Invoke-Step 'agent sync tests' { python -I scripts/tests/test_sync_agents.py }
 
-Invoke-Step 'agent copies' { python -I scripts/sync_agents.py --check }
+Invoke-Step 'agent copies' { python -I scripts/agents/sync_agents.py --check }
 
-Invoke-Step 'architecture' { python -I scripts/check_architecture.py }
+Invoke-Step 'architecture' { python -I scripts/checks/check_architecture.py }
 
-Invoke-Step 'decision records' { python -I scripts/check_adr.py }
+Invoke-Step 'decision records' { python -I scripts/checks/check_adr.py }
 
 Invoke-Step 'app version tests' { python -I scripts/tests/test_check_app_version.py }
-Invoke-Step 'app version' { python -I scripts/check_app_version.py }
+Invoke-Step 'app version' { python -I scripts/checks/check_app_version.py }
 
-Invoke-Step 'user doc links' { python -I scripts/check_links.py }
+Invoke-Step 'user doc links' { python -I scripts/checks/check_links.py }
 
 Write-Host 'All checks passed.' -ForegroundColor Green

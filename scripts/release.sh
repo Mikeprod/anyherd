@@ -48,7 +48,7 @@ fi
 if ! grep -q '^## \[Unreleased\]' CHANGELOG.md; then
     die 'CHANGELOG.md has no "## [Unreleased]" heading.'
 fi
-if ! python3 -I scripts/changelog_notes.py Unreleased > /dev/null; then
+if ! python3 -I scripts/release/changelog_notes.py Unreleased > /dev/null; then
     die 'the [Unreleased] section of CHANGELOG.md is empty. Add the release notes first.'
 fi
 
@@ -99,9 +99,9 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 step "Tests"
 cargo test --workspace --locked
 step "Module map"
-python3 -I scripts/check_modules_map.py
+python3 -I scripts/checks/check_modules_map.py
 step "Release notes"
-python3 -I scripts/changelog_notes.py "$version" > /dev/null
+python3 -I scripts/release/changelog_notes.py "$version" > /dev/null
 
 step "Commit"
 git add Cargo.toml Cargo.lock CHANGELOG.md

@@ -16,7 +16,7 @@ Code blocks and inline code are not scanned for links.
 Exit status is 0 when every relative link resolves, 1 otherwise. Read-only.
 Standard library only.
 
-Run from anywhere:  python -I scripts/check_links.py [PATH ...]
+Run from anywhere:  python -I scripts/checks/check_links.py [PATH ...]
 """
 
 import os
@@ -24,7 +24,7 @@ import re
 import sys
 from urllib.parse import unquote
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DEFAULT_TARGETS = ["README.md", os.path.join("docs", "user")]
 SKIP_DIRS = ("target", ".git")
 

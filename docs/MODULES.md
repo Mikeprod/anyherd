@@ -1,6 +1,6 @@
 # Module map
 
-A reference for finding code quickly. It lists where each piece lives and what it does. The design rules and decisions are in `docs/DESIGN.md`; this file only says where things are. Keep it current when a module is added, moved or renamed. To check it, run `python -I scripts/check_modules_map.py`. It exits 1 if a named path no longer exists or a source file is not named. Test files are covered by the `*/tests/*.rs` rows, so the check does not flag a new test file, only a new source module.
+A reference for finding code quickly. It lists where each piece lives and what it does. The design rules and decisions are in `docs/DESIGN.md`; this file only says where things are. Keep it current when a module is added, moved or renamed. To check it, run `python -I scripts/checks/check_modules_map.py`. It exits 1 if a named path no longer exists or a source file is not named. Test files are covered by the `*/tests/*.rs` rows, so the check does not flag a new test file, only a new source module.
 
 Line counts are approximate and show the size of each file, so a large file is easy to spot.
 

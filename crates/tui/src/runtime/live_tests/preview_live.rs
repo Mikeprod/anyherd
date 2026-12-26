@@ -69,7 +69,7 @@ pub(super) async fn the_preview_finds_a_mention_in_another_opened_space() {
     check_mention_preview(alone.unwrap(), found.unwrap(), stamp, &source_label);
 }
 
-/// The name of the source scratch space, as `scripts/probe_anytype.py` finds it.
+/// The name of the source scratch space, as `scripts/live/probe_anytype.py` finds it.
 fn source_space_name() -> String {
     std::env::var("ANYHERD_TEST_SPACE_NAME").unwrap_or_else(|_| "anyherd-test-source".into())
 }

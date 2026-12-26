@@ -40,7 +40,7 @@ jobs:
             echo "The 5 inter-crate version pins in Cargo.toml must all be $tag (found $pins pins: $pinned_versions)" >&2
             exit 1
           fi
-          python3 -I scripts/changelog_notes.py "$tag" > /dev/null
+          python3 -I scripts/release/changelog_notes.py "$tag" > /dev/null
           echo "version=$tag" >> "$GITHUB_OUTPUT"
 
   build:
@@ -80,7 +80,7 @@ jobs:
         with:
           subject-path: "dist/anyherd-*.tar.gz,dist/anyherd-*.zip"
       - name: Extract release notes from CHANGELOG.md
-        run: python3 -I scripts/changelog_notes.py "$VERSION" > release-notes.md
+        run: python3 -I scripts/release/changelog_notes.py "$VERSION" > release-notes.md
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}

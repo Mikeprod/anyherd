@@ -23,8 +23,8 @@ Run the same checks as CI before you push:
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
-python3 -I scripts/check_modules_map.py
-python3 -I scripts/check_commit_messages.py main..HEAD
+python3 -I scripts/checks/check_modules_map.py
+python3 -I scripts/checks/check_commit_messages.py main..HEAD
 ```
 
 Live integration tests (`#[ignore]`) need a running Anytype instance and a scratch space. They are not part of CI, and you do not need to run them for a pull request. See [`docs/LIVE-TESTS.md`](docs/LIVE-TESTS.md) if you want to.
@@ -58,7 +58,7 @@ CI checks the subject of every commit in a pull request (the **commit messages (
 To run the check locally against your branch:
 
 ```bash
-python3 -I scripts/check_commit_messages.py main..HEAD
+python3 -I scripts/checks/check_commit_messages.py main..HEAD
 ```
 
 ## Developer Certificate of Origin (DCO)

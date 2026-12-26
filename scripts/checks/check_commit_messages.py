@@ -1,7 +1,7 @@
 """Check that commit subjects follow Conventional Commits (CLAUDE.md, Conventions).
 
-Usage:  python -I scripts/check_commit_messages.py RANGE
-        python -I scripts/check_commit_messages.py --message-file PATH
+Usage:  python -I scripts/checks/check_commit_messages.py RANGE
+        python -I scripts/checks/check_commit_messages.py --message-file PATH
 
 RANGE is a git revision range, for example main..HEAD. A single revision, for example
 HEAD, checks only that commit. Merge commits are skipped.

@@ -14,7 +14,7 @@ A feature is done and its tests pass.
 
 ## Process
 
-Checks each claim in the user docs against the code and the roadmap's manual-check status. Runs `git` read commands and `scripts/check_links.py`.
+Checks each claim in the user docs against the code and the roadmap's manual-check status. Runs `git` read commands and `scripts/checks/check_links.py`.
 
 ## Output
 

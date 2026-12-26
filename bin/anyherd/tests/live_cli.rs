@@ -16,7 +16,7 @@ use std::process::{Command, Output};
 type Failure = Box<dyn std::error::Error>;
 type TestResult = Result<(), Failure>;
 
-/// The scratch spaces by name, as `scripts/probe_anytype.py` finds them. The names come
+/// The scratch spaces by name, as `scripts/live/probe_anytype.py` finds them. The names come
 /// from the environment, so each developer can use their own scratch spaces.
 fn source_name() -> String {
     std::env::var("ANYHERD_TEST_SPACE_NAME").unwrap_or_else(|_| "anyherd-test-source".into())

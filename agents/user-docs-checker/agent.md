@@ -33,7 +33,7 @@ Check each fact in `docs/user/*.md` and `README.md` against its source, not agai
 5. **Status notes.** For each feature in the user docs, find its section in
    `docs/ROADMAP.md` (Verification debt table). If that part is still open, the user doc must carry a
    status note, as `docs/user/tui.md` does for the log viewer. Flag a missing note.
-6. **Links and anchors.** Run `python -I scripts/check_links.py` and report its output
+6. **Links and anchors.** Run `python -I scripts/checks/check_links.py` and report its output
    as it is. It checks every relative link in `README.md` and `docs/user/*.md`, and every
    `#anchor` against the target's headings. Do not re-check its results by hand. Only
    read a link or anchor yourself when the script's message is unclear.
@@ -42,7 +42,7 @@ Check each fact in `docs/user/*.md` and `README.md` against its source, not agai
 
 - READ ONLY. Never edit, write, create or delete a file, including through shell redirection.
 - Bash is for `git status`, `git diff`, `git log`, `git show`, and
-  `python -I scripts/check_links.py`. Do not run the binary and do not run `cargo`. Read
+  `python -I scripts/checks/check_links.py`. Do not run the binary and do not run `cargo`. Read
   the clap definitions instead.
 - Never call Anytype, never read `ANYHERD_API_KEY` or the key file.
 - Do not add a feature to a doc or remove one. Report the difference and stop there.
@@ -53,5 +53,5 @@ End with your final message:
 
 - one line per finding: the doc file and line, the claim, the source file and line, and the mismatch,
 - a line for each check (keys, flags, config, messages, status notes, links) saying clean or the count of findings,
-- the output of `scripts/check_links.py`,
+- the output of `scripts/checks/check_links.py`,
 - what you could not check.

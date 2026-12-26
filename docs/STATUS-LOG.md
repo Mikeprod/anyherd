@@ -13,7 +13,7 @@ appended as a new entry and never edited. How to run a check is in
 - Checked the branch list. The branches named in the design's status notes do not exist.
 - Added the V1 open items, the verification debt and the after-V1 list from the design's
   open sections.
-- Added `scripts/check_adr.py` to the check script.
+- Added `scripts/checks/check_adr.py` to the check script.
 
 ### Status check 2026-12-20
 
@@ -66,7 +66,7 @@ appended as a new entry and never edited. How to run a check is in
 - Copy and move errors now name their objects from a lookup built when the copy screen opens (ADR-0031). The text replacement `name_ids` is gone. The error text covers every `ExecError` variant, with no catch-all arm.
 - Errors before the run (the source reads and the backup) now name their objects too. They showed ids before.
 - Set the V1 row "Structured backend errors" to Done. Backend errors stay text, because none names an object.
-- Checks: `cargo test --workspace` (924 passed), `cargo clippy --workspace -- -D warnings`, `cargo fmt --check`, `scripts/check_adr.py`.
+- Checks: `cargo test --workspace` (924 passed), `cargo clippy --workspace -- -D warnings`, `cargo fmt --check`, `scripts/checks/check_adr.py`.
 
 ### Status check 2026-12-20
 
@@ -153,7 +153,7 @@ appended as a new entry and never edited. How to run a check is in
 
 ### Status check 2026-12-20
 
-- Decided: the user docs get a link and anchor check, run by `scripts/check_links.py` in `scripts/check.ps1` and `scripts/check.sh`. Recorded in ADR-0034 and listed in DESIGN section 10.
+- Decided: the user docs get a link and anchor check, run by `scripts/checks/check_links.py` in `scripts/check.ps1` and `scripts/check.sh`. Recorded in ADR-0034 and listed in DESIGN section 10.
 - Not yet run end to end: `scripts/check.ps1` and `scripts/check.sh` on this change. Their cargo steps were not run for it.
 
 ### Status check 2026-12-20
@@ -172,7 +172,7 @@ appended as a new entry and never edited. How to run a check is in
 ### Status check 2026-12-20
 
 - ADR-0035 (the CLI does not depend on the TUI) is accepted. The user confirmed option B: a named outside user needs the libraries.
-- Added the `anyterm-cli` row and the TUI-edge message to `scripts/check_architecture.py`. The check failed on the code until the code move was built.
+- Added the `anyterm-cli` row and the TUI-edge message to `scripts/checks/check_architecture.py`. The check failed on the code until the code move was built.
 - Built phase 2 on the CLI split branch: `crates/cli` holds the command line, and the copy run is in `anyterm-move` (`copy_run`). The TUI keeps `checks_of`. The code move and the module map were separate commits.
 - Checks on the code: `cargo build --workspace`, `cargo test --workspace` (no failures), `cargo clippy --workspace -- -D warnings`, `cargo fmt --all --check`, `check_architecture.py`, `check_modules_map.py`, `check_adr.py`, `check_links.py`. `cargo tree -p anyterm-cli` lists no `ratatui` or `crossterm`.
 - Ran the live CLI tests (`cargo test -p anyterm --test live_cli -- --ignored --test-threads=1`) after the fixtures: 8 of 8 passed, on the scratch spaces. The CLI split row is Done. The `anyterm-cli` architecture row and the TUI-edge message stay in the check.

@@ -25,7 +25,7 @@ Reference checks:
 8. No file names the old location, "DESIGN section 12" or "DESIGN.md section 12". The open
    questions are issues labelled question in the GitHub project.
 
-Usage (from the repo root): python -I scripts/check_adr.py
+Usage (from the repo root): python -I scripts/checks/check_adr.py
 Exit status 0 when every check holds, 1 otherwise.
 """
 
@@ -46,7 +46,7 @@ MILESTONE_STATUS = {"Done", "In progress", "Not started", "Blocked", "Closed"}
 LOG_HEADING = re.compile(r"^### Status check (\d{4}-\d{2}-\d{2})$")
 OLD_LOCATION = re.compile(r"DESIGN(\.md)?[`\s]+section 12", re.IGNORECASE)
 # Files that may name the old location: this script, which names it to detect it.
-OLD_LOCATION_SKIP = {os.path.join("scripts", "check_adr.py")}
+OLD_LOCATION_SKIP = {os.path.join("scripts", "checks", "check_adr.py")}
 REFERENCE_DIRS = [
     ("docs", (".md",)),
     (".claude", (".md",)),

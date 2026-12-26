@@ -14,7 +14,7 @@ design is in `docs/DESIGN.md`.
 3. Append one entry to the bottom of `docs/STATUS-LOG.md`, headed `### Status check YYYY-MM-DD`.
    Never edit or delete an earlier entry. A later check that corrects one says so in its
    own entry.
-4. Run `python -I scripts/check_adr.py`. It checks the status values and the log order.
+4. Run `python -I scripts/checks/check_adr.py`. It checks the status values and the log order.
 5. If a status check finds a decision that changed, write an ADR (`docs/adr/TEMPLATE.md`)
    and link it from the roadmap entry. Do not change the decision in this file.
 

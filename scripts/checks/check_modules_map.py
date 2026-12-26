@@ -16,7 +16,7 @@ Sections with no crate (such as "Where to start") need full repo paths.
 
 Exit status is 0 when both hold, 1 otherwise. Read-only. Standard library only.
 
-Run from anywhere:  python -I scripts/check_modules_map.py
+Run from anywhere:  python -I scripts/checks/check_modules_map.py
 """
 
 import fnmatch
@@ -24,7 +24,7 @@ import os
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MAP = os.path.join(ROOT, "docs", "MODULES.md")
 SOURCE_DIRS = ["crates", "bin"]
 HEADING = re.compile(r"^##\s.*?`((?:crates|bin)/[^`]+)`")

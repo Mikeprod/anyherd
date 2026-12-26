@@ -14,7 +14,7 @@ Before each commit, and before a pull request.
 
 ## Process
 
-Reads the diff, then checks each hard rule against it. Runs `scripts/check_architecture.py`.
+Reads the diff, then checks each hard rule against it. Runs `scripts/checks/check_architecture.py`.
 
 ## Output
 

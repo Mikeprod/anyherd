@@ -1,4 +1,4 @@
-"""Tests for scripts/probe_anytype.py, against a local stub of the Anytype API.
+"""Tests for scripts/live/probe_anytype.py, against a local stub of the Anytype API.
 
     python -I scripts/tests/test_probe_anytype.py
 
@@ -16,7 +16,7 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
-SCRIPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+SCRIPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "live")
 sys.path.insert(0, SCRIPTS)
 
 import probe_anytype as probe  # noqa: E402

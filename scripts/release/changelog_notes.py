@@ -1,6 +1,6 @@
 """Print the CHANGELOG.md section for one version, for use as release notes.
 
-Usage:  python -I scripts/changelog_notes.py 0.2.0
+Usage:  python -I scripts/release/changelog_notes.py 0.2.0
 
 The section starts at the heading "## [0.2.0] ..." and ends before the next "## " heading.
 Exit status is 0 when the section exists and is not empty, 1 otherwise (message on stderr).
@@ -11,7 +11,7 @@ import os
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CHANGELOG = os.path.join(ROOT, "CHANGELOG.md")
 HEADING = re.compile(r"^## \[([^\]]+)\]")
 

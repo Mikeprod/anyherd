@@ -7,7 +7,7 @@
 - [ ] `cargo fmt --all --check` passes
 - [ ] `cargo clippy --workspace --all-targets --locked -- -D warnings` passes
 - [ ] `cargo test --workspace --locked` passes
-- [ ] `python3 -I scripts/check_modules_map.py` passes (new modules are listed in `docs/MODULES.md`)
+- [ ] `python3 -I scripts/checks/check_modules_map.py` passes (new modules are listed in `docs/MODULES.md`)
 - [ ] Every commit is signed off (`git commit -s`)
 
 ## Docs and changelog
