@@ -1,4 +1,4 @@
-"""Check that commit subjects follow Conventional Commits (CLAUDE.md, Conventions).
+"""Check that commit subjects follow Conventional Commits (docs/CONVENTIONS.md).
 
 Usage:  python -I scripts/checks/check_commit_messages.py RANGE
         python -I scripts/checks/check_commit_messages.py --message-file PATH
@@ -93,7 +93,7 @@ def check_range(spec):
             print(f"{sha[:7]} {subject!r}: {'; '.join(found)}", file=sys.stderr)
     if bad:
         print(
-            f"{bad} of {checked} commits do not follow Conventional Commits (see CLAUDE.md).",
+            f"{bad} of {checked} commits do not follow Conventional Commits (see docs/CONVENTIONS.md).",
             file=sys.stderr,
         )
         return 1

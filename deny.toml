@@ -1,6 +1,6 @@
 # cargo-deny configuration. Run with: cargo deny check
 # CI checks licences on each pull request; .github/workflows/audit.yml runs the rest weekly.
-# See docs/RELEASE.md and CONTRIBUTING.md. Dependency rules: CLAUDE.md section 7.
+# See docs/RELEASE.md and CONTRIBUTING.md. Dependency rules: root CLAUDE.md hard rule 7.
 
 [graph]
 all-features = true
