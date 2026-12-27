@@ -74,3 +74,6 @@ were split out of that file on 2026-12-19.
 | [0042](0042-nightly-tags-per-build.md) | Each nightly is published under its own tag | Accepted | 10 |
 | [0043](0043-release-profile.md) | Release binaries are stripped and built with thin LTO | Accepted | 10 |
 | [0044](0044-backup-commands-json-output.md) | Backup commands print JSON with `--json` | Accepted | 5 |
+| [0045](0045-per-crate-claude-and-design.md) | Each crate has its own CLAUDE.md, design part and module map | Accepted | 2, 3, 4, 5, 6, 7 |
+| [0046](0046-repo-checks-on-every-pull-request.md) | The repo checks run on every pull request, and can run in part | Accepted | 10 |
+| [0047](0047-hard-rules-lock.md) | The hard rules are locked, and a change to one is an explicit update | Accepted | 10 |
