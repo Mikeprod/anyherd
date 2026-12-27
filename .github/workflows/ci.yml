@@ -60,7 +60,7 @@ jobs:
           echo "code=$code" >> "$GITHUB_OUTPUT"
 
   checks:
-    name: fmt, clippy, modules map
+    name: format and lint
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
@@ -74,13 +74,21 @@ jobs:
         run: cargo fmt --all --check
       - name: Clippy (warnings are errors)
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - name: Module map drift
-        run: python3 -I scripts/checks/check_modules_map.py
+
+  repo-checks:
+    name: repo checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Module map, CLAUDE.md size, agent rules, decision records, links and the rest
+        run: bash scripts/check.sh --skip format --skip clippy --skip tests
 
   changelog:
     name: changelog entry
     # Dependabot updates are exempt. Other pull requests need a CHANGELOG.md change
-    # unless they carry the no-changelog label (see CLAUDE.md, Conventions).
+    # unless they carry the no-changelog label (see docs/CONVENTIONS.md).
     if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     env:
@@ -108,9 +116,9 @@ jobs:
           exit 1
 
   commits:
-    name: commit messages (Conventional Commits)
+    name: Conventional Commits check
     # Checks each commit a pull request adds, and each commit pushed to main, so a
-    # non-conventional subject fails here. The rules are in CLAUDE.md, Conventions.
+    # non-conventional subject fails here. The rules are in docs/CONVENTIONS.md.
     # Dependabot commits are exempt. A push to main is checked after it lands; only
     # branch protection can stop the push itself.
     if: (github.event_name == 'pull_request' || github.event_name == 'push') && github.actor != 'dependabot[bot]'

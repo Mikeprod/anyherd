@@ -1,7 +1,7 @@
 """Check that the relative links in the user docs resolve.
 
-Checked by default: README.md and every .md file under docs/user/. Pass files or
-directories to check others. For every Markdown link (inline, reference
+Checked by default: every .md file in the repository, except those under target/ and
+.git/ and the generated copies in .claude/. Pass files or directories to check a subset. For every Markdown link (inline, reference
 definition, or an href/src attribute in HTML) that is relative:
 
 1. The file part must name an existing file or directory. A leading `/` is
@@ -25,7 +25,17 @@ import sys
 from urllib.parse import unquote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DEFAULT_TARGETS = ["README.md", os.path.join("docs", "user")]
+DEFAULT_TARGETS = [
+    "README.md",
+    "CLAUDE.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "docs",
+    "crates",
+    "bin",
+    "agents",
+    "scripts",
+]
 SKIP_DIRS = ("target", ".git")
 
 FENCE = re.compile(r"^\s*(```|~~~)")
