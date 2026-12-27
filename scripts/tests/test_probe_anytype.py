@@ -50,7 +50,10 @@ def serve(responder):
     server = ThreadingHTTPServer(("127.0.0.1", 0), Stub)
     server.responder = responder
     server.seen_headers = []
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    # shutdown() waits up to one poll interval; the default 0.5 s costs every test that starts a server.
+    thread = threading.Thread(
+        target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
+    )
     thread.start()
     return server
 
