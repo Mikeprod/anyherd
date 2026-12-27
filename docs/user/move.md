@@ -117,12 +117,15 @@ Each move writes two files:
 
 Neither file is overwritten. Their names contain the start time and the two spaces.
 
-| Platform | Folder |
-|---|---|
-| Windows | `%USERPROFILE%\.local\share\anyherd\` (folders `moves` and `backups`) |
-| Linux and macOS | `$XDG_DATA_HOME/anyherd/` when `XDG_DATA_HOME` is set, otherwise `~/.local/share/anyherd/` |
+Anyherd uses the first of these that is set, on any system:
 
-On Windows the folder is under your user profile, even though it is not the usual Windows location. Open the **move log viewer** with `L` in the app to read a move's records.
+| If this is set | Folder |
+|---|---|
+| `XDG_DATA_HOME` | `$XDG_DATA_HOME/anyherd/` |
+| `HOME` | `$HOME/.local/share/anyherd/` |
+| `HOME` is not set (the usual case on Windows) | `%USERPROFILE%\.local\share\anyherd\` |
+
+Move logs and restore logs are in the `moves` folder, and backups are in `backups`. On Windows the folder is under your user profile, even though it is not the usual Windows location. Open the **move log viewer** with `L` in the app to read a move's records.
 
 Deleting a Bin object for good (`D` in the Bin) also writes a backup first, in the same folder.
 
