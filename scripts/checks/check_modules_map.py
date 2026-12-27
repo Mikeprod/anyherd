@@ -3,7 +3,7 @@
 The map is docs/MODULES.md, which lists the crates and where to start, plus one
 MODULES.md in each crate folder and in bin/anyherd, which list that crate's files.
 
-Two checks, nothing else:
+Three checks, nothing else:
 
 1. Existence. Every backticked path in the maps must match something real.
    A `.rs` path must match a source file; a path ending in `/` must be a
@@ -12,6 +12,9 @@ Two checks, nothing else:
 2. Coverage. Every `.rs` file under crates/ and bin/ must be named in a map,
    either by a file path anywhere in the maps, or by a file, directory or
    wildcard in the first cell of a table row.
+
+3. Uniqueness. A map file must not name the same path in the first cell of two
+   table rows. Merge the rows, and keep each path's description in one row.
 
 Paths are resolved against the crate section they appear in. Under
 `## TUI (crates/tui)` the name `update/keys.rs` means `crates/tui/src/update/keys.rs`.
@@ -113,6 +116,27 @@ def covers(token, path):
     return path_matches(token, path)
 
 
+def repeated(cells):
+    """The cells that occur more than once, each listed once, in first-seen order."""
+    seen, repeats = set(), []
+    for cell in cells:
+        if cell in seen and cell not in repeats:
+            repeats.append(cell)
+        seen.add(cell)
+    return repeats
+
+
+def repeated_rows():
+    """(map file, path) for each path that one map file lists in two table rows."""
+    found = []
+    for path in map_files():
+        with open(path, encoding="utf-8") as handle:
+            _, cells = extract(handle.read())
+        name = os.path.relpath(path, ROOT).replace(os.sep, "/")
+        found += [(name, cell) for cell in repeated(cells)]
+    return found
+
+
 def map_files():
     """docs/MODULES.md first, then the MODULES.md of each crate and of bin/anyherd."""
     crate_maps = glob.glob(os.path.join(ROOT, "crates", "*", "MODULES.md"))
@@ -156,6 +180,10 @@ def main():
         )
         if not named:
             problems.append(f"not in the map: {path}")
+
+    # 3. Uniqueness.
+    for map_name, token in repeated_rows():
+        problems.append(f"{map_name} lists `{token}` in more than one table row; merge the rows")
 
     if problems:
         print(f"module maps have drift ({len(problems)} problem(s)):")

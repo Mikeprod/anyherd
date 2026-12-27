@@ -21,5 +21,16 @@ class MapFiles(unittest.TestCase):
         self.assertIn("crates/tui/src/update/keys.rs", tokens)
 
 
+class Uniqueness(unittest.TestCase):
+    def test_a_path_named_in_two_rows_is_reported_once(self):
+        self.assertEqual(check.repeated(["a.rs", "b.rs", "a.rs", "a.rs"]), ["a.rs"])
+
+    def test_distinct_paths_are_not_reported(self):
+        self.assertEqual(check.repeated(["a.rs", "b.rs"]), [])
+
+    def test_no_map_names_a_path_in_two_rows(self):
+        self.assertEqual(check.repeated_rows(), [])
+
+
 if __name__ == "__main__":
     unittest.main()
