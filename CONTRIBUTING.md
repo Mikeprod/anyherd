@@ -6,7 +6,7 @@ Thanks for helping. This guide covers what a pull request needs. The design is i
 
 - For anything larger than a small fix, open an issue first so the approach can be agreed.
 - Read the design's hard rules in [`CLAUDE.md`](CLAUDE.md). The most important: never touch a real Anytype space in tests, never delete source objects without a passing verify, and dry run is the default for bulk actions.
-- Do not add a dependency unless it is listed in `docs/DESIGN.md` section 2. Ask first.
+- Do not add a dependency unless it is on the approved list in [`docs/adr/0003-approved-dependencies.md`](docs/adr/0003-approved-dependencies.md). Ask first.
 - Start every fix or feature on its own branch cut from the latest `main`. Do not commit on `main` directly.
 
 ## Set up and check your change
