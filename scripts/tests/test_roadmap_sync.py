@@ -76,6 +76,7 @@ class FakeGitHub:
             self.project["i"].setdefault(number, {})
             return json.dumps({"id": f"I{number}"})
         if args[:2] == ("issue", "create"):
+            flags["--label"] = ",".join(args[i + 1] for i in range(len(args) - 1) if args[i] == "--label")
             return self.create_issue(flags, stdin)
         if args[:2] == ("issue", "edit"):
             nodes = self.issues[int(args[2]) - 1]["blockedBy"]["nodes"]
@@ -93,7 +94,9 @@ class FakeGitHub:
         self.issues.append({"number": number, "title": flags["--title"], "state": "OPEN", "body": body,
                             "milestone": {"title": flags["--milestone"]} if "--milestone" in flags else None,
                             "parent": {"number": int(flags["--parent"])} if "--parent" in flags else None,
-                            "blockedBy": {"nodes": blocked}, "url": f"https://github.com/x/y/issues/{number}"})
+                            "blockedBy": {"nodes": blocked}, "url": f"https://github.com/x/y/issues/{number}",
+                            "labels": [n for n in flags.get("--label", "").split(",") if n],
+                            "type": flags.get("--type")})
         if self.auto_add and self.project:
             self.project["i"].setdefault(number, {})
         return self.issues[-1]["url"] + "\n"
@@ -282,6 +285,28 @@ class RoadmapSync(unittest.TestCase):
         roadmap = json.loads(json.dumps(ROADMAP))
         roadmap["items"][0]["blocked_by_issues"] = ["Q18"]
         self.assertIn("takes issue numbers", sync.roadmap_problems(roadmap)[0])
+
+    def test_labels_and_type_are_set_when_the_issue_is_created(self):
+        github = FakeGitHub()
+        code, out = run(github, "--apply")
+        self.assertEqual(code, 0, out)
+        issue = next(issue for issue in github.issues if issue["title"] == "Smaller folder structure and CLAUDE.md")
+        self.assertEqual((issue["labels"], issue["type"]), (["documentation"], "Task"))
+        others = [i for i in github.issues if i is not issue]
+        self.assertTrue(all(i["labels"] == [] and i["type"] is None for i in others))
+
+    def test_an_issue_that_exists_keeps_its_labels_and_type(self):
+        github = FakeGitHub()
+        github.create_issue({"--title": "Smaller folder structure and CLAUDE.md"}, "")
+        code, out = run(github, "--apply")
+        self.assertEqual(code, 0, out)
+        self.assertEqual((github.issues[0]["labels"], github.issues[0]["type"]), ([], None))
+
+    def test_labels_and_type_must_be_names(self):
+        roadmap = json.loads(json.dumps(ROADMAP))
+        roadmap["items"][0].update(type=["Task"], labels="documentation")
+        problems = sync.roadmap_problems(roadmap)
+        self.assertEqual(len(problems), 2, problems)
 
     def test_an_issue_made_by_hand_is_matched_by_title(self):
         github = FakeGitHub()

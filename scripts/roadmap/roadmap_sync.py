@@ -9,6 +9,8 @@ that, so a second run only adds what is missing:
 
 - An issue is found by the hidden marker in its body, or by its exact title. An issue that
   exists is never edited, and a closed one is never opened or created again.
+- "labels" and "type" in an item are set when its issue is created. An issue that exists keeps
+  its labels and type as they are on GitHub.
 - A project field value is written only where it is empty.
 - Each item's "start" and "target" fill the "Start date" and "Target date" fields.
   --reschedule works them out again from "schedule" in the items file: one item at a time, in
@@ -75,6 +77,11 @@ def roadmap_problems(roadmap):
         for number in item.get("blocked_by_issues", []):
             if type(number) is not int:
                 problems.append(f"{item['key']}: blocked_by_issues takes issue numbers, not {number!r}")
+        if "type" in item and (type(item["type"]) is not str or not item["type"]):
+            problems.append(f"{item['key']}: type takes an issue type name, not {item['type']!r}")
+        labels = item.get("labels", [])
+        if type(labels) is not list or not all(type(label) is str and label for label in labels):
+            problems.append(f"{item['key']}: labels takes a list of label names, not {labels!r}")
         for field, value in field_values(item).items():
             if value not in roadmap["fields"][field]:
                 problems.append(f"{item['key']}: unknown {field} {value}")
@@ -376,6 +383,10 @@ def describe(action):
             links.append("blocked by " + ", ".join(action["blocked_by"]))
         if action["blocked_by_issues"]:
             links.append("blocked by " + issue_list(action["blocked_by_issues"]))
+        if "type" in item:
+            links.append(f"type {item['type']}")
+        if item.get("labels"):
+            links.append("labels " + ", ".join(item["labels"]))
         suffix = f"  [{'; '.join(links)}]" if links else ""
         return f"create issue      {item['release'] or 'later'}  {item['title']}{suffix}"
     if kind == "relink":
@@ -561,6 +572,10 @@ class Applier:
             args += ["--parent", str(self.issues[action["parent"]]["number"])]
         if action["blocked_by"] or action["blocked_by_issues"]:
             args += ["--blocked-by", self.numbers(action["blocked_by"], action["blocked_by_issues"])]
+        for label in item.get("labels", []):
+            args += ["--label", label]
+        if "type" in item:
+            args += ["--type", item["type"]]
         url = gh_write(*args, stdin=issue_body(item)).strip().splitlines()[-1]
         self.issues[item["key"]] = {"number": int(url.rsplit("/", 1)[1]), "url": url}
 
