@@ -160,16 +160,20 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(out, "")
 
     def test_a_server_that_is_too_slow_is_reported_as_not_answering(self):
-        import time
-
         probe.TIMEOUT_SECONDS = 0.2
+        release = threading.Event()
 
         def slow(_):
-            time.sleep(1)
+            # Answers only after the probe has given up: no timing race. The wait has a
+            # cap so a broken test cannot hang the run.
+            release.wait(timeout=10)
             return json_page([SOURCE, TARGET])
 
         url = self.start(slow)
-        status, _, err = self.run_probe(ANYHERD_URL=url)
+        try:
+            status, _, err = self.run_probe(ANYHERD_URL=url)
+        finally:
+            release.set()
         self.assertEqual(status, 1)
         self.assertIn("not answering", err)
 
