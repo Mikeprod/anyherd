@@ -95,7 +95,9 @@ def _fetch_space_page(base, key, offset):
         try:
             return _get_space_page(base, key, offset)
         except urllib.error.HTTPError as error:
-            raise _http_error(base, error) from None
+            failure = _http_error(base, error)
+            error.close()  # the error holds the response; close it, do not leave it to the GC
+            raise failure from None
         except (ValueError, http.client.InvalidURL) as error:
             raise ProbeError(
                 f"ANYHERD_URL is not usable ({error}). Set it to the address of the "
