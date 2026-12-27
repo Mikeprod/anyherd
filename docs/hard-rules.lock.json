@@ -1,0 +1,38 @@
+{
+  "1": {
+    "title": "Never touch a real space in tests or during development.",
+    "sha256": "626bf1092f409df822499225479d9cf895fdbc9b61323a17bf1cf901cb3298a1"
+  },
+  "2": {
+    "title": "Never delete source objects without a passing verify",
+    "sha256": "55684c8b731433495769637a1ec665b8dcaa936a37b52cbe7a7339dc77701e60"
+  },
+  "3": {
+    "title": "Dry run is the default",
+    "sha256": "a308ad641b242c29c1142aefdd45f6f28197ce349218ba7945da9d9dd7002263"
+  },
+  "4": {
+    "title": "No IO in `core` or in `update`/`render`.",
+    "sha256": "85243a6e3d412f690452c69e2807389f2c87e2ba29414ad8f8b9be7d0fff06e6"
+  },
+  "5": {
+    "title": "Never log secrets.",
+    "sha256": "8b203dd137ef97bfb071bb37bb6276fa5f18a7329e7a767f08d5f4a88e72c204"
+  },
+  "6": {
+    "title": "Do not invent API endpoints or fields.",
+    "sha256": "26e41aa1a288c0aefa43127e784046db0e7f071c4eb758659dfb5262e30261b7"
+  },
+  "7": {
+    "title": "Do not add dependencies",
+    "sha256": "53c61b5034159cbe0d5ae7aa8349350062b49a5ecf13b0f60d201268428ea9e8"
+  },
+  "8": {
+    "title": "Ask before changing a default that affects data safety",
+    "sha256": "e7ce9da46f23e8ac4b369a98aa1400b5dc81b1a63cb3274cf9eff9b5379ecf51"
+  },
+  "9": {
+    "title": "Record the Anytype app version.",
+    "sha256": "e6b935d333ff200e860ca2b6ef57254754172a04b8f3be0436009aead733f638"
+  }
+}
