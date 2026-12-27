@@ -36,7 +36,11 @@ class Stub(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            # The probe gave up before the answer (a timeout test). Not a failure.
+            pass
 
     def log_message(self, *args):
         """Keeps the test output clean."""
