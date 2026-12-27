@@ -20,6 +20,7 @@
   },
   "items": [
     {"key": "slim-claude-md", "release": "0.3", "title": "Smaller folder structure and CLAUDE.md", "start": "2026-12-28", "target": "2026-12-29", "size": "Medium", "theme": "Foundations", "risk": "Low",
+     "type": "Task", "labels": ["documentation"],
      "today": "The terminal app is about 20,000 of 43,000 lines.",
      "change": ["Keep the six crates. Cut the root CLAUDE.md to the hard rules, and give each crate a short one.", "Split the module map and the design by crate.", "Run the safety reviewer once per pull request instead of per commit. Turn agent checks that a script can do into scripts.", "Add a size limit to the check script."],
      "note": "Comes first, so later work costs less."},
