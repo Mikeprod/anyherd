@@ -188,7 +188,7 @@ Live integration tests are `#[ignore]`. They need the Anytype desktop app, and `
 ### Where to read next
 
 - [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md): toolchain setup for Windows, Linux and macOS. The dev container is in [`.devcontainer/`](.devcontainer/devcontainer.json).
-- [`docs/DESIGN.md`](docs/DESIGN.md): architecture, keys, the move flow and the safety rules.
+- [`docs/DESIGN.md`](docs/DESIGN.md): the architecture and the safety rules. Each crate's part is in its own design: [core](crates/core/DESIGN.md), [backend](crates/backend/DESIGN.md), [move](crates/move/DESIGN.md), [cli](crates/cli/DESIGN.md) and [tui](crates/tui/DESIGN.md).
 - [`docs/adr/`](docs/adr/README.md): one record per decision.
 - [`docs/MODULES.md`](docs/MODULES.md): where each module and function lives.
 - [`docs/API-REFERENCE.md`](docs/API-REFERENCE.md): the Anytype routes the backend uses, and where it differs from the spec.
