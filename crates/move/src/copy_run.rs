@@ -284,8 +284,6 @@ fn ambiguous_text(old: &str, candidates: usize, names: &ObjectNames) -> String {
     )
 }
 
-/// `$XDG_DATA_HOME/anyherd/moves/<started>-<source>-to-<target>.jsonl`, falling
-/// back to `~/.local/share` (DESIGN.md section 7, move log).
 /// Removes the log and the backup of a run that wrote no record, so a refused move
 /// leaves no files. A log with any line is kept, since its run did something.
 fn discard_refused_run(path: &Path, backup_path: &Path) -> std::io::Result<()> {
@@ -300,6 +298,8 @@ fn discard_refused_run(path: &Path, backup_path: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+/// `$XDG_DATA_HOME/anyherd/moves/<started>-<source>-to-<target>.jsonl`, falling
+/// back to `~/.local/share` (DESIGN.md section 7, move log).
 pub(super) fn move_log_path(
     started: u64,
     source: &SpaceId,
