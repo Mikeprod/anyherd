@@ -1,18 +1,25 @@
-"""Check docs/MODULES.md for drift against the Rust sources.
+"""Check the module maps for drift against the Rust sources.
 
-Two checks, nothing else:
+The map is docs/MODULES.md, which lists the crates and where to start, plus one
+MODULES.md in each crate folder and in bin/anyherd, which list that crate's files.
 
-1. Existence. Every backticked path in the map must match something real.
+Three checks, nothing else:
+
+1. Existence. Every backticked path in the maps must match something real.
    A `.rs` path must match a source file; a path ending in `/` must be a
    directory; a `*` is a wildcard that must match at least one file.
 
-2. Coverage. Every `.rs` file under crates/ and bin/ must be named in the map,
-   either by a file path anywhere in the map, or by a file, directory or
+2. Coverage. Every `.rs` file under crates/ and bin/ must be named in a map,
+   either by a file path anywhere in the maps, or by a file, directory or
    wildcard in the first cell of a table row.
+
+3. Uniqueness. A map file must not name the same path in the first cell of two
+   table rows. Merge the rows, and keep each path's description in one row.
 
 Paths are resolved against the crate section they appear in. Under
 `## TUI (crates/tui)` the name `update/keys.rs` means `crates/tui/src/update/keys.rs`.
-Sections with no crate (such as "Where to start") need full repo paths.
+Sections with no crate (such as "Where to start") need full repo paths. Each map
+file is read on its own, so a crate section never leaks into the next file.
 
 Exit status is 0 when both hold, 1 otherwise. Read-only. Standard library only.
 
@@ -20,6 +27,7 @@ Run from anywhere:  python -I scripts/checks/check_modules_map.py
 """
 
 import fnmatch
+import glob
 import os
 import re
 import sys
@@ -108,13 +116,49 @@ def covers(token, path):
     return path_matches(token, path)
 
 
-def main():
-    with open(MAP, encoding="utf-8") as handle:
-        text = handle.read()
+def repeated(cells):
+    """The cells that occur more than once, each listed once, in first-seen order."""
+    seen, repeats = set(), []
+    for cell in cells:
+        if cell in seen and cell not in repeats:
+            repeats.append(cell)
+        seen.add(cell)
+    return repeats
 
+
+def repeated_rows():
+    """(map file, path) for each path that one map file lists in two table rows."""
+    found = []
+    for path in map_files():
+        with open(path, encoding="utf-8") as handle:
+            _, cells = extract(handle.read())
+        name = os.path.relpath(path, ROOT).replace(os.sep, "/")
+        found += [(name, cell) for cell in repeated(cells)]
+    return found
+
+
+def map_files():
+    """docs/MODULES.md first, then the MODULES.md of each crate and of bin/anyherd."""
+    crate_maps = glob.glob(os.path.join(ROOT, "crates", "*", "MODULES.md"))
+    bin_maps = glob.glob(os.path.join(ROOT, "bin", "*", "MODULES.md"))
+    return [MAP] + sorted(crate_maps) + sorted(bin_maps)
+
+
+def read_maps():
+    """Return (every resolved path token, resolved first-cell tokens) over all map files."""
+    tokens, first_cells = [], []
+    for path in map_files():
+        with open(path, encoding="utf-8") as handle:
+            file_tokens, file_cells = extract(handle.read())
+        tokens += file_tokens
+        first_cells += file_cells
+    return tokens, first_cells
+
+
+def main():
     files = source_files()
     dirs = directories()
-    tokens, first_cells = extract(text)
+    tokens, first_cells = read_maps()
     problems = []
 
     # 1. Existence.
@@ -137,12 +181,16 @@ def main():
         if not named:
             problems.append(f"not in the map: {path}")
 
+    # 3. Uniqueness.
+    for map_name, token in repeated_rows():
+        problems.append(f"{map_name} lists `{token}` in more than one table row; merge the rows")
+
     if problems:
-        print(f"docs/MODULES.md has drift ({len(problems)} problem(s)):")
+        print(f"module maps have drift ({len(problems)} problem(s)):")
         for problem in problems:
             print("  " + problem)
         return 1
-    print(f"docs/MODULES.md matches {len(files)} source files.")
+    print(f"module maps match {len(files)} source files.")
     return 0
 
 

@@ -42,7 +42,7 @@ and for it to join the local checks.
   must follow.
 - The script has no automated test in the repository yet. Its cases were run by hand (see
   Verification). A follow-up can add them as a test.
-- `docs/AGENTS.md` and the `user-docs-checker` agent run this script and report its output.
+- `docs/AGENT-WORKFLOW.md` and the `user-docs-checker` agent run this script and report its output.
 
 ## Alternatives considered
 

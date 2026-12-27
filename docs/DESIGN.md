@@ -12,6 +12,9 @@ This file describes the system as it is built. It does not record how it got the
 - **Open questions** are issues labelled `question` in the GitHub project. Code comments cite them by number and issue.
 - Items marked **[verify]** are not confirmed. Do not implement against them until
   `docs/API-NOTES.md` records the answer.
+- **Per crate.** The design of each crate is in `crates/<name>/DESIGN.md`. Sections 3 to 7
+  below are the crates' parts; their headings stay here, with a link to the file that holds them.
+  The split is recorded in ADR-0045.
 
 Sections keep their numbers, so references such as "section 7, step 2" stay valid.
 
@@ -57,7 +60,8 @@ Planned, not built yet (milestone in brackets)
 - Duplicate merge and a space health check (1.2).
 - Export of spaces, scheduled snapshots, and import from CSV or Markdown (1.3). Waits on
   open questions Q25 to Q27 (issues #181 to #183).
-- Restore of objects from backups (0.4). Waits on open questions Q18 to Q23 (issues #174 to #179).
+- Restore of objects from a backup file (0.4). Waits on open questions Q18 to Q23 (issues #174 to #179).
+  Restoring an archived object from the Bin is built (`R` in the terminal app).
 - A second language and themes for the terminal app (1.4). Waits on the language decision.
 - Package managers: Homebrew, Scoop and winget (1.0). Versioned documentation (1.0).
 - Agent mode: a saved plan that the user approves in anyherd, a skill file, and an MCP
@@ -79,25 +83,16 @@ anyherd/
   docs/        this design, the decision records, the roadmap, the API reference and notes, user docs
 ```
 
+Each crate has a `CLAUDE.md` with its rules, a `DESIGN.md` with its part of this design, and a
+`MODULES.md` that maps its files. The overview of the map is `docs/MODULES.md`.
+
 Dependencies point one way: `tui -> move -> backend -> core` and `cli -> move -> backend
 -> core`. The binary may depend on `cli` and `tui`. `cli` never depends on `tui`
 (ADR-0035). `core` depends on no internal crate. The rules are checked by
 `scripts/checks/check_architecture.py` (ADR-0001, ADR-0035).
 
-**Backend.** The `Backend` trait is in `crates/backend/src/lib.rs`, which is the source
-of truth for its methods. The methods are grouped as follows. The list is a summary; the trait has more methods.
-
-- Reads: spaces, object lists (with paging), the Bin of a space, types, properties, one
-  object's values, one object as the planner needs it, whether an object is archived, and
-  Markdown reads.
-- Writes: creating and archiving objects, setting property values, writing blocks, placing
-  body links, creating and archiving types and properties, creating templates, copying
-  files, and creating collections and queries.
-
-Methods return futures without `async-trait`. The HTTP implementation is `HttpBackend`.
-Every request sends `Anytype-Version: 2025-11-08`, which is mandatory on the routes tested
-live (ADR-0002). The desktop app listens on `127.0.0.1:31009`, the headless server on
-`127.0.0.1:31012`. A gRPC backend is not built (ADR-0002).
+**Backend.** The `Backend` trait and its HTTP implementation are described in
+[crates/backend/DESIGN.md](../crates/backend/DESIGN.md).
 
 Errors: `thiserror` in the libraries, `anyhow` in the binary. The TUI library returns
 `TuiError` (ADR-0024). Backend errors reach the UI as text, and copy and move errors name
@@ -107,201 +102,25 @@ Crates in use are the approved list (ADR-0003).
 
 ## 3. Domain model
 
-The types below are in `anyherd-core`, `crates/core/src/lib.rs`.
-
-```rust
-pub struct Space { pub id: SpaceId, pub name: String }
-
-pub struct ObjectType { pub key: String, pub name: String }
-// The type row has no id in the spec, so the key identifies it (API-NOTES).
-
-pub struct ObjectSummary {
-    pub id: ObjectId,
-    pub space: SpaceId,
-    pub name: String,
-    pub type_key: String,        // empty when the list row did not say
-    pub template_for: Option<String>, // templates only: the type they apply to
-    pub template_default: bool,       // templates only: default of their type
-}
-```
-
-Notes have no name in the API. Their label is the first line of the body (ADR-0025).
-Templates are their own kind and are not returned by the normal object search (ADR-0014).
-
-Object values and outgoing references are read through the backend. The planner reads only
-the node it is given (`ObjectNode`), so changes to how links are stored stay local
-(ADR-0012).
+The types are in `anyherd-core`. See [crates/core/DESIGN.md](../crates/core/DESIGN.md), section 3. The records that govern it are ADR-0012, ADR-0014 and ADR-0025. The move planner is in section 3a
+of the same file.
 
 ## 4. Filter language
 
-Space-separated terms, all ANDed. Unknown keys are errors, shown in the filter bar.
-
-```
-type:task  name:roadmap  -archived  space:Work  type=task
-```
-
-- `key:value` is a substring match; `key=value` an exact match; `-key:value` a negation.
-- Values with spaces are quoted: `name:"road map"`.
-- `type` is matched against type keys and names, with the ranking in ADR-0005.
-- `archived` shows the Bin. `tag` and `status` parse, but the bar and `anyherd list` refuse them until the API
-  location of that data is confirmed ([issue 82](https://github.com/Mikeprod/anyherd/issues/82)).
-- The selection is always a subset of the visible objects. Bulk actions never act on hidden
-  objects.
-
-The same filter string drives the filter bar and `anyherd list --filter` (ADR-0005). The
-parser is in `anyherd_core::filter` and is covered by table tests.
+The filter language is in `anyherd-core`. See [crates/core/DESIGN.md](../crates/core/DESIGN.md), section 4. The record that governs it is ADR-0005.
 
 ## 5. Screens and keybindings
 
-Layout: three panes. Types sits under Spaces on the left.
-
-```
-+-----------+---------------------------+----------------------+
-| Spaces    | Objects  [filter bar]     | Preview              |
-| Types     |  > item one        task   |  name, props,        |
-|           |  [x] item two      note   |  outgoing links      |
-+-----------+---------------------------+----------------------+
-| status bar: active profile, selection, ?=help (ADR-0027)     |
-+--------------------------------------------------------------+
-```
-
-The Types pane starts with a Bin row, above the types. It shows even while types load or
-fail (ADR-0007).
-
-Keys
-
-- `tab` / `shift-tab`: move focus between Spaces, Objects and Preview. Types is not in the cycle.
-- `t`: focus the Types pane.
-- `j` `k` / arrows: move in a list. In Preview they scroll a line at a time. `PgUp` `PgDn`
-  scroll a page. The preview scroll resets when the selection changes.
-- The preview loads once the highlight has rested on an object for 300 ms. A link target in
-  another space opened in this session is shown with that space's name (ADR-0026).
-- `/`: focus the filter bar. `esc` leaves it. Enter applies, Esc discards the draft.
-- `space`: in Objects, toggle selection of the highlighted object; in Types, filter by the
-  highlighted type or the Bin row; in Spaces and Preview, nothing. `a` selects all visible, `A` clears.
-- `F`: clear the filter bar.
-- `e`: edit one property of the highlighted object. `g`: set one property on the selection.
-  Both open the bulk edit flow (ADR-0028).
-- `m`: move the selection to another space; starts the move wizard (section 7).
-- `R` and `D` in the Bin view: restore, and permanently delete, the selected Bin objects or
-  the highlighted one (ADR-0007). Outside the Bin they show a notice. In the Bin, `m`, `e` and `g`
-  show a notice, and `r` must be pressed twice before the reload.
-- `L`: the move log viewer (ADR-0019).
-- `p`: switch profile (ADR-0021). A prod profile asks for its name first.
-- Clicking the move log path in the status line opens the file. The mouse is captured, so
-  Shift-drag selects text in most terminals.
-- `r`: reload from the backend.
-- `?`: help overlay. `Ctrl+Q`: quit, on the main list only (ADR-0027, ADR-0029).
-- On a narrow window the status bar keeps the object count and shortens the actions (ADR-0032).
-
-Keys for the copy screen, the approval screen and the review are shown in those screens.
-Their rules are in section 7.
-
-### Command line
-
-`anyherd move` runs the same planner and executor as the TUI, without the screens
-(ADR-0006).
-
-- `anyherd move --from <space> --to <space> <object-id>... --dry-run` prints the plan and
-  writes nothing.
-- Without `--dry-run`, it needs `--confirm N`, where N is the number of objects the plan
-  moves.
-- `--permanent` deletes the originals for good (ADR-0019). `--ids-file <path>` or
-  `--ids-file -` reads the ids. `--show-ids` adds the ids to the dry run's tables.
-- `anyherd auth` pairs with the desktop app and saves a key. `anyherd profile list`, `add`, `default`, `prod` and `remove` manage the profiles in the config file (docs/user/cli.md).
-- `anyherd list [--filter <FILTER>]` lists objects, one tab-separated line each
-  (space, id, name).
-- Planned for 0.4, not built: the `anyherd backups` commands print JSON with `--json` (ADR-0044).
+The terminal app's screens and keys are in [crates/tui/DESIGN.md](../crates/tui/DESIGN.md), section 5.
+The command line is in [crates/cli/DESIGN.md](../crates/cli/DESIGN.md), section 5. The records that govern them are ADR-0007, ADR-0019, ADR-0021, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0032 (the screens) and ADR-0006, ADR-0019, ADR-0044 (the command line).
 
 ## 6. State and update loop
 
-Elm-style. One `AppState`, one `Msg` enum, one pure `update(state, msg) -> (state, Vec<Cmd>)`.
-Side effects run as `Cmd`s on tokio tasks and report back as `Msg`s. `render` is a pure
-function of state. No IO in `update` or `render` (ADR-0004).
-
-```rust
-enum Msg {
-    Key(KeyEvent),
-    SpacesLoaded(Result<Vec<Space>, String>),
-    ObjectsLoaded { /* space, type, generation, offset, result */ },
-    CopyProgress { /* target, done, total */ },
-    CopyFinished { /* target, log, result */ },
-    // ...
-}
-```
-
-The exact variants are in `crates/tui/src/update/msg.rs`.
+The Elm-style loop is in [crates/tui/DESIGN.md](../crates/tui/DESIGN.md), section 6. The record that governs it is ADR-0004.
 
 ## 7. Move flow
 
-The planner (`anyherd_core::plan`) and the executor (`anyherd_move`) are separate. The
-planner never performs IO. Step numbers are the ones the code comments cite, so keep them.
-
-1. **Select.** Select objects, press `m`, then pick the target space.
-2. **Plan.** The planner computes what moves, what is already in the target, and the
-   dependencies that need a decision, each with a suggestion (ADR-0008). A dependency is
-   suggested as Move, except a template reached through `source_object`, which has no
-   default (ADR-0014). A reference is offered only where ADR-0009 allows it.
-3. **Review.** A table lists each pending dependency with its origin space, type, suggested
-   action and reason. Set Move, Reference or Drop per row, or in bulk. Each answer re-plans.
-   Enter opens the approval of the types and properties the move must create (step 5, sub-step 0).
-4. **Confirm.** A summary shows the counts of move, reference, drop and already present.
-   The user types the number of objects to move. The typed count is the gate, as on the copy
-   screen and in the bulk edit (ADR-0020). Typing the target name was tried and rejected.
-   The copy screen's prompt names the action: move, move for good or copy (ADR-0030).
-5. **Execute,** in this order. Every question is asked before the first write (ADR-0010,
-   ADR-0014, ADR-0015), in the order below. The run starts after the last answer, so a cancel
-   writes nothing.
-   0. **Types and properties.** For each type a moved object uses, and each type of a link
-      target, the user approves any type or property the target must create. A type that
-      cannot be created, or whose formats clash, is held out: its objects are not copied, the
-      approval and the copy screen list them, and the rest of the move goes on. Creation uses
-      `core::schema::creation_steps` and `backend::apply_schema_steps` (ADR-0010).
-   1. **Custom types and relations** that move are created first, so properties resolve.
-   2. **Templates** of the moved types are copied, or reused when the target has an identical
-      one, with `template_for` set to the type key. A same-name template with different
-      content is shown as a diff for the user to choose. The source default becomes the
-      target default only when it is the source's default (ADR-0014, ADR-0015). A default that
-      would replace a different target default is confirmed in its own dialog.
-   2a. **Icon.** An emoji icon is copied with its object. Named and image icons are not copied
-      yet (ADR-0013).
-   2b. **File in a body.** A file block points at a file object. The file is a dependency with
-      Move or Drop. A moved file is copied first, and the block is written with the copy's id
-      (ADR-0013).
-   3. **Files and media.** Each moved file is downloaded from the source and uploaded to the
-      target. The copy gets a new id (ADR-0013), except that Anytype returns the existing file's id
-      for the same bytes (ADR-0037). A moved file with a same-named target file of the same bytes
-      is reused and not uploaded (logged `reuse`); one with other bytes is a duplicate the user
-      answers (ADR-0037).
-   4. **Objects.** Copies are created with `template: "none"`, with the body written as blocks,
-      not markdown (ADR-0011). Each old id and new id is logged before the write that uses it
-      (ADR-0016). An object already in the target with the same content is reused and logged as
-      `reuse`. A moved object that duplicates a target object is listed on the copy screen, and
-      the run refuses it until the user presses `c` (copy anyway) or `h` (hold it out). `v` shows or hides the comparison with the matching object. A
-      confirmed object is copied even when the target holds an equal one (ADR-0037).
-   5. **Collections** are created after their members, with `items` mapped through the id map
-      (ADR-0013).
-   6. **Queries** are recreated from their stored filters (ADR-0013).
-   7. **Links.** Mentions and body links are rewritten to the copies, or dropped, and logged. A
-      link from an object that stays in the source to a moved one is not rewritten across
-      spaces, and its original is kept (ADR-0012).
-   8. **Verify** re-reads the targets, compares values and body, and checks links, counts and
-      collection members (ADR-0018). It runs once, after all copies and rewrites.
-   9. **Source deletion** runs only after a passing verify, as the move action the user
-      chose: archive into the source Bin (`m`, the default), delete for good (`P`), or keep the
-      originals (`k`) (ADR-0019). Originals that a source object outside the move still links
-      to are kept and reported.
-6. **Report.** Success, or the first failure, with the path to the move log. The report has
-   no rollback hint: rollback is not built (ADR-0019).
-
-**Failure handling.** Each step is idempotent: re-running a move skips objects already in the
-log as copied. On failure the run stops, keeps the source objects, and shows the log with the
-message "nothing was deleted". Sources are never deleted after a failed verify. An unfinished
-copy found on the next run is recovered as ADR-0016 describes.
-
-**Move log.** JSON lines in `$XDG_DATA_HOME/anyherd/moves/`, one record per action, each
-synced before its side effect, created with `create_new` (ADR-0016). The log viewer lists the
-moves, newest first, and reads one log's records.
+The move flow, its steps and the move log are in [crates/move/DESIGN.md](../crates/move/DESIGN.md), section 7. The records that govern it are ADR-0008, ADR-0009, ADR-0010, ADR-0011, ADR-0012, ADR-0013, ADR-0014, ADR-0015, ADR-0016, ADR-0018, ADR-0019, ADR-0020, ADR-0030 and ADR-0037.
 
 ## 8. Safety rules
 
@@ -329,7 +148,7 @@ default_profile = "prod"      # used without --profile; unset means [backend]
 [backend]
 kind = "http"                 # the only backend (ADR-0002)
 url = "http://127.0.0.1:31009"
-api_version = "2025-11-08"    # [verify] the value is the spec version; whether v2 uses it is open (API-NOTES); v1 is not supported (ADR-0023)
+api_version = "2025-11-08"    # the spec version; sent on every request and kept as required on the routes tested live (API-NOTES, 2026-12-06); v1 is not supported (ADR-0023)
 key_file = "~/.config/anyherd/key"
 
 [profiles.test]
@@ -357,10 +176,14 @@ first-run pairing when stdin is a terminal (ADR-0021). A profile takes `url`, `k
 | end to end | scratch space, `#[ignore]` tests | a real move round trip |
 
 Local checks are `scripts/check.ps1` (Windows PowerShell) and `scripts/check.sh`
-(bash or zsh on Linux and macOS), which run the same steps: formatting, clippy with
-`-D warnings` on all targets (ADR-0036), the test suite, the module-map drift check, the
-layering check, the decision-record check (ADR-0022) and the link and anchor check of the
-user docs (ADR-0034). The live `#[ignore]` tests run only on request, against the scratch
-spaces (`docs/LIVE-TESTS.md`), which are found by name (ADR-0038, ADR-0041).
+(bash or zsh on Linux and macOS). They run the same steps in the same order, which the
+`check scripts match` step verifies. The steps are listed by the scripts themselves:
+`--list` prints them, and `--only` or `--skip` run part of them. The steps include clippy with
+`-D warnings` on all targets (ADR-0036), the test suite, the layering check, the decision-record
+check (ADR-0022), and the link and anchor check of every Markdown file (ADR-0034). CI runs every
+step that needs no compiler on each pull request (ADR-0046). The wording of the hard rules is
+locked in `docs/hard-rules.lock.json`, and a change to a rule needs an explicit update (ADR-0047). The live `#[ignore]` tests run only
+on request, against the scratch spaces (`docs/LIVE-TESTS.md`), which are found by name (ADR-0038,
+ADR-0041).
 
 CI (`.github/workflows/ci.yml`) runs the local checks on every pull request and on `main`; the test job runs on Linux, Windows and macOS. Release (`.github/workflows/release.yml`) reruns CI on the tagged commit and then publishes the GitHub Release and the crates (ADR-0039). The release profile in `Cargo.toml` strips symbols and uses thin LTO for every shipped binary (ADR-0043). Each nightly build gets its own tag (ADR-0042).

@@ -1,5 +1,5 @@
 # Thresholds for the lints in the workspace Cargo.toml and the default style lints.
-# docs/DESIGN.md section 10 and CLAUDE.md "Conventions": keep functions small.
+# docs/DESIGN.md section 10 and docs/CONVENTIONS.md: keep functions small.
 too-many-lines-threshold = 60
 too-many-arguments-threshold = 7
 
