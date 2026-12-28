@@ -76,7 +76,7 @@ jobs:
         working-directory: dist
         run: sha256sum anyherd-* > SHA256SUMS.txt
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v4
+        uses: actions/attest-build-provenance@v3
         with:
           subject-path: "dist/anyherd-*.tar.gz,dist/anyherd-*.zip"
       - name: Extract release notes from CHANGELOG.md
