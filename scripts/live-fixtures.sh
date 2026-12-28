@@ -33,13 +33,13 @@ _anyherd_new_task() { # NAME: creates a task object in the source space and prin
 import json, sys
 print(json.dumps({"type": "task", "name": sys.argv[1], "template": "none"}))
 ' "$1")" || return 1
-    _anyherd_api POST "/v2/spaces/$ANYHERD_TEST_SPACE/objects" "$body" \
-        | "$_anyherd_python" -I -c 'import json, sys; print(json.load(sys.stdin)["id"])'
+    _anyherd_api POST "/v2/spaces/$ANYHERD_TEST_SPACE/objects" "$body" |
+        "$_anyherd_python" -I -c 'import json, sys; print(json.load(sys.stdin)["id"])'
 }
 
 _anyherd_archived_id_by_name() { # NAME: prints the id of an archived object with that name
-    _anyherd_api POST "/v2/spaces/$ANYHERD_TEST_SPACE/search?limit=100" '{"filter":"is_archived=true"}' \
-        | _anyherd_id_by_name "$1"
+    _anyherd_api POST "/v2/spaces/$ANYHERD_TEST_SPACE/search?limit=100" '{"filter":"is_archived=true"}' |
+        _anyherd_id_by_name "$1"
 }
 
 _anyherd_active_id_by_name() { # NAME: prints the id of an active object with that name
@@ -74,7 +74,7 @@ _anyherd_live_fixtures() {
     bin_target_id="$(_anyherd_archived_id_by_name "$bin_name")" || return 1
     if [ -z "$bin_target_id" ]; then
         bin_target_id="$(_anyherd_new_task "$bin_name")" || return 1
-        _anyherd_api DELETE "/v2/spaces/$ANYHERD_TEST_SPACE/objects/$bin_target_id" >/dev/null || return 1
+        _anyherd_api DELETE "/v2/spaces/$ANYHERD_TEST_SPACE/objects/$bin_target_id" > /dev/null || return 1
     fi
 
     # 3. Bin root: an ordinary object whose body mentions the archived object.
@@ -90,7 +90,7 @@ object_id, name = sys.argv[1], sys.argv[2]
 text = "<mention object_id=\"%s\">%s</mention>" % (object_id, name)
 print(json.dumps({"ops": [{"op": "insert_blocks", "blocks": [{"type": "paragraph", "text": text}]}]}))
 ' "$bin_target_id" "$bin_name")" || return 1
-        _anyherd_api PATCH "/v2/spaces/$ANYHERD_TEST_SPACE/objects/$bin_root_id" "$body" >/dev/null || return 1
+        _anyherd_api PATCH "/v2/spaces/$ANYHERD_TEST_SPACE/objects/$bin_root_id" "$body" > /dev/null || return 1
     fi
 
     echo 'Set these before running the live tests (or let this script print them to paste):'
@@ -108,7 +108,7 @@ unset -f _anyherd_live_fixtures _anyherd_api _anyherd_id_by_name _anyherd_new_ta
     _anyherd_archived_id_by_name _anyherd_active_id_by_name
 unset _anyherd_python
 
-if (return 0 2>/dev/null); then
+if (return 0 2> /dev/null); then
     return "$_anyherd_status"
 fi
 exit "$_anyherd_status"

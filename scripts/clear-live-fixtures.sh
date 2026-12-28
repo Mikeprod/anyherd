@@ -70,9 +70,9 @@ _anyherd_clear_fixtures() {
     while read -r state id name; do
         if [ "$state" = "active" ]; then
             # The API archives an active object first; the permanent delete needs the archived one.
-            _anyherd_api DELETE "/v2/spaces/$ANYHERD_TEST_SPACE/objects/$id" >/dev/null || return 1
+            _anyherd_api DELETE "/v2/spaces/$ANYHERD_TEST_SPACE/objects/$id" > /dev/null || return 1
         fi
-        _anyherd_api DELETE "/v2/spaces/$ANYHERD_TEST_SPACE/objects/$id?permanent=true" >/dev/null || return 1
+        _anyherd_api DELETE "/v2/spaces/$ANYHERD_TEST_SPACE/objects/$id?permanent=true" > /dev/null || return 1
         echo "deleted permanently: $name $id"
     done <<< "$rows"
 

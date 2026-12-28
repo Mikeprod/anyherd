@@ -21,13 +21,16 @@ no_html=0
 case "${1:-}" in
     "") ;;
     --no-html) no_html=1 ;;
-    *) echo "Usage: $0 [--no-html]" >&2; exit 2 ;;
+    *)
+        echo "Usage: $0 [--no-html]" >&2
+        exit 2
+        ;;
 esac
 
 out="target/coverage"
 mkdir -p "$out"
 
-if ! command -v cargo-llvm-cov >/dev/null 2>&1; then
+if ! command -v cargo-llvm-cov > /dev/null 2>&1; then
     echo "cargo-llvm-cov is not installed. Run: cargo binstall -y cargo-llvm-cov (or: cargo install cargo-llvm-cov --locked)" >&2
     exit 1
 fi
@@ -44,7 +47,7 @@ fi
 
 # Reads the totals, writes badge.json and prints the two result lines.
 # Colour bands follow the usual shields.io coverage scale.
-"$PYTHON" -I - "$out" "$no_html" <<'PY'
+"$PYTHON" -I - "$out" "$no_html" << 'PY'
 import json
 import math
 import os

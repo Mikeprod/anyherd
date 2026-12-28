@@ -35,8 +35,15 @@ while [ "$#" -gt 0 ]; do
             if [ "$1" = "--only" ]; then ONLY+=("$2"); else SKIP+=("$2"); fi
             shift
             ;;
-        -h | --help) usage; exit 0 ;;
-        *) echo "unknown option: $1" >&2; usage >&2; exit 2 ;;
+        -h | --help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "unknown option: $1" >&2
+            usage >&2
+            exit 2
+            ;;
     esac
     shift
 done

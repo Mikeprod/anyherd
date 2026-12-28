@@ -63,7 +63,7 @@ restore_on_failure() {
 trap restore_on_failure EXIT
 
 date_today=$(date +%Y-%m-%d)
-python3 -I - "$version" "$date_today" <<'PY'
+python3 -I - "$version" "$date_today" << 'PY'
 import re
 import sys
 
