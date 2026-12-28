@@ -3,8 +3,9 @@
   "image": "mcr.microsoft.com/devcontainers/rust:1-bookworm",
   "features": {
     "ghcr.io/devcontainers/features/python:1": {
-      "version": "3.11"
-    }
+      "version": "3.13"
+    },
+    "ghcr.io/devcontainers/features/powershell:1": {}
   },
   "remoteEnv": {
     "PYTHON": "python3"
