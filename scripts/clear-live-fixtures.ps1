@@ -10,6 +10,7 @@
 param([switch]$Yes)
 
 $ErrorActionPreference = 'Stop'
+$InformationPreference = 'Continue'
 if (-not $env:ANYHERD_TEST_SPACE -or -not $env:ANYHERD_API_KEY) {
     throw 'Load the environment first: . .\scripts\live-env.ps1'
 }
@@ -26,7 +27,7 @@ $headers = @{ Authorization = "Bearer $($env:ANYHERD_API_KEY)"; 'Anytype-Version
 $json = 'application/json'
 $prefix = 'anyherd-fixture-'
 
-function Get-FixtureRows {
+function Get-FixtureRow {
     $active = (Invoke-RestMethod -Uri "$base/v2/spaces/$space/objects?limit=100" -Headers $headers).data
     $body = @{ filter = 'is_archived=true' } | ConvertTo-Json
     $archived = (Invoke-RestMethod -Method Post -Uri "$base/v2/spaces/$space/search?limit=100" -Headers $headers -Body $body -ContentType $json).data
@@ -40,13 +41,13 @@ function Get-FixtureRows {
     return $rows
 }
 
-$rows = @(Get-FixtureRows)
-Write-Host "space ${space}: $($rows.Count) anyherd-fixture-* object(s)"
-foreach ($r in $rows) { Write-Host ("  {0,-9} {1}  {2}" -f $r.State, $r.Name, $r.Id) }
+$rows = @(Get-FixtureRow)
+Write-Information "space ${space}: $($rows.Count) anyherd-fixture-* object(s)"
+foreach ($r in $rows) { Write-Information ("  {0,-9} {1}  {2}" -f $r.State, $r.Name, $r.Id) }
 
 if ($rows.Count -eq 0) { return }
 if (-not $Yes) {
-    Write-Host 'Dry run: nothing deleted. Run with -Yes to delete these permanently.'
+    Write-Information 'Dry run: nothing deleted. Run with -Yes to delete these permanently.'
     return
 }
 
@@ -56,8 +57,8 @@ foreach ($r in $rows) {
         Invoke-RestMethod -Method Delete -Uri "$base/v2/spaces/$space/objects/$($r.Id)" -Headers $headers | Out-Null
     }
     Invoke-RestMethod -Method Delete -Uri "$base/v2/spaces/$space/objects/$($r.Id)?permanent=true" -Headers $headers | Out-Null
-    Write-Host "deleted permanently: $($r.Name) $($r.Id)"
+    Write-Information "deleted permanently: $($r.Name) $($r.Id)"
 }
 
-$left = @(Get-FixtureRows).Count
-Write-Host "space ${space}: $left anyherd-fixture-* object(s) left"
+$left = @(Get-FixtureRow).Count
+Write-Information "space ${space}: $left anyherd-fixture-* object(s) left"

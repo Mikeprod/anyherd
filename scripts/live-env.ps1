@@ -6,6 +6,7 @@
 # is exported. Uses $env:PYTHON if set, else python.
 
 $ErrorActionPreference = 'Stop'
+$InformationPreference = 'Continue'
 
 $python = if ($env:PYTHON) { $env:PYTHON } else { 'python' }
 
@@ -44,4 +45,4 @@ foreach ($line in $probeOutput) {
         'ANYHERD_TARGET_SPACE' { $env:ANYHERD_TARGET_SPACE = $value }
     }
 }
-Write-Host "live env: source=$($env:ANYHERD_TEST_SPACE) target=$($env:ANYHERD_TARGET_SPACE) url=$($env:ANYHERD_URL). key loaded, not shown."
+Write-Information "live env: source=$($env:ANYHERD_TEST_SPACE) target=$($env:ANYHERD_TARGET_SPACE) url=$($env:ANYHERD_URL). key loaded, not shown."
