@@ -72,11 +72,7 @@ def workspace_packages(metadata):
 
 def dependencies_of(package, kind):
     """Names of the package's dependencies of `kind` (None for normal, "dev", "build")."""
-    return {
-        dependency["name"]
-        for dependency in package["dependencies"]
-        if dependency.get("kind") == kind
-    }
+    return {dependency["name"] for dependency in package["dependencies"] if dependency.get("kind") == kind}
 
 
 def check(packages):

@@ -40,11 +40,7 @@ class LiveItemsNeedAppVersion(unittest.TestCase):
         self.assertEqual(check.notes_problems(notes), [])
 
     def test_a_continuation_line_belongs_to_its_bullet(self):
-        notes = (
-            "## Runs\n\n"
-            "- **Re-run, 2026-12-24** (live): no 429,\n"
-            "  on app 0.58.0.\n"
-        )
+        notes = "## Runs\n\n- **Re-run, 2026-12-24** (live): no 429,\n  on app 0.58.0.\n"
         self.assertEqual(check.notes_problems(notes), [])
 
 

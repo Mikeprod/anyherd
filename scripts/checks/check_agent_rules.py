@@ -74,8 +74,7 @@ def title_of(raw):
 def lock_for(raw_by_number):
     """The lock content for the given rules: {"1": {"title": ..., "sha256": ...}, ...}."""
     return {
-        str(number): {"title": title_of(raw), "sha256": digest(raw)}
-        for number, raw in sorted(raw_by_number.items())
+        str(number): {"title": title_of(raw), "sha256": digest(raw)} for number, raw in sorted(raw_by_number.items())
     }
 
 
@@ -124,7 +123,7 @@ def citation_problems(rules, prompts):
             if number not in rules:
                 found.append(f"{path}: cites rule {number}, which is not a hard rule in CLAUDE.md")
             elif normalise(title) not in rules[number]:
-                found.append(f"{path}: rule {number} \"{title}\" is not in that rule's text")
+                found.append(f'{path}: rule {number} "{title}" is not in that rule\'s text')
     for path, numbers in REQUIRED.items():
         cited = {number for number, _ in citations(prompts.get(path, ""))}
         for number in numbers:

@@ -15,7 +15,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-ROOT_LIMIT = 80   # lines in the root CLAUDE.md
+ROOT_LIMIT = 80  # lines in the root CLAUDE.md
 CRATE_LIMIT = 40  # lines in each crate's or the binary's CLAUDE.md
 CRATES = ["core", "backend", "move", "cli", "tui"]
 

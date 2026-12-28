@@ -64,9 +64,7 @@ def read(path):
 
 def record_files():
     names = sorted(
-        name
-        for name in os.listdir(ADR_DIR)
-        if name not in ("README.md", "TEMPLATE.md") and name.endswith(".md")
+        name for name in os.listdir(ADR_DIR) if name not in ("README.md", "TEMPLATE.md") and name.endswith(".md")
     )
     return names
 
@@ -99,7 +97,9 @@ def check_record(name, number, problems):
     else:
         value = status.group(1).strip()
         if value not in STATUS_VALUES and not SUPERSEDED.match(value):
-            problems.append(f"{name}: status '{value}' is not one of {sorted(STATUS_VALUES)} or 'Superseded by ADR-NNNN'")
+            problems.append(
+                f"{name}: status '{value}' is not one of {sorted(STATUS_VALUES)} or 'Superseded by ADR-NNNN'"
+            )
     if not re.search(r"^- Date: \S", text, re.M):
         problems.append(f"{name}: missing '- Date:' line")
     for section in REQUIRED_SECTIONS:
@@ -158,7 +158,9 @@ def check_design_sections(numbers, problems):
             if section not in existing:
                 problems.append(f"{name}: docs/DESIGN.md has no section {section}")
         if section_numbers(listed.get(number, "")) != sections:
-            problems.append(f"adr/README.md: the sections of ADR-{number} differ from the record's ({', '.join(sections)})")
+            problems.append(
+                f"adr/README.md: the sections of ADR-{number} differ from the record's ({', '.join(sections)})"
+            )
 
 
 def check_record_milestones(numbers, problems):

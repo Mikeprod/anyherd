@@ -57,8 +57,7 @@ def load_key(env):
             key = handle.read().strip()
     except OSError:
         raise ProbeError(
-            f"No key at {path}. Pair the app once with 'anyherd auth', "
-            "or set ANYHERD_KEY_FILE to the key file."
+            f"No key at {path}. Pair the app once with 'anyherd auth', or set ANYHERD_KEY_FILE to the key file."
         ) from None
     if not key:
         raise ProbeError(f"The key file {path} is empty. Pair the app again with 'anyherd auth'.")

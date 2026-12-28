@@ -93,10 +93,7 @@ def adr_entries():
     """One nested menu line for each record, so the menu can fold them under their index."""
     adr_dir = os.path.join(DOCS, "adr")
     names = sorted(n for n in os.listdir(adr_dir) if ADR_FILE.match(n))
-    return [
-        "    " + link_line(adr_title(first_heading(os.path.join(adr_dir, n))), f"adr/{n}")
-        for n in names
-    ]
+    return ["    " + link_line(adr_title(first_heading(os.path.join(adr_dir, n))), f"adr/{n}") for n in names]
 
 
 def check_listed(entries):

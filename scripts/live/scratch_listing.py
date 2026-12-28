@@ -30,9 +30,10 @@ def load_spaces():
 
 BASE = os.environ.get("ANYHERD_URL", "http://127.0.0.1:31009").rstrip("/")
 SPACES = load_spaces()
-KEY = os.environ.get("ANYHERD_API_KEY") or open(
-    os.path.expanduser("~/.config/anyherd/key"), encoding="utf-8"
-).read().strip()
+KEY = (
+    os.environ.get("ANYHERD_API_KEY")
+    or open(os.path.expanduser("~/.config/anyherd/key"), encoding="utf-8").read().strip()
+)
 HEADERS = {"Authorization": "Bearer " + KEY, "Anytype-Version": "2025-11-08"}
 
 # Names the live tests create. Anything else is reported and left alone.
@@ -83,8 +84,12 @@ def main(out_path):
         objs = list_all(space)
         report[space] = {
             "label": label,
-            "matched": [(o["id"], o.get("name", ""), o.get("type", "")) for o in objs if TEST_NAME.search(o.get("name", ""))],
-            "unmatched": [(o["id"], o.get("name", ""), o.get("type", "")) for o in objs if not TEST_NAME.search(o.get("name", ""))],
+            "matched": [
+                (o["id"], o.get("name", ""), o.get("type", "")) for o in objs if TEST_NAME.search(o.get("name", ""))
+            ],
+            "unmatched": [
+                (o["id"], o.get("name", ""), o.get("type", "")) for o in objs if not TEST_NAME.search(o.get("name", ""))
+            ],
         }
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=1)
