@@ -12,6 +12,11 @@ This page lists what a developer needs on their machine, how to set it up on Win
 | `cargo-llvm-cov` | 0.9 (0.9.4 was used) | line coverage (`scripts/coverage.*`) | `cargo binstall -y cargo-llvm-cov` (or `cargo install cargo-llvm-cov --locked`) |
 | `cargo-deny` | 0.22 | the licence and advisory check in `docs/RELEASE.md` | `cargo binstall -y cargo-deny` (or `cargo install cargo-deny --locked`) |
 | Python | 3.11 or newer | the drift, decision-record and link checks in `scripts/checks/check_*.py` | Windows: [python.org](https://www.python.org/downloads/) or `winget install Python.Python.3.13`. Linux and macOS: the system `python3`, or your package manager. |
+| `uv` | any recent | runs ruff without a Python environment (`uv tool run ruff`) | [docs.astral.sh/uv](https://docs.astral.sh/uv/), or `python3 -m pip install --user uv` |
+| `ruff` | 0.17.8 (the version CI runs) | Python lint and format of `scripts/` and `.devcontainer/`, settings in `pyproject.toml` | `uv tool install ruff==0.17.8` |
+| `shellcheck` | any recent | shell lint, settings in `.shellcheckrc` | `sudo apt-get install shellcheck`, or `brew install shellcheck` |
+| `shfmt` | any recent | shell format, settings in `.editorconfig` | `sudo apt-get install shfmt`, or `brew install shfmt` |
+| `PSScriptAnalyzer` | 1.x | PowerShell lint, settings in `PSScriptAnalyzerSettings.psd1` | `Install-Module PSScriptAnalyzer -Scope CurrentUser` |
 | PowerShell | 5.1 (built into Windows 10 and 11) | the `.ps1` scripts on Windows | Already installed. |
 | bash, curl | any recent | the `.sh` scripts on Linux and macOS | Already installed on most systems. |
 | Git | any recent | the repo, branches, commits | [git-scm.com](https://git-scm.com) |
