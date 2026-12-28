@@ -10,6 +10,10 @@ Add entries under `## [Unreleased]` as changes merge. `scripts/release.ps1` move
 
 - `-p` is the short form of `--profile`: `anyherd -p test list`. See [Command line](docs/user/cli.md).
 
+### Changed
+
+- Contributors: pull requests are checked more strictly. A dependency with a known vulnerability now fails the check, and so stops a release. The GitHub Actions in the workflows are pinned to exact versions, and the workflow files are linted. The Python, shell and PowerShell scripts get a format and lint report in CI, which does not block a pull request. See [Development](docs/DEVELOPMENT.md) and [Releasing](docs/RELEASE.md).
+
 ## [0.2.1] - 2026-12-24
 
 ### Changed

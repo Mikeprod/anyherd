@@ -1,8 +1,8 @@
 """Check that the relative links in the user docs resolve.
 
 Checked by default: every .md file in the repository, except those under target/ and
-.git/ and the generated copies in .claude/. Pass files or directories to check a subset. For every Markdown link (inline, reference
-definition, or an href/src attribute in HTML) that is relative:
+.git/ and the generated copies in .claude/. Pass files or directories to check a subset.
+For every Markdown link (inline, reference definition, or an href/src attribute in HTML) that is relative:
 
 1. The file part must name an existing file or directory. A leading `/` is
    taken from the repository root.

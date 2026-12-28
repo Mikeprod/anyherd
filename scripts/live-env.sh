@@ -17,18 +17,19 @@ _anyherd_load_env_file() {
     [ -f "$file" ] || return 0
     while IFS= read -r line || [ -n "$line" ]; do
         line="${line%$'\r'}"
-        case "$line" in ''|'#'*) continue ;; esac
+        case "$line" in '' | '#'*) continue ;; esac
         case "$line" in *'='*) ;; *) continue ;; esac
         name="${line%%=*}"
         name="${name//[[:space:]]/}"
         case "$name" in
             ANYHERD_API_KEY)
                 echo "$file: the key is not read from a file here. Use the key file (ANYHERD_KEY_FILE)." >&2
-                return 1 ;;
+                return 1
+                ;;
             ANYHERD_*) ;;
             *) continue ;;
         esac
-        if ! printenv "$name" >/dev/null 2>&1; then
+        if ! printenv "$name" > /dev/null 2>&1; then
             export "$name=${line#*=}"
         fi
     done < "$file"
@@ -71,8 +72,8 @@ _anyherd_live_env
 _anyherd_status=$?
 unset -f _anyherd_live_env _anyherd_load_env_file
 
-if (return 0 2>/dev/null); then
+if (return 0 2> /dev/null); then
     return "$_anyherd_status"
 fi
 echo "Source this file so the variables stay in your shell: . ./scripts/live-env.sh" >&2
-exit "$(( _anyherd_status ? _anyherd_status : 1 ))"
+exit "$((_anyherd_status ? _anyherd_status : 1))"

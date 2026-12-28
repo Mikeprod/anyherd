@@ -22,7 +22,7 @@ if (-not $List) {
     $known = & $PSCommandPath -List
     foreach ($name in @($Only + $Skip)) {
         if ($known -notcontains $name) {
-            Write-Host "unknown step: $name (see -List)" -ForegroundColor Red
+            Write-Error "unknown step: $name (see -List)"
             exit 2
         }
     }
@@ -44,10 +44,10 @@ function Invoke-Step {
     }
     if (-not (Test-Selected $Name)) { return }
     $script:Ran++
-    Write-Host "== $Name" -ForegroundColor Cyan
+    Write-Output "== $Name"
     & $Command
     if ($LASTEXITCODE -ne 0) {
-        Write-Host "FAILED: $Name (exit $LASTEXITCODE)" -ForegroundColor Red
+        Write-Error "FAILED: $Name (exit $LASTEXITCODE)"
         exit $LASTEXITCODE
     }
 }
@@ -93,7 +93,7 @@ Invoke-Step 'doc links' { python -I scripts/checks/check_links.py }
 
 if ($List) { exit 0 }
 if ($script:Ran -eq 0) {
-    Write-Host 'no step selected' -ForegroundColor Red
+    Write-Error 'no step selected'
     exit 2
 }
-Write-Host 'All checks passed.' -ForegroundColor Green
+Write-Output 'All checks passed.'

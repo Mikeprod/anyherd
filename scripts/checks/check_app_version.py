@@ -70,14 +70,11 @@ def notes_problems(text):
     problems = []
     lines = text.splitlines()
     for (title, heading_line), body in sections(lines):
-        if dated_on_or_after_cutoff(title):
-            body_text = " ".join(line for _, line in body)
-            if not names_version(body_text):
-                problems.append(f"line {heading_line}: section '{title}' has no app version")
+        if dated_on_or_after_cutoff(title) and not names_version(" ".join(line for _, line in body)):
+            problems.append(f"line {heading_line}: section '{title}' has no app version")
         for number, bullet in bullets(body):
-            if "live" in bullet.lower() and dated_on_or_after_cutoff(bullet):
-                if not names_version(bullet):
-                    problems.append(f"line {number}: live item has no app version")
+            if "live" in bullet.lower() and dated_on_or_after_cutoff(bullet) and not names_version(bullet):
+                problems.append(f"line {number}: live item has no app version")
     return problems
 
 
@@ -101,7 +98,7 @@ def main(root=ROOT):
         for problem in problems:
             print(f"check_app_version: {problem}", file=sys.stderr)
         return 1
-    print("check_app_version: live findings from %s name the app version." % CUTOFF)
+    print(f"check_app_version: live findings from {CUTOFF} name the app version.")
     return 0
 
 

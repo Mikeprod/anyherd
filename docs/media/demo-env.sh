@@ -4,5 +4,5 @@
 #   cargo build -p anyherd
 # On Windows the debug build is anyherd.exe, which the shell does not find by name.
 anyherd() {
-  "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/target/debug/anyherd.exe" "$@"
+    "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/target/debug/anyherd.exe" "$@"
 }

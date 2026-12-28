@@ -187,3 +187,5 @@ on request, against the scratch spaces (`docs/LIVE-TESTS.md`), which are found b
 ADR-0041).
 
 CI (`.github/workflows/ci.yml`) runs the local checks on every pull request and on `main`; the test job runs on Linux, Windows and macOS. Release (`.github/workflows/release.yml`) reruns CI on the tagged commit and then publishes the GitHub Release and the crates (ADR-0039). The release profile in `Cargo.toml` strips symbols and uses thin LTO for every shipped binary (ADR-0043). Each nightly build gets its own tag (ADR-0042).
+
+The scripts and the workflow files have their own linters: ruff for the Python scripts, shellcheck and shfmt for the shell scripts, PSScriptAnalyzer for the PowerShell scripts, and actionlint for the workflows. The workflow lint blocks a pull request. The script lint reports its findings in the job summary and never blocks (ADR-0048).

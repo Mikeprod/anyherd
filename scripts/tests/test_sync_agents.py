@@ -66,9 +66,7 @@ class CopiesFollowTheFolders(unittest.TestCase):
         self.assertEqual(len(sync.problems(sync.agent_names())), 1)
 
     def test_a_name_that_does_not_match_the_folder_is_a_problem(self):
-        (sync.AGENTS_DIR / "demo" / "agent.md").write_text(
-            AGENT.replace("name: demo", "name: other"), encoding="utf-8"
-        )
+        (sync.AGENTS_DIR / "demo" / "agent.md").write_text(AGENT.replace("name: demo", "name: other"), encoding="utf-8")
         self.assertEqual(len(sync.problems(sync.agent_names())), 1)
 
 

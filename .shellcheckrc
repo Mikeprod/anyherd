@@ -1,0 +1,5 @@
+# Settings for shellcheck. The shell scripts are bash, and shellcheck reads this file from the repo root.
+shell=bash
+# Follow source lines that name a file in the repo, so a sourced helper is checked too.
+external-sources=true
+source-path=SCRIPTDIR

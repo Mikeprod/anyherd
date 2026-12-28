@@ -6,6 +6,7 @@
 # It writes only to ANYHERD_TEST_SPACE, and prints the three variables to set.
 
 $ErrorActionPreference = 'Stop'
+$InformationPreference = 'Continue'
 if (-not $env:ANYHERD_TEST_SPACE -or -not $env:ANYHERD_API_KEY) {
     throw 'Load the environment first: . .\scripts\live-env.ps1'
 }
@@ -30,9 +31,13 @@ function Get-BinByName([string]$name) {
     $r = Invoke-RestMethod -Method Post -Uri "$base/v2/spaces/$space/search?limit=100" -Headers $headers -Body $body -ContentType $json
     return ($r.data | Where-Object { $_.name -eq $name } | Select-Object -First 1)
 }
-function New-Task([string]$name) {
+function New-Task {
+    [CmdletBinding(SupportsShouldProcess)]
+    param([string]$name)
     $body = @{ type = 'task'; name = $name; template = 'none' } | ConvertTo-Json
-    $r = Invoke-RestMethod -Method Post -Uri "$base/v2/spaces/$space/objects" -Headers $headers -Body $body -ContentType $json
+    if($PSCmdlet.ShouldProcess($name)){
+        $r = Invoke-RestMethod -Method Post -Uri "$base/v2/spaces/$space/objects" -Headers $headers -Body $body -ContentType $json
+    }
     return $r.id
 }
 
@@ -61,10 +66,10 @@ if (-not $binRoot) {
     $binRoot = @{ id = $id }
 }
 
-Write-Host 'Set these before running the live tests (or let this script print them to paste):'
-Write-Host "`$env:ANYHERD_BACKUP_ROOT = '$($backupRoot.id)'"
-Write-Host "`$env:ANYHERD_BIN_ROOT = '$($binRoot.id)'"
-Write-Host "`$env:ANYHERD_BIN_TARGET = '$($binTarget.id)'"
+Write-Output 'Set these before running the live tests (or let this script print them to paste):'
+Write-Information "`$env:ANYHERD_BACKUP_ROOT = '$($backupRoot.id)'"
+Write-Information "`$env:ANYHERD_BIN_ROOT = '$($binRoot.id)'"
+Write-Information "`$env:ANYHERD_BIN_TARGET = '$($binTarget.id)'"
 $env:ANYHERD_BACKUP_ROOT = [string]$backupRoot.id
 $env:ANYHERD_BIN_ROOT = [string]$binRoot.id
 $env:ANYHERD_BIN_TARGET = [string]$binTarget.id

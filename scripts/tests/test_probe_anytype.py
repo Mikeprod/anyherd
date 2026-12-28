@@ -6,6 +6,7 @@ No Anytype is needed. Each test starts a stub server on 127.0.0.1 with a fixed
 answer, and runs the probe against it.
 """
 
+import contextlib
 import io
 import json
 import os
@@ -36,11 +37,8 @@ class Stub(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        try:
+        with contextlib.suppress(BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             self.wfile.write(body)
-        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
-            # The probe gave up before the answer (a timeout test). Not a failure.
-            pass
 
     def log_message(self, *args):
         """Keeps the test output clean."""
@@ -51,9 +49,7 @@ def serve(responder):
     server.responder = responder
     server.seen_headers = []
     # shutdown() waits up to one poll interval; the default 0.5 s costs every test that starts a server.
-    thread = threading.Thread(
-        target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
-    )
+    thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
     thread.start()
     return server
 
@@ -148,9 +144,7 @@ class ProbeTests(unittest.TestCase):
             with open(key_path, "w", encoding="utf-8") as handle:
                 handle.write(f"{KEY}\n")
             url = self.start(lambda _: json_page([SOURCE, TARGET]))
-            status, _, err = self.run_probe(
-                ANYHERD_API_KEY="", ANYHERD_KEY_FILE=key_path, ANYHERD_URL=url
-            )
+            status, _, err = self.run_probe(ANYHERD_API_KEY="", ANYHERD_KEY_FILE=key_path, ANYHERD_URL=url)
             self.assertEqual(status, 0, err)
             self.assertEqual(self.servers[-1].seen_headers[0]["Authorization"], f"Bearer {KEY}")
 
@@ -248,7 +242,9 @@ class ProbeTests(unittest.TestCase):
         self.assertIn("ANYHERD_URL is not usable", err)
 
     def test_names_can_be_set_by_the_environment(self):
-        url = self.start(lambda _: json_page([{"id": "a", "name": "scratch term"}, {"id": "b", "name": "Target scratch"}]))
+        url = self.start(
+            lambda _: json_page([{"id": "a", "name": "scratch term"}, {"id": "b", "name": "Target scratch"}])
+        )
         status, out, err = self.run_probe(
             ANYHERD_URL=url,
             ANYHERD_TEST_SPACE_NAME="scratch term",

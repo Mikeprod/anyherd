@@ -175,9 +175,7 @@ def main():
     # 2. Coverage.
     plain = [t for t in tokens if "*" not in t and not t.endswith("/")]
     for path in files:
-        named = any(path_matches(t, path) for t in plain) or any(
-            covers(t, path) for t in first_cells
-        )
+        named = any(path_matches(t, path) for t in plain) or any(covers(t, path) for t in first_cells)
         if not named:
             problems.append(f"not in the map: {path}")
 

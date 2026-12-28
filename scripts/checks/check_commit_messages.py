@@ -22,9 +22,7 @@ import sys
 
 TYPES = ("build", "chore", "ci", "docs", "feat", "fix", "perf", "refactor", "test")
 GIT_OWN_SUBJECTS = ("Merge ", "fixup! ", "squash! ")
-HEADER = re.compile(
-    r"^(?P<type>[a-z]+)(\((?P<scope>[a-z0-9][a-z0-9_./-]*)\))?(?P<bang>!)?: (?P<desc>\S.*)$"
-)
+HEADER = re.compile(r"^(?P<type>[a-z]+)(\((?P<scope>[a-z0-9][a-z0-9_./-]*)\))?(?P<bang>!)?: (?P<desc>\S.*)$")
 
 
 def problems(subject):

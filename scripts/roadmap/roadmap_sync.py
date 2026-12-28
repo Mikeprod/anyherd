@@ -169,7 +169,7 @@ def forecast(roadmap):
 
 def wanted_values(item):
     """The field values and the dates of one item."""
-    dates = {name: item[key] for name, key in zip(DATE_FIELDS, ("start", "target")) if key in item}
+    dates = {name: item[key] for name, key in zip(DATE_FIELDS, ("start", "target"), strict=True) if key in item}
     return dict(field_values(item), **dates)
 
 
@@ -246,8 +246,14 @@ def merged_options(name, wanted, existing):
                 entry["name"] = old["name"]
         merged.append(entry)
     for old in by_name.values():
-        merged.append({"id": old["id"], "name": old["name"], "color": old.get("color") or "GRAY",
-                       "description": old.get("description") or ""})
+        merged.append(
+            {
+                "id": old["id"],
+                "name": old["name"],
+                "color": old.get("color") or "GRAY",
+                "description": old.get("description") or "",
+            }
+        )
     return merged
 
 
@@ -266,8 +272,11 @@ def missing_links(item, issue, found, blocking_issues=()):
     if "parent" in item and not issue["parent"] and (parent is None or parent["state"] == "OPEN"):
         missing["parent"] = item["parent"]
     linked = set(issue["blocked_by"])
-    blockers = [key for key in item.get("blocked_by", [])
-                if key not in found or (found[key]["state"] == "OPEN" and found[key]["number"] not in linked)]
+    blockers = [
+        key
+        for key in item.get("blocked_by", [])
+        if key not in found or (found[key]["state"] == "OPEN" and found[key]["number"] not in linked)
+    ]
     if blockers:
         missing["blocked_by"] = blockers
     numbers = [number for number in blocking_issues if number not in linked]
@@ -286,7 +295,7 @@ def make_plan(roadmap, state, project_title, only_release=None, relink=False, re
             actions.append({"do": "milestone", "release": release})
         else:
             if existing["title"] != milestone_title(release):
-                notes.append(f"milestone \"{existing['title']}\" is \"{milestone_title(release)}\" in the roadmap file")
+                notes.append(f'milestone "{existing["title"]}" is "{milestone_title(release)}" in the roadmap file')
             if existing["state"] == "closed":
                 closed_releases.add(release["version"])
 
@@ -298,7 +307,7 @@ def make_plan(roadmap, state, project_title, only_release=None, relink=False, re
         if name not in fields:
             actions.append({"do": "field", "name": name, "options": wanted})
         elif fields[name] is None:
-            raise SyncError(f"the project has a field \"{name}\" that is not a single-select field")
+            raise SyncError(f'the project has a field "{name}" that is not a single-select field')
         elif merged_options(name, wanted, fields[name]) is not None:
             actions.append({"do": "options", "name": name, "options": wanted})
 
@@ -315,18 +324,24 @@ def make_plan(roadmap, state, project_title, only_release=None, relink=False, re
         issue = found.get(item["key"])
         if issue is None:
             if item["release"] in closed_releases:
-                notes.append(f"\"{item['title']}\" is not created: milestone {item['release']} is closed")
+                notes.append(f'"{item["title"]}" is not created: milestone {item["release"]} is closed')
                 continue
-            available = {key for key in needs(item)
-                         if key in planned or (key in found and found[key]["state"] == "OPEN")}
+            available = {
+                key for key in needs(item) if key in planned or (key in found and found[key]["state"] == "OPEN")
+            }
             for key in needs(item):
                 if key not in available and key not in found:
-                    notes.append(f"\"{item['title']}\" is created without its link to {key}, which does not exist yet")
+                    notes.append(f'"{item["title"]}" is created without its link to {key}, which does not exist yet')
             planned.add(item["key"])
-            actions.append({"do": "issue", "item": item,
-                            "parent": item.get("parent") if item.get("parent") in available else None,
-                            "blocked_by": [key for key in item.get("blocked_by", []) if key in available],
-                            "blocked_by_issues": open_blocking_issues(item, state["issues"])})
+            actions.append(
+                {
+                    "do": "issue",
+                    "item": item,
+                    "parent": item.get("parent") if item.get("parent") in available else None,
+                    "blocked_by": [key for key in item.get("blocked_by", []) if key in available],
+                    "blocked_by_issues": open_blocking_issues(item, state["issues"]),
+                }
+            )
             actions.append({"do": "values", "item": item, "values": wanted_values(item)})
             continue
         if issue["state"] != "OPEN":
@@ -335,11 +350,13 @@ def make_plan(roadmap, state, project_title, only_release=None, relink=False, re
         if missing and relink:
             actions.append({"do": "relink", "item": item, "missing": missing})
         elif missing:
-            notes.append(f"#{issue['number']} \"{issue['title']}\" has no {link_text(missing)} (--relink adds it)")
+            notes.append(f'#{issue["number"]} "{issue["title"]}" has no {link_text(missing)} (--relink adds it)')
         current = (project or {"items": {}})["items"].get(issue["number"])
-        values = {name: value for name, value in wanted_values(item).items()
-                  if name not in (current or {})
-                  or (reschedule and name in DATE_FIELDS and current[name] != value)}
+        values = {
+            name: value
+            for name, value in wanted_values(item).items()
+            if name not in (current or {}) or (reschedule and name in DATE_FIELDS and current[name] != value)
+        }
         if current is None or values:
             actions.append({"do": "values", "item": item, "values": values})
     return actions, notes
@@ -356,9 +373,9 @@ def link_text(missing):
     if "parent" in missing:
         parts.append(f"parent {missing['parent']}")
     if "blocked_by" in missing:
-        parts.append("\"blocked by\" " + ", ".join(missing["blocked_by"]))
+        parts.append('"blocked by" ' + ", ".join(missing["blocked_by"]))
     if "blocked_by_issues" in missing:
-        parts.append("\"blocked by\" " + issue_list(missing["blocked_by_issues"]))
+        parts.append('"blocked by" ' + issue_list(missing["blocked_by_issues"]))
     return "; ".join(parts)
 
 
@@ -485,9 +502,9 @@ def find_project(repo, title, number):
         return match
     matches = [p for p in owned if p["title"].strip().lower() == title.lower()]
     if len(matches) > 1:
-        raise SyncError(f"several projects are named \"{title}\". Choose one with --project NUMBER")
+        raise SyncError(f'several projects are named "{title}". Choose one with --project NUMBER')
     if not matches and linked:
-        names = ", ".join(f"{p['number']} \"{p['title']}\"" for p in linked)
+        names = ", ".join(f'{p["number"]} "{p["title"]}"' for p in linked)
         raise SyncError(f"the repo is already linked to: {names}. Choose one with --project NUMBER")
     return matches[0] if matches else None
 
@@ -539,19 +556,40 @@ class Applier:
         self.milestones.append(json.loads(created))
 
     def do_project(self, action):
-        created = json.loads(gh_write("project", "create", "--owner", self.owner, "--title", action["title"], "--format", "json"))
+        created = json.loads(
+            gh_write("project", "create", "--owner", self.owner, "--title", action["title"], "--format", "json")
+        )
         gh_write("project", "link", str(created["number"]), "--owner", self.owner, "--repo", self.repo)
         self.project = read_project(created, self.repo)
 
     def do_field(self, action):
-        gh_write("project", "field-create", str(self.project["number"]), "--owner", self.owner,
-                 "--name", action["name"], "--data-type", "SINGLE_SELECT",
-                 "--single-select-options", ",".join(action["options"]))
+        gh_write(
+            "project",
+            "field-create",
+            str(self.project["number"]),
+            "--owner",
+            self.owner,
+            "--name",
+            action["name"],
+            "--data-type",
+            "SINGLE_SELECT",
+            "--single-select-options",
+            ",".join(action["options"]),
+        )
         self.project = read_project(self.project, self.repo)
 
     def do_date_field(self, action):
-        gh_write("project", "field-create", str(self.project["number"]), "--owner", self.owner,
-                 "--name", action["name"], "--data-type", "DATE")
+        gh_write(
+            "project",
+            "field-create",
+            str(self.project["number"]),
+            "--owner",
+            self.owner,
+            "--name",
+            action["name"],
+            "--data-type",
+            "DATE",
+        )
         self.project = read_project(self.project, self.repo)
 
     def do_options(self, action):
@@ -607,8 +645,10 @@ class Applier:
             types.append("Date" if kind == "date" else "String")
             variables[f"f{index}"] = self.project["field_ids"][name]
             variables[f"o{index}"] = field_value
-            parts.append(f"v{index}: updateProjectV2ItemFieldValue(input: {{projectId: $project, itemId: $item, "
-                         f"fieldId: $f{index}, value: {{{kind}: $o{index}}}}}) {{ clientMutationId }}")
+            parts.append(
+                f"v{index}: updateProjectV2ItemFieldValue(input: {{projectId: $project, itemId: $item, "
+                f"fieldId: $f{index}, value: {{{kind}: $o{index}}}}}) {{ clientMutationId }}"
+            )
         if parts:
             extra = "".join(f", $f{i}: ID!, $o{i}: {kind}!" for i, kind in enumerate(types))
             graphql(f"mutation($project: ID!, $item: ID!{extra}) {{ {' '.join(parts)} }}", run=gh_write, **variables)
@@ -617,8 +657,17 @@ class Applier:
         """The project item of an issue. GitHub may have added the issue already, for example through
         a project workflow, so an "already exists" answer is looked up in the project instead."""
         try:
-            added = gh_write("project", "item-add", str(self.project["number"]), "--owner", self.owner,
-                             "--url", issue["url"], "--format", "json")
+            added = gh_write(
+                "project",
+                "item-add",
+                str(self.project["number"]),
+                "--owner",
+                self.owner,
+                "--url",
+                issue["url"],
+                "--format",
+                "json",
+            )
             return json.loads(added)["id"]
         except SyncError as error:
             if "already exists" not in str(error):
@@ -626,8 +675,10 @@ class Applier:
         self.project = read_project(self.project, self.repo)
         item_id = self.project["item_ids"].get(issue["number"])
         if item_id is None:
-            raise SyncError(f"#{issue['number']} is already in the project but could not be read there. "
-                            "Run the apply again in a moment.")
+            raise SyncError(
+                f"#{issue['number']} is already in the project but could not be read there. "
+                "Run the apply again in a moment."
+            )
         return item_id
 
     def numbers(self, keys, issue_numbers=()):
@@ -640,13 +691,19 @@ class Applier:
 
 
 def parse_args(argv):
-    parser = argparse.ArgumentParser(description="Create the roadmap on GitHub. Prints the plan only, unless --apply is given.")
+    parser = argparse.ArgumentParser(
+        description="Create the roadmap on GitHub. Prints the plan only, unless --apply is given."
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="print the plan and write nothing (the default)")
     mode.add_argument("--apply", action="store_true", help="carry out the plan on GitHub")
     parser.add_argument("--release", metavar="VERSION", help="limit the issues to one release, for example 0.3")
-    parser.add_argument("--relink", action="store_true", help="add missing milestones and links to existing open issues")
-    parser.add_argument("--reschedule", action="store_true", help="work the dates out again, for the items file and open issues")
+    parser.add_argument(
+        "--relink", action="store_true", help="add missing milestones and links to existing open issues"
+    )
+    parser.add_argument(
+        "--reschedule", action="store_true", help="work the dates out again, for the items file and open issues"
+    )
     parser.add_argument("--project", type=int, metavar="NUMBER", help="use this existing project")
     parser.add_argument("--project-title", default=PROJECT_TITLE, help="title of the project (default: %(default)s)")
     parser.add_argument("--repo", default=REPO, help="repository (default: %(default)s)")
@@ -668,12 +725,21 @@ def read_state(args):
 
 
 def print_plan(actions, notes, state, project_read):
-    print(f"On GitHub now: {len(state['milestones'])} milestones, {len(state['issues'])} issues, "
-          + (f"project \"{state['project']['title']}\"" if state["project"]
-             else "no matching project" if project_read else "projects NOT READ"))
+    print(
+        f"On GitHub now: {len(state['milestones'])} milestones, {len(state['issues'])} issues, "
+        + (
+            f'project "{state["project"]["title"]}"'
+            if state["project"]
+            else "no matching project"
+            if project_read
+            else "projects NOT READ"
+        )
+    )
     if not project_read:
-        print("The gh login cannot read projects, so the project lines below assume that none exists.\n"
-              "To check for real: gh auth refresh -s project")
+        print(
+            "The gh login cannot read projects, so the project lines below assume that none exists.\n"
+            "To check for real: gh auth refresh -s project"
+        )
     print()
     for action in actions:
         print("  " + describe(action))
@@ -684,8 +750,16 @@ def print_plan(actions, notes, state, project_read):
     counts = {}
     for action in actions:
         counts[action["do"]] = counts.get(action["do"], 0) + 1
-    names = {"milestone": "milestones", "project": "project", "field": "fields", "date_field": "date fields", "options": "option lists",
-             "issue": "issues", "relink": "issues to link", "values": "issues with project values"}
+    names = {
+        "milestone": "milestones",
+        "project": "project",
+        "field": "fields",
+        "date_field": "date fields",
+        "options": "option lists",
+        "issue": "issues",
+        "relink": "issues to link",
+        "values": "issues with project values",
+    }
     total = ", ".join(f"{count} {names[kind]}" for kind, count in counts.items())
     print(f"\nPlan: {total or 'nothing to do'}.")
 

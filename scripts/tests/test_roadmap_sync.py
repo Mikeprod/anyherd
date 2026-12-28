@@ -44,10 +44,24 @@ class FakeGitHub:
         if "projectsV2" in payload["query"]:
             nodes = [self.project] if self.project else []
             return {"repository": {"projectsV2": {"nodes": nodes}, "owner": {"projectsV2": {"nodes": nodes}}}}
-        fields = [{"id": "F_" + n, "name": n, **({"options": o} if o is not None else {})} for n, o in self.project["f"].items()]
-        items = [{"id": f"I{number}", "content": {"number": number, "repository": {"nameWithOwner": sync.REPO}},
-                  "fieldValues": {"nodes": [{}] + [{"date" if n in sync.DATE_FIELDS else "name": v, "field": {"name": n}} for n, v in values.items()]}}
-                 for number, values in self.project["i"].items()]
+        fields = [
+            {"id": "F_" + n, "name": n, **({"options": o} if o is not None else {})}
+            for n, o in self.project["f"].items()
+        ]
+        items = [
+            {
+                "id": f"I{number}",
+                "content": {"number": number, "repository": {"nameWithOwner": sync.REPO}},
+                "fieldValues": {
+                    "nodes": [{}]
+                    + [
+                        {"date" if n in sync.DATE_FIELDS else "name": v, "field": {"name": n}}
+                        for n, v in values.items()
+                    ]
+                },
+            }
+            for number, values in self.project["i"].items()
+        ]
         return {"node": {"fields": {"nodes": fields}, "items": {"pageInfo": {"hasNextPage": False}, "nodes": items}}}
 
     def write(self, args, stdin):
@@ -60,8 +74,15 @@ class FakeGitHub:
             return json.dumps(self.milestones[-1])
         if args[:2] == ("project", "create"):
             options = [{"id": "s" + n, "name": n} for n in sync.GITHUB_DEFAULT_STATUS]
-            self.project = {"id": "P", "number": 1, "title": flags["--title"], "closed": False, "url": "",
-                            "f": {"Title": None, "Status": options}, "i": {}}
+            self.project = {
+                "id": "P",
+                "number": 1,
+                "title": flags["--title"],
+                "closed": False,
+                "url": "",
+                "f": {"Title": None, "Status": options},
+                "i": {},
+            }
             return json.dumps({"id": "P", "number": 1, "title": flags["--title"]})
         if args[:2] == ("project", "field-create") and flags["--data-type"] == "DATE":
             self.project["f"][flags["--name"]] = None
@@ -71,8 +92,9 @@ class FakeGitHub:
         if args[:2] == ("project", "item-add"):
             number = int(flags["--url"].rsplit("/", 1)[1])
             if number in self.project["i"]:
-                raise sync.SyncError("gh project item-add failed: GraphQL: Content already exists in this project "
-                                     "(addProjectV2ItemById)")
+                raise sync.SyncError(
+                    "gh project item-add failed: GraphQL: Content already exists in this project (addProjectV2ItemById)"
+                )
             self.project["i"].setdefault(number, {})
             return json.dumps({"id": f"I{number}"})
         if args[:2] == ("issue", "create"):
@@ -91,12 +113,20 @@ class FakeGitHub:
         titles = [m["title"] for m in self.milestones]
         assert flags.get("--milestone") in titles + [None]
         blocked = [{"number": int(n)} for n in flags.get("--blocked-by", "").split(",") if n]
-        self.issues.append({"number": number, "title": flags["--title"], "state": "OPEN", "body": body,
-                            "milestone": {"title": flags["--milestone"]} if "--milestone" in flags else None,
-                            "parent": {"number": int(flags["--parent"])} if "--parent" in flags else None,
-                            "blockedBy": {"nodes": blocked}, "url": f"https://github.com/x/y/issues/{number}",
-                            "labels": [n for n in flags.get("--label", "").split(",") if n],
-                            "type": flags.get("--type")})
+        self.issues.append(
+            {
+                "number": number,
+                "title": flags["--title"],
+                "state": "OPEN",
+                "body": body,
+                "milestone": {"title": flags["--milestone"]} if "--milestone" in flags else None,
+                "parent": {"number": int(flags["--parent"])} if "--parent" in flags else None,
+                "blockedBy": {"nodes": blocked},
+                "url": f"https://github.com/x/y/issues/{number}",
+                "labels": [n for n in flags.get("--label", "").split(",") if n],
+                "type": flags.get("--type"),
+            }
+        )
         if self.auto_add and self.project:
             self.project["i"].setdefault(number, {})
         return self.issues[-1]["url"] + "\n"
@@ -118,9 +148,13 @@ class FakeGitHub:
 def run(github, *argv):
     out = io.StringIO()
     out.reconfigure = lambda **_: None
-    with mock.patch.object(sync, "gh", github.gh), mock.patch.object(sync.time, "sleep"), \
-            mock.patch.object(sync.graphql, "__defaults__", (github.gh,)), \
-            contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+    with (
+        mock.patch.object(sync, "gh", github.gh),
+        mock.patch.object(sync.time, "sleep"),
+        mock.patch.object(sync.graphql, "__defaults__", (github.gh,)),
+        contextlib.redirect_stdout(out),
+        contextlib.redirect_stderr(out),
+    ):
         code = sync.main(list(argv))
     return code, out.getvalue()
 
@@ -138,9 +172,11 @@ class RoadmapSync(unittest.TestCase):
     def test_the_forecast_does_one_item_at_a_time_after_its_blockers(self):
         order = sync.work_order(ROADMAP)
         dates = sync.forecast(ROADMAP)
-        self.assertEqual({item["key"] for item in order}, {i["key"] for i in ROADMAP["items"] if i["release"] and "size" in i})
+        self.assertEqual(
+            {item["key"] for item in order}, {i["key"] for i in ROADMAP["items"] if i["release"] and "size" in i}
+        )
         spans = [dates[item["key"]] for item in order]
-        self.assertTrue(all(before[1] < after[0] for before, after in zip(spans, spans[1:])))
+        self.assertTrue(all(before[1] < after[0] for before, after in zip(spans, spans[1:], strict=False)))
         releases = [release["version"] for release in ROADMAP["releases"]]
         places = [releases.index(item["release"]) for item in order]
         self.assertEqual(places, sorted(places))

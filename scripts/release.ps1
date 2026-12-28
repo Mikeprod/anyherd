@@ -17,7 +17,7 @@ $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
 
 function Invoke-Step([string]$Label, [scriptblock]$Command) {
-    Write-Host "==> $Label"
+    Write-Output "==> $Label"
     & $Command
     if ($LASTEXITCODE -ne 0) { throw "$Label failed (exit $LASTEXITCODE)" }
 }
@@ -68,8 +68,8 @@ Invoke-Step 'Release notes' { python -I scripts/release/changelog_notes.py $Vers
 Invoke-Step 'Commit' { git add Cargo.toml Cargo.lock CHANGELOG.md; git commit -m "chore(release): $tag" }
 Invoke-Step 'Tag' { git tag -a $tag -m "anyherd $tag" }
 
-Write-Host ''
-Write-Host "Created commit and tag $tag locally. Nothing has been pushed."
-Write-Host 'To publish the release, run:'
-Write-Host "  git push origin main"
-Write-Host "  git push origin $tag"
+Write-Output ''
+Write-Output "Created commit and tag $tag locally. Nothing has been pushed."
+Write-Output 'To publish the release, run:'
+Write-Output "  git push origin main"
+Write-Output "  git push origin $tag"
