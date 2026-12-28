@@ -72,6 +72,52 @@ jobs:
           rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
           -color=false
 
+  script-lint:
+    name: script format and lint (report only)
+    # Reports the format and lint problems in the Python, shell and PowerShell scripts in the job
+    # summary. It never fails a pull request or a release: the job is not a required check, and
+    # its findings are for the author to read. See the decision record on the script linters.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Python (ruff)
+        run: |
+          {
+            echo '### Python: ruff check'
+            echo '```'
+            uvx ruff@0.17.8 check . 2>&1 || true
+            echo '```'
+            echo '### Python: ruff format --check'
+            echo '```'
+            uvx ruff@0.17.8 format --check . 2>&1 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Shell (shellcheck and shfmt)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shfmt
+          {
+            echo '### Shell: shellcheck'
+            echo '```'
+            git ls-files '*.sh' | xargs shellcheck 2>&1 || true
+            echo '```'
+            echo '### Shell: shfmt -d'
+            echo '```'
+            git ls-files '*.sh' | xargs shfmt -d 2>&1 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: PowerShell (PSScriptAnalyzer)
+        shell: bash
+        run: |
+          {
+            echo '### PowerShell: PSScriptAnalyzer'
+            echo '```'
+            pwsh -NoProfile -Command "Invoke-ScriptAnalyzer -Path scripts -Recurse -Settings PSScriptAnalyzerSettings.psd1 | Format-Table -AutoSize -Wrap RuleName,Severity,ScriptName,Line,Message | Out-String -Width 300" 2>&1 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   checks:
     name: format and lint
     needs: changes
