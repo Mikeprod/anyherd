@@ -30,10 +30,18 @@ def load_spaces():
 
 BASE = os.environ.get("ANYHERD_URL", "http://127.0.0.1:31009").rstrip("/")
 SPACES = load_spaces()
-KEY = (
-    os.environ.get("ANYHERD_API_KEY")
-    or open(os.path.expanduser("~/.config/anyherd/key"), encoding="utf-8").read().strip()
-)
+
+
+def _api_key():
+    """The key from ANYHERD_API_KEY, or else from the key file. The file is read only when needed."""
+    env_key = os.environ.get("ANYHERD_API_KEY")
+    if env_key:
+        return env_key
+    with open(os.path.expanduser("~/.config/anyherd/key"), encoding="utf-8") as handle:
+        return handle.read().strip()
+
+
+KEY = _api_key()
 HEADERS = {"Authorization": "Bearer " + KEY, "Anytype-Version": "2025-11-08"}
 
 # Names the live tests create. Anything else is reported and left alone.

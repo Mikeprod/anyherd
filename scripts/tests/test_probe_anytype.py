@@ -6,6 +6,7 @@ No Anytype is needed. Each test starts a stub server on 127.0.0.1 with a fixed
 answer, and runs the probe against it.
 """
 
+import contextlib
 import io
 import json
 import os
@@ -36,11 +37,8 @@ class Stub(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        try:
+        with contextlib.suppress(BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             self.wfile.write(body)
-        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
-            # The probe gave up before the answer (a timeout test). Not a failure.
-            pass
 
     def log_message(self, *args):
         """Keeps the test output clean."""

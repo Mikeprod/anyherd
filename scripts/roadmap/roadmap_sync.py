@@ -169,7 +169,7 @@ def forecast(roadmap):
 
 def wanted_values(item):
     """The field values and the dates of one item."""
-    dates = {name: item[key] for name, key in zip(DATE_FIELDS, ("start", "target")) if key in item}
+    dates = {name: item[key] for name, key in zip(DATE_FIELDS, ("start", "target"), strict=True) if key in item}
     return dict(field_values(item), **dates)
 
 

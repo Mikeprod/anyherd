@@ -176,7 +176,7 @@ class RoadmapSync(unittest.TestCase):
             {item["key"] for item in order}, {i["key"] for i in ROADMAP["items"] if i["release"] and "size" in i}
         )
         spans = [dates[item["key"]] for item in order]
-        self.assertTrue(all(before[1] < after[0] for before, after in zip(spans, spans[1:])))
+        self.assertTrue(all(before[1] < after[0] for before, after in zip(spans, spans[1:], strict=False)))
         releases = [release["version"] for release in ROADMAP["releases"]]
         places = [releases.index(item["release"]) for item in order]
         self.assertEqual(places, sorted(places))
