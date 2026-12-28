@@ -11,7 +11,7 @@ This page lists what a developer needs on their machine, how to set it up on Win
 | `cargo-insta` | 1.x | `cargo insta review` after an intentional UI change | `cargo binstall -y cargo-insta` (or `cargo install cargo-insta --locked`) |
 | `cargo-llvm-cov` | 0.9 (0.9.4 was used) | line coverage (`scripts/coverage.*`) | `cargo binstall -y cargo-llvm-cov` (or `cargo install cargo-llvm-cov --locked`) |
 | `cargo-deny` | 0.22 | the licence and advisory check in `docs/RELEASE.md` | `cargo binstall -y cargo-deny` (or `cargo install cargo-deny --locked`) |
-| Python | 3.8 or newer | the drift, decision-record and link checks in `scripts/checks/check_*.py` | Windows: [python.org](https://www.python.org/downloads/) or `winget install Python.Python.3.12`. Linux and macOS: the system `python3`, or your package manager. |
+| Python | 3.11 or newer | the drift, decision-record and link checks in `scripts/checks/check_*.py` | Windows: [python.org](https://www.python.org/downloads/) or `winget install Python.Python.3.13`. Linux and macOS: the system `python3`, or your package manager. |
 | PowerShell | 5.1 (built into Windows 10 and 11) | the `.ps1` scripts on Windows | Already installed. |
 | bash, curl | any recent | the `.sh` scripts on Linux and macOS | Already installed on most systems. |
 | Git | any recent | the repo, branches, commits | [git-scm.com](https://git-scm.com) |
@@ -47,7 +47,7 @@ The cargo tools below are installed with [cargo-binstall](https://github.com/car
 ## Setup on Linux and macOS
 
 1. Install rustup (`curl https://sh.rustup.rs -sSf | sh`) and restart the shell, or source `~/.cargo/env`.
-2. Make sure `python3` (3.8 or newer), `curl` and `bash` are available. On macOS, `python3` may come from the Xcode command line tools.
+2. Make sure `python3` (3.11 or newer), `curl` and `bash` are available. On macOS, `python3` may come from the Xcode command line tools.
 3. Install the two cargo tools:
 
    ```sh
@@ -61,14 +61,14 @@ The cargo tools below are installed with [cargo-binstall](https://github.com/car
    scripts/check.sh
    ```
 
-`PYTHON` overrides the Python used by `check.sh`, `coverage.sh` and the live scripts, for example `PYTHON=python3.12 scripts/check.sh`.
+`PYTHON` overrides the Python used by `check.sh`, `coverage.sh` and the live scripts, for example `PYTHON=python3.13 scripts/check.sh`.
 
 ## Dev container
 
 `.devcontainer/` holds a container with every tool above except the Anytype app. It works with VS Code and the Dev Containers extension, or with the `devcontainer` CLI.
 
 1. Open the repo and choose **Reopen in Container**.
-2. The first start builds the image, adds Python 3.11, and runs `.devcontainer/post-create.sh`. That script installs `cargo-insta` and `cargo-llvm-cov`, which takes several minutes, then builds the workspace.
+2. The first start builds the image, adds Python 3.13, and runs `.devcontainer/post-create.sh`. That script installs `cargo-insta` and `cargo-llvm-cov`, which takes several minutes, then builds the workspace.
 3. Run the checks inside the container:
 
    ```sh

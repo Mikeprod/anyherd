@@ -12,7 +12,7 @@ Anytype is touched, and the tests delete the objects they make.
 - The Anytype desktop app, running and signed in.
 - A pairing key for Anyherd, written to `~/.config/anyherd/key` (the file the app
   writes when you pair). To pair again, run `anyherd auth`.
-- Rust, Python 3.8 or newer, and a shell (see `docs/DEVELOPMENT.md`).
+- Rust, Python 3.11 or newer, and a shell (see `docs/DEVELOPMENT.md`).
 
 ## Create the two scratch spaces
 
