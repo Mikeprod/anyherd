@@ -83,7 +83,7 @@ step() {
 check_names() {
     local name
     for name in "$@"; do
-        if ! printf '%s\n' "$known" | grep -Fxq -- "$name"; then
+        if ! grep -Fxq -- "$name" <<< "$known"; then
             echo "unknown step: $name (see --list)" >&2
             exit 2
         fi
