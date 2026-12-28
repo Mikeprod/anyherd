@@ -11,7 +11,7 @@ cargo install cargo-llvm-cov --locked
 
 # Linters and formatters for the Python, shell and PowerShell scripts.
 python3 -m pip install --user uv
-"$HOME/.local/bin/uv" tool install ruff
+"$HOME/.local/bin/uv" tool install ruff==0.17.8
 sudo apt-get update
 sudo apt-get install -y shellcheck shfmt
 pwsh -NoProfile -Command "Install-Module PSScriptAnalyzer -Scope CurrentUser -Force"
