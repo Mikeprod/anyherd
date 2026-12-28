@@ -1,7 +1,7 @@
 name: Audit
 
 # Weekly check of the dependency graph against the RustSec advisory database, the ban list and the
-# registry sources, as configured in deny.toml. The licences check runs on every pull request in ci.yml.
+# registry sources, as configured in deny.toml. The licences and advisories checks run on every pull request in ci.yml.
 
 on:
   schedule:
