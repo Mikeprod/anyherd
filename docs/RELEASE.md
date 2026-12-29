@@ -47,7 +47,7 @@ The workspace publishes six crates to crates.io, in this order: `anyherd-core`, 
 
 Each crate has its own `README.md`, which Cargo picks up by its name and crates.io shows on the crate's page. crates.io keeps the readme of each published version, so a change shows only after the next release. Use full `https://` links in these files. They are not covered by the default link check.
 
-The **publish crates to crates.io** job runs only for tags without a hyphen and waits for approval in the `crates-io` environment. It authenticates with the `CARGO_REGISTRY_TOKEN` secret. A published version cannot be removed from crates.io, only yanked, so the approval is the last check before it goes out.
+The **publish crates to crates.io** job runs only for tags without a hyphen and waits for approval in the `crates-io` environment. It authenticates with trusted publishing (ADR-0049): the job exchanges its workflow identity for a short-lived crates.io token, so no secret is stored. A published version cannot be removed from crates.io, only yanked, so the approval is the last check before it goes out.
 
 ## Cutting a release
 
