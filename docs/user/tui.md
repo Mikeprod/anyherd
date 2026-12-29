@@ -73,7 +73,7 @@ The Bin holds archived objects. Each space has its own Bin.
 
 - A **red `error:`** line is a failure. It stays until you press a key.
 - The **move log** and **backup** rows under it also clear on the next key press. A mouse click on their paths does not clear them.
-- A **yellow `warning:`** line is a hint, for example "Did you mean ctrl+q to quit?" when you press `q`.
+- A **yellow `warning:`** line is a hint, for example "Did you mean ctrl+q to quit?" when you press `q`. At start it can also show a warning about the configuration file. See [Troubleshooting](troubleshooting.md#configuration).
 - An object with no name shows the first line of its text, cut at 40 characters. If it has no text, it shows `(untitled)`.
 
 ## Quitting

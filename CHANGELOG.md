@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to anyherd are recorded here. It was called anyterm before version 0.2.0, and the older entries keep that name. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+All notable changes to Anyherd are recorded here. It was called Anyterm before version 0.2.0, and the older entries keep that name. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
 Add entries under `## [Unreleased]` as changes merge. `scripts/release.ps1` moves that section under the new version when you cut a release, and the release workflow publishes that section as the release notes.
 
@@ -10,9 +10,12 @@ Add entries under `## [Unreleased]` as changes merge. `scripts/release.ps1` move
 
 - `-p` is the short form of `--profile`: `anyherd -p test list`. See [Command line](docs/user/cli.md).
 - `PgUp` and `PgDn` move through the object list a page at a time. They used to work in the preview only. See [Keys](docs/user/keys.md).
+- The configuration file has a `[settings]` table with a `version` number. A file without it still loads. A file from a newer release that this one cannot read stops Anyherd with a message, and is not changed. See [Configuration](docs/user/config.md#the-settings-table).
 
 ### Changed
 
+- A missing `kind` or `api_version` in the configuration no longer stops Anyherd. It uses a default and shows a warning with the line to add. A missing `url` or `prod` still stops it. See [Configuration](docs/user/config.md#one-instance-the-backend-table).
+- `default_profile` is now in the `[settings]` table. At the top of the file it still works, with a warning, and `anyherd profile default` writes the new place. Anyherd 0.2 does not read `[settings]`: if you go back to it, move `default_profile` to the top of the file again.
 - Contributors: pull requests are checked more strictly. A dependency with a known vulnerability now fails the check, and so stops a release. The GitHub Actions in the workflows are pinned to exact versions, and the workflow files are linted. The Python, shell and PowerShell scripts get a format and lint report in CI, which does not block a pull request. See [Development](docs/DEVELOPMENT.md) and [Releasing](docs/RELEASE.md).
 
 ## [0.2.1] - 2026-12-24

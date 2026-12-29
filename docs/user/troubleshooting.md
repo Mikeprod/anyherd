@@ -42,6 +42,24 @@ The file is not valid TOML. A common cause is a missing quote around a value. Ch
 **"config file ... does not exist"**
 You passed `--config` with a path that is not there. Check the path.
 
+**"[backend] has no api_version, so Anyherd uses the default ..."** (or `kind`)
+This is a warning, and Anyherd runs. Add the line the message shows to the file it names, and the warning stops. See [Configuration](config.md#one-instance-the-backend-table).
+
+**"default_profile at the top of the file is now default_profile in [settings]"**
+This is a warning, and your default profile still works. Delete the old line, and make sure `[settings]` has the line the message shows, once. Or run `anyherd profile default <name>`, which does both.
+
+**"the file has both default_profile at the top of the file ... and default_profile in [settings] ..., with different values"**
+Anyherd does not choose between them. Delete the line at the top of the file.
+
+**"[backend] has no url. Add it to the config file."** (or `prod`)
+These two values have no default, because a wrong guess could reach the wrong Anytype instance. Add the value to the table the message names. See [Configuration](config.md#one-instance-the-backend-table).
+
+**"This settings file has version 2, but Anyherd ... supports version 1"**
+A newer Anyherd release wrote the file. Use that release or a newer one. The file was not changed.
+
+**"[settings] has version = ..., which is not a whole number from 1"**
+Set `version = 1` under `[settings]`.
+
 **"backend.kind = ... is not supported"**
 Only `kind = "http"` is accepted.
 

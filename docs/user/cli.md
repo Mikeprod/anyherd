@@ -2,7 +2,7 @@
 
 `anyherd` with no command opens the terminal app. The commands below are for scripts and for quick checks.
 
-Every command reads the same key and configuration as the app. See [Install and pair](install-and-pair.md) and [Configuration](config.md).
+Every command reads the same key and configuration as the app. See [Install and pair](install-and-pair.md) and [Configuration](config.md). A warning about the configuration is printed to stderr, starting with `warning:`.
 
 ```
 anyherd [--config <FILE>] [-p, --profile <NAME>] [command]
@@ -71,7 +71,7 @@ anyherd profile add test --url http://127.0.0.1:31012
 anyherd profile default <NAME>
 ```
 
-Makes the profile the one used without `--profile`. It sets `default_profile` in the configuration. `default` means `[backend]`. A name that is not a profile is refused.
+Makes the profile the one used without `--profile`. It sets `default_profile` under `[settings]` in the configuration, and removes an old `default_profile` line at the top of the file. `default` means `[backend]`. A name that is not a profile is refused.
 
 ## `anyherd profile prod`
 
