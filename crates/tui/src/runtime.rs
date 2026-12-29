@@ -51,6 +51,7 @@ pub enum TuiError {
 /// Runs the app on the profile at `active`, which must have a backend. A move's
 /// originals are archived into the source Bin only after their copies verify, and
 /// only when the user chooses a move on the copy screen (DESIGN.md section 7, step 9).
+/// `warnings` are shown in the status bar until a key is pressed (ADR-0024).
 ///
 /// # Errors
 ///
@@ -59,6 +60,7 @@ pub enum TuiError {
 pub async fn run<B: Backend + 'static>(
     profiles: Vec<ProfileBackend<B>>,
     active: usize,
+    warnings: Vec<String>,
 ) -> Result<(), TuiError> {
     let usable = profiles
         .get(active)
@@ -76,6 +78,7 @@ pub async fn run<B: Backend + 'static>(
         })
         .collect();
     state.active_profile = active;
+    state.warning = startup_warning(&warnings);
     let list = profiles
         .into_iter()
         .map(|profile| profile.backend.map(Arc::new))
@@ -93,4 +96,25 @@ pub async fn run<B: Backend + 'static>(
     let _ = crossterm::execute!(std::io::stdout(), DisableMouseCapture);
     ratatui::restore();
     result
+}
+
+/// The warnings as one text for the status bar, or `None` when there are none.
+fn startup_warning(warnings: &[String]) -> Option<String> {
+    (!warnings.is_empty()).then(|| warnings.join(" "))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn no_warnings_show_nothing() {
+        assert_eq!(startup_warning(&[]), None);
+    }
+
+    #[test]
+    fn two_warnings_are_both_in_the_text() {
+        let text = startup_warning(&["first one.".to_owned(), "second one.".to_owned()]);
+        assert_eq!(text.as_deref(), Some("first one. second one."));
+    }
 }

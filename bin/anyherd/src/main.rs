@@ -128,8 +128,11 @@ async fn main() -> Result<()> {
         }
     }
     let (config, warnings) = load_config(path.as_deref())?;
-    for warning in &warnings {
-        eprintln!("warning: {warning}");
+    // The app shows them itself: its screen would cover a line printed here.
+    if cli.command.is_some() {
+        for warning in &warnings {
+            eprintln!("warning: {warning}");
+        }
     }
     match cli.command {
         // The profile commands do not need a selected profile, so an unknown
@@ -137,7 +140,7 @@ async fn main() -> Result<()> {
         Some(Command::Profile { action }) => {
             profile_command(path.as_deref(), &config, action).await
         }
-        command => run(command, &config, cli.profile.as_deref()).await,
+        command => run(command, &config, cli.profile.as_deref(), warnings).await,
     }
 }
 
@@ -179,7 +182,13 @@ fn config_file(path: Option<&Path>) -> Result<&Path> {
     path.context("cannot find a home folder for config.toml. Pass --config <FILE>")
 }
 
-async fn run(command: Option<Command>, config: &Config, profile: Option<&str>) -> Result<()> {
+/// `warnings` are for the app. A command has printed them already.
+async fn run(
+    command: Option<Command>,
+    config: &Config,
+    profile: Option<&str>,
+    warnings: Vec<String>,
+) -> Result<()> {
     let selected = config::select(config, profile)?;
     match command {
         Some(Command::Profile { .. }) => Ok(()),
@@ -228,13 +237,13 @@ async fn run(command: Option<Command>, config: &Config, profile: Option<&str>) -
             }
             Ok(())
         }
-        None => run_app(config, &selected).await,
+        None => run_app(config, &selected, warnings).await,
     }
 }
 
 /// Opens every profile and runs the TUI on the selected one. The command line opens the
 /// profiles; the TUI gets its own type for them.
-async fn run_app(config: &Config, selected: &Selected) -> Result<()> {
+async fn run_app(config: &Config, selected: &Selected, warnings: Vec<String>) -> Result<()> {
     let opened = profiles::open_all(config, selected).await?;
     let active = opened
         .iter()
@@ -248,7 +257,7 @@ async fn run_app(config: &Config, selected: &Selected) -> Result<()> {
             backend: profile.backend,
         })
         .collect();
-    anyherd_tui::run(profiles, active).await?;
+    anyherd_tui::run(profiles, active, warnings).await?;
     Ok(())
 }
 
