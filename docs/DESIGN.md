@@ -140,7 +140,8 @@ The move flow, its steps and the move log are in [crates/move/DESIGN.md](../crat
 `$XDG_CONFIG_HOME/anyherd/config.toml`. The first run writes the file with every value set.
 A missing value stops Anyherd with an error naming the table and the key. The code has no
 defaults for these values (ADR-0021). The folders and variables from before the rename from
-anyterm are not read (ADR-0040).
+anyterm are not read (ADR-0040). ADR-0050 decides a format version, harmless defaults and
+migration for this file; it is not built yet.
 
 ```toml
 default_profile = "prod"      # used without --profile; unset means [backend]

@@ -79,3 +79,4 @@ were split out of that file on 2026-12-19.
 | [0047](0047-hard-rules-lock.md) | The hard rules are locked, and a change to one is an explicit update | Accepted | 10 |
 | [0048](0048-script-and-workflow-linters.md) | Linters for the scripts and the workflow files | Accepted | 10 |
 | [0049](0049-trusted-publishing-crates-io.md) | Publish the crates with trusted publishing | Accepted | 10 |
+| [0050](0050-settings-format-and-migration.md) | Settings format version, defaults and migration | Accepted | 9 |
