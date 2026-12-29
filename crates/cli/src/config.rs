@@ -2,9 +2,11 @@
 //! `default`. `[profiles.<name>]` tables are more profiles, chosen with `--profile`
 //! or switched in the TUI. Other tables are ignored so later milestones can add them.
 //!
-//! The file holds every value. The code has no defaults: a missing value is an error
-//! that names the table and the key. A profile takes `url`, `kind`, `api_version` and
-//! `prod` from `[backend]` when it does not set them. Its `key_file` is never inherited.
+//! A profile takes `url`, `kind`, `api_version` and `prod` from `[backend]` when it does
+//! not set them. Its `key_file` is never inherited. A `kind` or `api_version` that is
+//! missing from `[backend]` gets a default and a warning. A missing `url` or `prod` is an
+//! error that names the table and the key, because a wrong guess could reach the wrong
+//! Anytype instance (ADR-0050).
 
 mod version;
 
@@ -17,12 +19,12 @@ use serde::Deserialize;
 
 pub use version::{check_version, config_version, CONFIG_VERSION};
 
-/// The first config file, written on the first run. Every value is set in it, so the
-/// file is the one place the values are read from. The key is not in it: `anyherd auth`
-/// saves it.
-pub const NEW_CONFIG: &str = r#"# anyherd configuration. anyherd created this file on its first run.
-# Every value anyherd needs is set here. A missing value stops anyherd with an error
-# that names it, so do not delete a line unless you set it again.
+/// The first config file, written on the first run. Every value is set in it, so a new
+/// file loads without a warning. The key is not in it: `anyherd auth` saves it.
+pub const NEW_CONFIG: &str = r#"# Anyherd configuration. Anyherd created this file on its first run.
+# Every value Anyherd needs is set here. Without 'url' or 'prod', Anyherd stops with an
+# error that names the missing one. Without 'kind' or 'api_version', it uses a default and
+# shows a warning.
 #
 # The API key is not in this file. `anyherd auth` pairs with the Anytype desktop app
 # and saves the key in the key file, next to this file. Until then, a command that
@@ -66,6 +68,11 @@ pub fn create_if_missing(path: &Path) -> std::io::Result<bool> {
     Ok(true)
 }
 
+/// Used when `[backend]` has no `kind`. The only value anyherd accepts.
+pub const DEFAULT_KIND: &str = "http";
+/// Used when `[backend]` has no `api_version`: the version this release is built for.
+pub const DEFAULT_API_VERSION: &str = "2025-11-08";
+
 pub const ENV_API_KEY: &str = "ANYHERD_API_KEY";
 /// The name of the `[backend]` table. It cannot be used as a `[profiles.<name>]` name.
 pub const DEFAULT_PROFILE: &str = "default";
@@ -76,6 +83,45 @@ pub struct Config {
     /// The profile used when `--profile` is not given. Unset means `[backend]`.
     pub default_profile: Option<String>,
     pub profiles: BTreeMap<String, BackendConfig>,
+}
+
+/// A config that loaded, and what the user should know about how it loaded.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Loaded {
+    pub config: Config,
+    pub warnings: Vec<ConfigWarning>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ConfigWarning {
+    /// `table` has no `key`, so `value` was used.
+    Default {
+        table: String,
+        key: &'static str,
+        value: String,
+    },
+}
+
+impl ConfigWarning {
+    /// The warning as the user reads it. `path` is the settings file.
+    pub fn message(&self, path: &Path) -> String {
+        let path = path.display();
+        match self {
+            Self::Default { table, key, value } => format!(
+                "{table} has no {key}, so Anyherd uses the default {value:?}. To set it, add \
+                 this line under {table} in {path}: {key} = {value:?}"
+            ),
+        }
+    }
+}
+
+/// Sends each warning to the application log, and returns the messages to show the user.
+pub fn log_warnings(warnings: &[ConfigWarning], path: &Path) -> Vec<String> {
+    let messages: Vec<String> = warnings.iter().map(|w| w.message(path)).collect();
+    for message in &messages {
+        tracing::warn!("{message}");
+    }
+    messages
 }
 
 /// One instance's values, with every required value set.
@@ -120,11 +166,18 @@ pub struct Selected {
     pub is_default: bool,
 }
 
+/// `load` without its warnings.
 pub fn parse(text: &str) -> Result<Config> {
+    Ok(load(text)?.config)
+}
+
+/// Reads the text of a settings file. It never writes to the file.
+pub fn load(text: &str) -> Result<Loaded> {
     let table: toml::Table = toml::from_str(text).context("config.toml is not valid")?;
     // Before the typed read: a newer file may hold values this release cannot read.
     check_version(config_version(&table)?, CONFIG_VERSION.0)?;
-    let raw: RawConfig = table.try_into().context("config.toml is not valid")?;
+    let mut raw: RawConfig = table.try_into().context("config.toml is not valid")?;
+    let warnings = fill_defaults(&mut raw.backend);
     let backend = resolve("[backend]", raw.backend.clone(), &RawBackend::default())?;
     let mut profiles = BTreeMap::new();
     for (name, profile) in raw.profiles {
@@ -132,11 +185,33 @@ pub fn parse(text: &str) -> Result<Config> {
         let resolved = resolve(&section, profile, &raw.backend)?;
         profiles.insert(name, resolved);
     }
-    Ok(Config {
-        backend,
-        default_profile: raw.default_profile,
-        profiles,
+    Ok(Loaded {
+        config: Config {
+            backend,
+            default_profile: raw.default_profile,
+            profiles,
+        },
+        warnings,
     })
+}
+
+/// Sets the harmless defaults in `[backend]`, with a warning for each. Profiles inherit
+/// them from there, so one missing value gives one warning.
+fn fill_defaults(backend: &mut RawBackend) -> Vec<ConfigWarning> {
+    let mut warnings = Vec::new();
+    let mut fill = |slot: &mut Option<String>, key: &'static str, value: &str| {
+        if slot.is_none() {
+            *slot = Some(value.to_owned());
+            warnings.push(ConfigWarning::Default {
+                table: "[backend]".to_owned(),
+                key,
+                value: value.to_owned(),
+            });
+        }
+    };
+    fill(&mut backend.kind, "kind", DEFAULT_KIND);
+    fill(&mut backend.api_version, "api_version", DEFAULT_API_VERSION);
+    warnings
 }
 
 /// Sets each value from the table itself or, for `url`, `kind`, `api_version` and `prod`,
@@ -297,7 +372,7 @@ mod tests {
     #[test]
     fn empty_file_is_an_error_naming_the_first_missing_value() {
         let error = parse("").unwrap_err().to_string();
-        assert!(error.contains("[backend] has no kind"), "{error}");
+        assert!(error.contains("[backend] has no url"), "{error}");
     }
 
     #[test]
@@ -314,9 +389,98 @@ mod tests {
 
     #[test]
     fn a_missing_backend_value_is_named() {
-        let text = "[backend]\nkind = \"http\"\nurl = \"http://a\"\nprod = false\n";
+        let text = "[backend]\nkind = \"http\"\nurl = \"http://a\"\n";
         let error = parse(text).unwrap_err().to_string();
-        assert!(error.contains("[backend] has no api_version"), "{error}");
+        assert!(error.contains("[backend] has no prod"), "{error}");
+    }
+
+    /// `backend_with_url` without the line that sets `key`.
+    fn backend_without(key: &str) -> String {
+        backend_with_url("http://a")
+            .lines()
+            .filter(|line| !line.starts_with(key))
+            .map(|line| format!("{line}\n"))
+            .collect()
+    }
+
+    fn default_warning(key: &'static str, value: &str) -> ConfigWarning {
+        ConfigWarning::Default {
+            table: "[backend]".to_owned(),
+            key,
+            value: value.to_owned(),
+        }
+    }
+
+    #[test]
+    fn a_missing_api_version_loads_with_a_warning() {
+        let loaded = load(&backend_without("api_version")).unwrap();
+        assert_eq!(loaded.config.backend.api_version, "2025-11-08");
+        assert_eq!(
+            loaded.warnings,
+            [default_warning("api_version", "2025-11-08")]
+        );
+    }
+
+    #[test]
+    fn a_missing_kind_loads_with_a_warning() {
+        let loaded = load(&backend_without("kind")).unwrap();
+        assert_eq!(loaded.config.backend.kind, "http");
+        assert_eq!(loaded.warnings, [default_warning("kind", "http")]);
+    }
+
+    #[test]
+    fn profiles_that_inherit_a_default_add_no_warning() {
+        let text = format!(
+            "{}\n[profiles.a]\nurl = \"http://b\"\n\n[profiles.b]\nurl = \"http://c\"\n",
+            backend_without("api_version")
+        );
+        let loaded = load(&text).unwrap();
+        assert_eq!(loaded.warnings.len(), 1, "{:?}", loaded.warnings);
+        assert_eq!(loaded.config.profiles["a"].api_version, "2025-11-08");
+        assert_eq!(loaded.config.profiles["b"].api_version, "2025-11-08");
+    }
+
+    #[test]
+    fn a_profile_value_wins_over_the_default() {
+        let text = format!(
+            "{}\n[profiles.a]\napi_version = \"2024-01-01\"\n",
+            backend_without("api_version")
+        );
+        let config = load(&text).unwrap().config;
+        assert_eq!(config.profiles["a"].api_version, "2024-01-01");
+        assert_eq!(config.backend.api_version, "2025-11-08");
+    }
+
+    #[test]
+    fn a_missing_url_is_still_an_error() {
+        let error = load(&backend_without("url")).unwrap_err().to_string();
+        assert!(error.contains("[backend] has no url"), "{error}");
+    }
+
+    #[test]
+    fn a_missing_prod_is_still_an_error() {
+        let error = load(&backend_without("prod")).unwrap_err().to_string();
+        assert!(error.contains("[backend] has no prod"), "{error}");
+    }
+
+    #[test]
+    fn a_complete_file_has_no_warnings() {
+        let sample = include_str!("../tests/settings/v0.2.1.toml");
+        for text in [NEW_CONFIG, sample] {
+            assert_eq!(load(text).unwrap().warnings, []);
+        }
+    }
+
+    #[test]
+    fn the_warning_names_everything() {
+        let message =
+            default_warning("api_version", "2025-11-08").message(Path::new("/cfg/config.toml"));
+        assert_eq!(
+            message,
+            "[backend] has no api_version, so Anyherd uses the default \"2025-11-08\". \
+             To set it, add this line under [backend] in /cfg/config.toml: \
+             api_version = \"2025-11-08\""
+        );
     }
 
     #[test]

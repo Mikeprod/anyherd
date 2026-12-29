@@ -127,7 +127,10 @@ async fn main() -> Result<()> {
             create_first_config(path)?;
         }
     }
-    let config = load_config(path.as_deref())?;
+    let (config, warnings) = load_config(path.as_deref())?;
+    for warning in &warnings {
+        eprintln!("warning: {warning}");
+    }
     match cli.command {
         // The profile commands do not need a selected profile, so an unknown
         // `--profile` does not stop them.
@@ -256,7 +259,7 @@ async fn backend_for(selected: &Selected) -> Result<HttpBackend> {
 }
 
 /// Writes the first config file at the default location, if there is none. A file that
-/// cannot be written stops anyherd: the code has no defaults to run on.
+/// cannot be written stops anyherd: `url` and `prod` have no default to run on.
 fn create_first_config(path: &Path) -> Result<()> {
     match config::create_if_missing(path) {
         Ok(true) => eprintln!("Created the config file {}.", path.display()),
@@ -273,9 +276,10 @@ fn config_path(explicit: Option<PathBuf>) -> Option<PathBuf> {
     explicit.or_else(|| config::default_path(xdg.as_deref(), home.as_deref()))
 }
 
-/// Reads and checks the config file. The file must exist and hold every value: the
-/// code has no defaults. The error names the file, and then the value that is missing.
-fn load_config(path: Option<&Path>) -> Result<Config> {
+/// Reads and checks the config file, which must exist. Returns the config and the text of
+/// each warning. A missing `url` or `prod` is an error that names the file, and then the
+/// value.
+fn load_config(path: Option<&Path>) -> Result<(Config, Vec<String>)> {
     let Some(path) = path else {
         anyhow::bail!("cannot find a home folder for config.toml. Pass --config <FILE>")
     };
@@ -284,10 +288,10 @@ fn load_config(path: Option<&Path>) -> Result<Config> {
     }
     let text = std::fs::read_to_string(path)
         .map_err(|error| anyhow::anyhow!("cannot read {}: {error}", path.display()))?;
-    let config =
-        config::parse(&text).with_context(|| format!("in the config file {}", path.display()))?;
-    config::validate(&config)?;
-    Ok(config)
+    let loaded =
+        config::load(&text).with_context(|| format!("in the config file {}", path.display()))?;
+    config::validate(&loaded.config)?;
+    Ok((loaded.config, config::log_warnings(&loaded.warnings, path)))
 }
 
 #[cfg(test)]
