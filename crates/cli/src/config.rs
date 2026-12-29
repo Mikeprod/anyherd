@@ -6,12 +6,16 @@
 //! that names the table and the key. A profile takes `url`, `kind`, `api_version` and
 //! `prod` from `[backend]` when it does not set them. Its `key_file` is never inherited.
 
+mod version;
+
 use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use anyhow::{anyhow, bail, Context, Result};
 use serde::Deserialize;
+
+pub use version::{check_version, config_version, CONFIG_VERSION};
 
 /// The first config file, written on the first run. Every value is set in it, so the
 /// file is the one place the values are read from. The key is not in it: `anyherd auth`
@@ -23,6 +27,10 @@ pub const NEW_CONFIG: &str = r#"# anyherd configuration. anyherd created this fi
 # The API key is not in this file. `anyherd auth` pairs with the Anytype desktop app
 # and saves the key in the key file, next to this file. Until then, a command that
 # needs the key asks you to pair.
+
+[settings]
+# The version of this file's format. Anyherd manages it, so do not change it.
+version = 1
 
 [backend]
 # The only value accepted in this version.
@@ -113,7 +121,10 @@ pub struct Selected {
 }
 
 pub fn parse(text: &str) -> Result<Config> {
-    let raw: RawConfig = toml::from_str(text).context("config.toml is not valid")?;
+    let table: toml::Table = toml::from_str(text).context("config.toml is not valid")?;
+    // Before the typed read: a newer file may hold values this release cannot read.
+    check_version(config_version(&table)?, CONFIG_VERSION.0)?;
+    let raw: RawConfig = table.try_into().context("config.toml is not valid")?;
     let backend = resolve("[backend]", raw.backend.clone(), &RawBackend::default())?;
     let mut profiles = BTreeMap::new();
     for (name, profile) in raw.profiles {

@@ -8,6 +8,7 @@ Part of the [module map](../../docs/MODULES.md). Rules for this crate are in [CL
 |---|---|
 | `lib.rs` | Module root: `config`, `list`, `move_cmd`, `profile_edit`, `profiles`, `setup`. |
 | `config.rs` | `config.toml`: `[backend]` (the profile `default`) and `[profiles.<name>]` tables. `select` picks the profile for `--profile`. |
+| `config/version.rs` | The version of the settings file: reads `[settings].version` and refuses a file this release does not support. |
 | `list.rs` | `anyherd list`: prints matching objects across spaces. |
 | `list/tests.rs` | Tests for `list`. |
 | `move_cmd.rs` | `anyherd move`: the entry points (`run`, `execute`) and the confirmation and copy output. The run is `anyherd_move::copy_run::copy_objects`, the same as the TUI's. |
@@ -23,3 +24,4 @@ Part of the [module map](../../docs/MODULES.md). Rules for this crate are in [CL
 | `setup/tests.rs` | Tests for setup. |
 | `profile_edit.rs` | Text edits to config.toml for `profile add`, `default` and `remove` (`toml_edit`). Pure: text in, text out, checked with the app's own validation before it is returned. |
 | `profiles.rs` | Opens a backend for every profile at start (the active one pairs; the others load a saved key only), as `OpenedProfile`. Also `rows` and `format_list` for `anyherd profile list`, which reads files only. |
+| `crates/cli/tests/settings_samples.rs` | Loads every sample in `crates/cli/tests/settings/`: the first-run settings file of each release. |
