@@ -8,6 +8,7 @@
 //! error that names the table and the key, because a wrong guess could reach the wrong
 //! Anytype instance (ADR-0050).
 
+pub mod migrate;
 mod moves;
 mod version;
 

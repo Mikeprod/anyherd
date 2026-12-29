@@ -1,7 +1,8 @@
+use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 
 use anyherd_backend::HttpBackend;
-use anyherd_cli::config::{self, Config, Selected};
+use anyherd_cli::config::{self, migrate, Config, Selected};
 use anyherd_cli::{list, move_cmd, profile_edit, profiles, setup};
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
@@ -297,10 +298,31 @@ fn load_config(path: Option<&Path>) -> Result<(Config, Vec<String>)> {
     }
     let text = std::fs::read_to_string(path)
         .map_err(|error| anyhow::anyhow!("cannot read {}: {error}", path.display()))?;
+    let text = migrate_config(path, &text)
+        .with_context(|| format!("in the config file {}", path.display()))?;
     let loaded =
         config::load(&text).with_context(|| format!("in the config file {}", path.display()))?;
     config::validate(&loaded.config)?;
     Ok((loaded.config, config::log_warnings(&loaded.warnings, path)))
+}
+
+/// Moves a file in an older version to the current one, if the user approves. Without a
+/// terminal nobody can answer, so the answer is no. Returns the text to load.
+fn migrate_config(path: &Path, text: &str) -> Result<String> {
+    let (stdin, stderr) = (std::io::stdin(), std::io::stderr());
+    migrate::run(
+        path,
+        text,
+        migrate::STEPS,
+        config::CONFIG_VERSION.0,
+        |new| config::validate(&config::parse(new)?),
+        |planned| {
+            if !(stdin.is_terminal() && stderr.is_terminal()) {
+                return Ok(false);
+            }
+            migrate::ask(planned, path, stdin.lock(), stderr.lock())
+        },
+    )
 }
 
 #[cfg(test)]
