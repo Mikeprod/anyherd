@@ -33,7 +33,8 @@ separate key files. A shell variable must not point a run at the wrong instance.
   a write runs, so no result of one profile reaches the screen of another. The switch resets
   the screen: selection, plan, copy and preview all go.
 - The status bar always shows the active profile's name.
-- **Config values are in the file (2026-12-19).** The code has no defaults for `kind`, `url`,
+- **Config values are in the file (2026-12-19).** Superseded by ADR-0050 for how missing
+  values load; inheritance and `key_file` still hold. The code has no defaults for `kind`, `url`,
   `api_version` or `prod`. The first run writes the file with every value set. A missing value
   stops anyterm with an error that names the table and the key. A profile takes `url`, `kind`,
   `api_version` and `prod` from `[backend]` unless it sets them. `key_file` is never inherited.
@@ -55,3 +56,8 @@ separate key files. A shell variable must not point a run at the wrong instance.
 
 - `bin/anyterm/src/config.rs` tests (missing values, inheritance), `bin/anyterm/src/profiles.rs` tests.
 - The TUI picker: `crates/tui/src/profile_flow/`.
+
+## History
+
+- 2026-12-29: the settings loading part is superseded by ADR-0050. The profiles, the file
+  location and the rest of this record still hold.
