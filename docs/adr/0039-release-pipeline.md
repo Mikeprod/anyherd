@@ -13,7 +13,7 @@ ADR-0033 added CI and a tag-triggered release that builds binaries and creates a
 ## Decision
 
 - Publish six crates to crates.io in dependency order: `anyterm-core`, `anyterm-backend`, `anyterm-move`, `anyterm-cli`, `anyterm-tui`, `anyterm`. All share the workspace version. Each inter-crate path dependency also states that version. The release scripts and the tag check keep the five pins equal to the workspace version.
-- The crates publish only for tags without a hyphen. The job waits for approval in the `crates-io` environment and uses the `CARGO_REGISTRY_TOKEN` secret.
+- The crates publish only for tags without a hyphen. The job waits for approval in the `crates-io` environment and publishes with trusted publishing, not a stored token (ADR-0049).
 - Release binaries add Linux arm64 and a static Linux musl build. Intel macOS stays a cross-compile on the Apple silicon runner, because the macOS 13 runner image has been retired.
 - Each release gets a CycloneDX software bill of materials and a GitHub build provenance attestation for every archive.
 - The documentation site is built by `scripts/build_docs_site.py` with mdBook, with the rustdoc API reference under `api/`, and deployed to GitHub Pages from `main`. The site lists its pages by name, so a new page is added there on purpose.
@@ -33,7 +33,7 @@ ADR-0033 added CI and a tag-triggered release that builds binaries and creates a
 
 - **cargo-dist** would generate most of the release workflow. Rejected for now: it would replace the release scripts and the changelog-driven notes that ADR-0033 and `docs/RELEASE.md` rely on, and its configuration would need its own record.
 - **release-plz** would automate versioning from commits. Rejected: the release is cut by hand from the changelog, and the repository's versioning rules depend on that.
-- **Trusted Publishing for crates.io** avoids a long-lived token. Not chosen for the first release, because each crate must exist before its trusted publisher can be set. It can replace the token later per crate.
+- **Trusted Publishing for crates.io** avoids a long-lived token. Not chosen for the first release, because each crate must exist before its trusted publisher can be set. It can replace the token later per crate. Chosen by ADR-0049.
 - **Versioned docs per release** would need a second site or a path per version. Deferred.
 - **mdBook over docs/ in place** would need `docs/` to be the book source, which cannot link to files outside it. The staging copy in `target/docs-site` avoids changing the layout of `docs/`.
 
@@ -46,3 +46,4 @@ ADR-0033 added CI and a tag-triggered release that builds binaries and creates a
 ## History
 
 - 2026-12-21: recorded. Amends the release part of ADR-0033.
+- 2026-12-29: the crates.io token part is superseded by ADR-0049. The rest of this record still holds.
