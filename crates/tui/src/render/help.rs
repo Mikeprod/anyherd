@@ -10,7 +10,8 @@ use ratatui::{
 pub(super) const HELP_LINES: &[&str] = &[
     "tab / shift-tab   move focus: spaces, objects, preview",
     "t                 focus the types pane",
-    "j k / arrows      move; preview: scroll, PgUp PgDn page",
+    "j k / arrows      move; preview: scroll",
+    "PgUp PgDn         objects, preview: a page at a time",
     "/                 filter bar (enter applies, esc cancels)",
     "F                 clear the filter",
     "space             Types: filter by type or Bin; Objects: select",
