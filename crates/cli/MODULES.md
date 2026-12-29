@@ -8,6 +8,7 @@ Part of the [module map](../../docs/MODULES.md). Rules for this crate are in [CL
 |---|---|
 | `lib.rs` | Module root: `config`, `list`, `move_cmd`, `profile_edit`, `profiles`, `setup`. |
 | `config.rs` | `config.toml`: `[backend]` (the profile `default`) and `[profiles.<name>]` tables. `select` picks the profile for `--profile`. |
+| `config/moves.rs` | Settings that were renamed or moved: reads the old name or place, with a warning. |
 | `config/version.rs` | The version of the settings file: reads `[settings].version` and refuses a file this release does not support. |
 | `list.rs` | `anyherd list`: prints matching objects across spaces. |
 | `list/tests.rs` | Tests for `list`. |

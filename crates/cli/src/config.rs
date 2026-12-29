@@ -8,6 +8,7 @@
 //! error that names the table and the key, because a wrong guess could reach the wrong
 //! Anytype instance (ADR-0050).
 
+mod moves;
 mod version;
 
 use std::collections::BTreeMap;
@@ -17,6 +18,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{anyhow, bail, Context, Result};
 use serde::Deserialize;
 
+pub use moves::{apply_moves, Moved, MOVES};
 pub use version::{check_version, config_version, CONFIG_VERSION};
 
 /// The first config file, written on the first run. Every value is set in it, so a new
@@ -33,6 +35,9 @@ pub const NEW_CONFIG: &str = r#"# Anyherd configuration. Anyherd created this fi
 [settings]
 # The version of this file's format. Anyherd manages it, so do not change it.
 version = 1
+# The profile used without --profile. Unset: the [backend] table. `anyherd profile
+# default <name>` sets it.
+# default_profile = "test"
 
 [backend]
 # The only value accepted in this version.
@@ -100,6 +105,12 @@ pub enum ConfigWarning {
         key: &'static str,
         value: String,
     },
+    /// A setting is still at its old name or place. `line` sets it in the new one.
+    Moved {
+        from: String,
+        to: String,
+        line: String,
+    },
 }
 
 impl ConfigWarning {
@@ -110,6 +121,10 @@ impl ConfigWarning {
             Self::Default { table, key, value } => format!(
                 "{table} has no {key}, so Anyherd uses the default {value:?}. To set it, add \
                  this line under {table} in {path}: {key} = {value:?}"
+            ),
+            Self::Moved { from, to, line } => format!(
+                "{from} is now {to}. Anyherd still reads the old one. To update {path}, delete \
+                 the old line and set {to}: {line}"
             ),
         }
     }
@@ -141,9 +156,16 @@ pub struct BackendConfig {
 #[derive(Debug, Default, Deserialize)]
 #[serde(default)]
 struct RawConfig {
+    settings: RawSettings,
     backend: RawBackend,
-    default_profile: Option<String>,
     profiles: BTreeMap<String, RawBackend>,
+}
+
+/// `[settings]` without `version`, which `config_version` reads first.
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+struct RawSettings {
+    default_profile: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -173,11 +195,12 @@ pub fn parse(text: &str) -> Result<Config> {
 
 /// Reads the text of a settings file. It never writes to the file.
 pub fn load(text: &str) -> Result<Loaded> {
-    let table: toml::Table = toml::from_str(text).context("config.toml is not valid")?;
+    let mut table: toml::Table = toml::from_str(text).context("config.toml is not valid")?;
     // Before the typed read: a newer file may hold values this release cannot read.
     check_version(config_version(&table)?, CONFIG_VERSION.0)?;
+    let mut warnings = apply_moves(&mut table, MOVES)?;
     let mut raw: RawConfig = table.try_into().context("config.toml is not valid")?;
-    let warnings = fill_defaults(&mut raw.backend);
+    warnings.extend(fill_defaults(&mut raw.backend));
     let backend = resolve("[backend]", raw.backend.clone(), &RawBackend::default())?;
     let mut profiles = BTreeMap::new();
     for (name, profile) in raw.profiles {
@@ -188,7 +211,7 @@ pub fn load(text: &str) -> Result<Loaded> {
     Ok(Loaded {
         config: Config {
             backend,
-            default_profile: raw.default_profile,
+            default_profile: raw.settings.default_profile,
             profiles,
         },
         warnings,
@@ -611,6 +634,16 @@ mod tests {
         assert!(check("\"a b\""));
         assert!(check("\"\""));
         assert!(!check("test-2_x"));
+    }
+
+    #[test]
+    fn the_new_config_file_shows_where_default_profile_goes() {
+        let text = NEW_CONFIG.replace("# default_profile = \"", "default_profile = \"");
+        assert_ne!(text, NEW_CONFIG);
+        let text = format!("{text}\n[profiles.test]\nurl = \"http://t\"\n");
+        let loaded = load(&text).unwrap();
+        assert_eq!(loaded.config.default_profile.as_deref(), Some("test"));
+        assert_eq!(loaded.warnings, []);
     }
 
     #[test]
