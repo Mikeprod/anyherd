@@ -326,10 +326,14 @@ class RoadmapSync(unittest.TestCase):
         github = FakeGitHub()
         code, out = run(github, "--apply")
         self.assertEqual(code, 0, out)
-        issue = next(issue for issue in github.issues if issue["title"] == "Smaller folder structure and CLAUDE.md")
-        self.assertEqual((issue["labels"], issue["type"]), (["documentation"], "Task"))
-        others = [i for i in github.issues if i is not issue]
-        self.assertTrue(all(i["labels"] == [] and i["type"] is None for i in others))
+        by_title = {i["title"]: i for i in github.issues}
+        for item in ROADMAP["items"]:
+            issue = by_title[item["title"]]
+            self.assertEqual(
+                (issue["labels"], issue["type"]),
+                (item.get("labels", []), item.get("type")),
+                item["key"],
+            )
 
     def test_an_issue_that_exists_keeps_its_labels_and_type(self):
         github = FakeGitHub()
