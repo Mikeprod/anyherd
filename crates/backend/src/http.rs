@@ -7,6 +7,7 @@ use serde_json::{json, Value};
 use crate::auth::ApiKey;
 use crate::dto::{ListResponse, ObjectRow, TemplateRow};
 use crate::error::Result;
+mod access;
 mod catalog;
 mod collections;
 mod files;

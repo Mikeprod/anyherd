@@ -9,7 +9,7 @@ section 8 of the global design (`docs/DESIGN.md`, the safety rules) and in the A
 **Backend.** The `Backend` trait is in `crates/backend/src/lib.rs`, which is the source
 of truth for its methods. The methods are grouped as follows. The list is a summary; the trait has more methods.
 
-- Reads: spaces, object lists (with paging), the Bin of a space, types, properties, one
+- Reads: spaces, what the key may do in each space, the own role in a shared space, object lists (with paging), the Bin of a space, types, properties, one
   object's values, one object as the planner needs it, whether an object is archived, and
   Markdown reads.
 - Writes: creating and archiving objects, setting property values, writing blocks, placing
