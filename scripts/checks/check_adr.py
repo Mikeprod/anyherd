@@ -29,14 +29,14 @@ Usage (from the repo root): python -I scripts/checks/check_adr.py
 Exit status 0 when every check holds, 1 otherwise.
 """
 
-import os
 import re
 import sys
+from pathlib import Path
 
-ADR_DIR = os.path.join("docs", "adr")
-DESIGN = os.path.join("docs", "DESIGN.md")
-ROADMAP = os.path.join("docs", "ROADMAP.md")
-STATUS_LOG = os.path.join("docs", "STATUS-LOG.md")
+ADR_DIR = Path("docs") / "adr"
+DESIGN = Path("docs") / "DESIGN.md"
+ROADMAP = Path("docs") / "ROADMAP.md"
+STATUS_LOG = Path("docs") / "STATUS-LOG.md"
 
 ADR_FILE = re.compile(r"^(\d{4})-[a-z0-9]+(-[a-z0-9]+)*\.md$")
 STATUS_VALUES = {"Proposed", "Accepted", "Deprecated"}
@@ -46,7 +46,7 @@ MILESTONE_STATUS = {"Done", "In progress", "Not started", "Blocked", "Closed"}
 LOG_HEADING = re.compile(r"^### Status check (\d{4}-\d{2}-\d{2})$")
 OLD_LOCATION = re.compile(r"DESIGN(\.md)?[`\s]+section 12", re.IGNORECASE)
 # Files that may name the old location: this script, which names it to detect it.
-OLD_LOCATION_SKIP = {os.path.join("scripts", "checks", "check_adr.py")}
+OLD_LOCATION_SKIP = {Path("scripts") / "checks" / "check_adr.py"}
 REFERENCE_DIRS = [
     ("docs", (".md",)),
     (".claude", (".md",)),
@@ -58,13 +58,14 @@ REFERENCE_FILES = ["CLAUDE.md", "README.md"]
 
 
 def read(path):
-    with open(path, encoding="utf-8") as handle:
-        return handle.read().replace("\r\n", "\n")
+    return path.read_text(encoding="utf-8").replace("\r\n", "\n")
 
 
 def record_files():
     names = sorted(
-        name for name in os.listdir(ADR_DIR) if name not in ("README.md", "TEMPLATE.md") and name.endswith(".md")
+        path.name
+        for path in ADR_DIR.iterdir()
+        if path.name not in ("README.md", "TEMPLATE.md") and path.name.endswith(".md")
     )
     return names
 
@@ -85,8 +86,7 @@ def check_records(problems):
 
 
 def check_record(name, number, problems):
-    path = os.path.join(ADR_DIR, name)
-    text = read(path)
+    text = read(ADR_DIR / name)
     lines = text.split("\n")
     title = re.match(r"^# ADR-(\d{4}): \S", lines[0]) if lines else None
     if not title or title.group(1) != number:
@@ -112,11 +112,10 @@ def linked_records(text):
 
 
 def check_index(numbers, problems):
-    index_path = os.path.join(ADR_DIR, "README.md")
-    index = read(index_path)
+    index = read(ADR_DIR / "README.md")
     listed = re.findall(r"\]\((\d{4}-[a-z0-9-]+\.md)\)", index)
     for name in set(listed):
-        if not os.path.exists(os.path.join(ADR_DIR, name)):
+        if not (ADR_DIR / name).exists():
             problems.append(f"adr/README.md links to {name}, which does not exist")
     for name in record_files():
         if ADR_FILE.match(name) and listed.count(name) != 1:
@@ -125,7 +124,7 @@ def check_index(numbers, problems):
 
 def check_design_links(problems):
     for name in linked_records(read(DESIGN)):
-        if not os.path.exists(os.path.join(ADR_DIR, name)):
+        if not (ADR_DIR / name).exists():
             problems.append(f"docs/DESIGN.md links to {name}, which does not exist")
 
 
@@ -145,13 +144,13 @@ def check_design_sections(numbers, problems):
     for number in sorted(set(re.findall(r"ADR-(\d{4})", design)) - set(numbers)):
         problems.append(f"docs/DESIGN.md names ADR-{number}, which does not exist")
     for number, name in numbers.items():
-        superseded = re.search(r"^- Status: Superseded", read(os.path.join(ADR_DIR, name)), re.M)
+        superseded = re.search(r"^- Status: Superseded", read(ADR_DIR / name), re.M)
         if f"ADR-{number}" not in design and not superseded:
             problems.append(f"docs/DESIGN.md does not name ADR-{number}")
-    index = read(os.path.join(ADR_DIR, "README.md"))
+    index = read(ADR_DIR / "README.md")
     listed = dict(re.findall(r"^\| \[(\d{4})\].*\|([^|]*)\|$", index, re.M))
     for number, name in numbers.items():
-        sections = design_sections(read(os.path.join(ADR_DIR, name)))
+        sections = design_sections(read(ADR_DIR / name))
         if not sections:
             problems.append(f"{name}: '- Design sections:' names no section")
         for section in sections:
@@ -164,11 +163,11 @@ def check_design_sections(numbers, problems):
 
 
 def check_record_milestones(numbers, problems):
-    if not os.path.exists(ROADMAP):
+    if not ROADMAP.exists():
         return
     rows = milestone_rows(read(ROADMAP)) or []
     for number, name in numbers.items():
-        match = re.search(r"^- Milestones: (.+)$", read(os.path.join(ADR_DIR, name)), re.M)
+        match = re.search(r"^- Milestones: (.+)$", read(ADR_DIR / name), re.M)
         named = re.findall(r"\[([\w.]+)\]\(\.\./ROADMAP\.md#milestones\)", match.group(1)) if match else []
         expected = [cells[0] for cells in rows if number in record_numbers(cells[-1])]
         if named != expected:
@@ -193,7 +192,7 @@ def milestone_rows(text):
 
 
 def check_roadmap(problems):
-    if not os.path.exists(ROADMAP):
+    if not ROADMAP.exists():
         problems.append("docs/ROADMAP.md is missing")
         return
     text = read(ROADMAP)
@@ -219,7 +218,7 @@ def check_roadmap(problems):
 
 
 def check_log(problems):
-    if not os.path.exists(STATUS_LOG):
+    if not STATUS_LOG.exists():
         problems.append("docs/STATUS-LOG.md is missing")
         return
     previous = None
@@ -238,18 +237,17 @@ def check_log(problems):
 
 def reference_files():
     for name in REFERENCE_FILES:
-        if os.path.exists(name):
-            yield name
+        if Path(name).exists():
+            yield Path(name)
     for folder, suffixes in REFERENCE_DIRS:
-        for root, _dirs, files in os.walk(folder):
-            for name in files:
-                if name.endswith(suffixes):
-                    yield os.path.join(root, name)
+        for path in Path(folder).rglob("*"):
+            if path.is_file() and path.name.endswith(suffixes):
+                yield path
 
 
 def check_old_location(problems):
     for path in reference_files():
-        if os.path.normpath(path) in OLD_LOCATION_SKIP:
+        if path in OLD_LOCATION_SKIP:
             continue
         for number, line in enumerate(read(path).split("\n"), start=1):
             if OLD_LOCATION.search(line):

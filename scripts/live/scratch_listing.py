@@ -14,6 +14,7 @@ import os
 import re
 import sys
 import urllib.request
+from pathlib import Path
 
 
 def load_spaces():
@@ -37,8 +38,7 @@ def _api_key():
     env_key = os.environ.get("ANYHERD_API_KEY")
     if env_key:
         return env_key
-    with open(os.path.expanduser("~/.config/anyherd/key"), encoding="utf-8") as handle:
-        return handle.read().strip()
+    return Path("~/.config/anyherd/key").expanduser().read_text(encoding="utf-8").strip()
 
 
 KEY = _api_key()
@@ -99,8 +99,7 @@ def main(out_path):
                 (o["id"], o.get("name", ""), o.get("type", "")) for o in objs if not TEST_NAME.search(o.get("name", ""))
             ],
         }
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(report, f, ensure_ascii=False, indent=1)
+    Path(out_path).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     for space, r in report.items():
         print(f"{r['label']} ({space}): matched {len(r['matched'])}, unmatched {len(r['unmatched'])}")
         for oid, name, typ in r["unmatched"]:

@@ -19,12 +19,12 @@ Standard library only.
 Run from anywhere:  python -I scripts/checks/check_links.py [PATH ...]
 """
 
-import os
 import re
 import sys
+from pathlib import Path
 from urllib.parse import unquote
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_TARGETS = [
     "README.md",
     "CLAUDE.md",
@@ -51,12 +51,9 @@ SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 def rel(path):
     """Repository-relative path for messages; the full path when outside the repository."""
     try:
-        name = os.path.relpath(path, ROOT)
+        return path.relative_to(ROOT).as_posix()
     except ValueError:
-        name = path
-    if name.startswith(".."):
-        name = path
-    return name.replace(os.sep, "/")
+        return path.as_posix()
 
 
 def lines_outside_fences(text):
@@ -108,15 +105,14 @@ def anchors_of(text):
 
 def anchors_cached(path, cache):
     if path not in cache:
-        with open(path, encoding="utf-8") as handle:
-            cache[path] = anchors_of(handle.read())
+        cache[path] = anchors_of(path.read_text(encoding="utf-8"))
     return cache[path]
 
 
 def resolve_file_part(source, file_part):
     if file_part.startswith("/"):
-        return os.path.normpath(os.path.join(ROOT, file_part.lstrip("/")))
-    return os.path.normpath(os.path.join(os.path.dirname(source), file_part))
+        return (ROOT / file_part.lstrip("/")).resolve()
+    return (source.parent / file_part).resolve()
 
 
 def check_target(source, target, cache):
@@ -127,18 +123,17 @@ def check_target(source, target, cache):
         target_file = source
     else:
         target_file = resolve_file_part(source, unquote(file_part))
-        if not os.path.exists(target_file):
+        if not target_file.exists():
             return f"link to '{file_part}', which does not exist"
-        if os.path.isdir(target_file):
+        if target_file.is_dir():
             return None
-    if anchor and target_file.endswith(".md") and anchor not in anchors_cached(target_file, cache):
+    if anchor and target_file.name.endswith(".md") and anchor not in anchors_cached(target_file, cache):
         return f"no heading '#{anchor}' in {rel(target_file)}"
     return None
 
 
 def check_file(path, cache, problems, counts):
-    with open(path, encoding="utf-8") as handle:
-        text = handle.read()
+    text = path.read_text(encoding="utf-8")
     for number, line in lines_outside_fences(text):
         for target in link_targets(line):
             if not target or SCHEME.match(target):
@@ -153,13 +148,15 @@ def check_file(path, cache, problems, counts):
 def markdown_files(targets, problems):
     found = []
     for target in targets:
-        full = target if os.path.isabs(target) else os.path.join(ROOT, target)
-        if os.path.isfile(full):
+        given = Path(target)
+        full = (given if given.is_absolute() else ROOT / target).resolve()
+        if full.is_file():
             found.append(full)
-        elif os.path.isdir(full):
-            for dirpath, dirnames, filenames in os.walk(full):
-                dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
-                found.extend(os.path.join(dirpath, n) for n in sorted(filenames) if n.endswith(".md"))
+        elif full.is_dir():
+            # Skip the folders in SKIP_DIRS at any depth below the folder being checked.
+            for path in sorted(full.rglob("*.md")):
+                if path.is_file() and not set(path.relative_to(full).parts) & set(SKIP_DIRS):
+                    found.append(path)
         else:
             problems.append(f"{target}: no such file or directory")
     return found

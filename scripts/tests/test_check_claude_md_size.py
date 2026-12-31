@@ -1,6 +1,5 @@
 """Tests for scripts/checks/check_claude_md_size.py (run with: python -I -m unittest discover -s scripts/tests)."""
 
-import os
 import sys
 import tempfile
 import unittest
@@ -12,10 +11,9 @@ import check_claude_md_size as check  # noqa: E402
 
 def write_all(root, lines_by_path):
     for rel, lines in lines_by_path.items():
-        path = os.path.join(root, *rel.split("/"))
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as handle:
-            handle.write("line\n" * lines)
+        path = Path(root, *rel.split("/"))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("line\n" * lines, encoding="utf-8")
 
 
 def every_file_at(lines):

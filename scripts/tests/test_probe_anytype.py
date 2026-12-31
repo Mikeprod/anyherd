@@ -9,17 +9,18 @@ answer, and runs the probe against it.
 import contextlib
 import io
 import json
-import os
 import re
 import socket
 import sys
+import tempfile
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-SCRIPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "live")
-sys.path.insert(0, SCRIPTS)
+SCRIPTS = Path(__file__).resolve().parent.parent / "live"
+sys.path.insert(0, str(SCRIPTS))
 
 import probe_anytype as probe  # noqa: E402
 
@@ -130,7 +131,7 @@ class ProbeTests(unittest.TestCase):
     def test_missing_key_is_reported_before_any_request(self):
         status, out, err = self.run_probe(
             ANYHERD_API_KEY="",
-            ANYHERD_KEY_FILE=os.path.join(SCRIPTS, "no-such-key-file"),
+            ANYHERD_KEY_FILE=str(SCRIPTS / "no-such-key-file"),
             ANYHERD_URL=closed_port_url(),
         )
         self.assertEqual(status, 1)
@@ -138,14 +139,11 @@ class ProbeTests(unittest.TestCase):
         self.assertIn("anyherd auth", err)
 
     def test_key_is_read_from_the_key_file_when_the_variable_is_unset(self):
-        import tempfile
-
         with tempfile.TemporaryDirectory() as folder:
-            key_path = os.path.join(folder, "key")
-            with open(key_path, "w", encoding="utf-8") as handle:
-                handle.write(f"{KEY}\n")
+            key_path = Path(folder) / "key"
+            key_path.write_text(f"{KEY}\n", encoding="utf-8")
             url = self.start(lambda _: json_page([SOURCE, TARGET]))
-            status, _, err = self.run_probe(ANYHERD_API_KEY="", ANYHERD_KEY_FILE=key_path, ANYHERD_URL=url)
+            status, _, err = self.run_probe(ANYHERD_API_KEY="", ANYHERD_KEY_FILE=str(key_path), ANYHERD_URL=url)
             self.assertEqual(status, 0, err)
             self.assertEqual(self.servers[-1].seen_headers[0]["Authorization"], f"Bearer {KEY}")
 
@@ -260,16 +258,15 @@ class LiveScriptPathTest(unittest.TestCase):
     """The live scripts call other scripts by path, so a moved file must not leave a stale path."""
 
     def test_every_script_path_in_the_live_scripts_exists(self):
-        root = os.path.join(SCRIPTS, "..", "..")
-        folder = os.path.join(root, "scripts")
-        names = [name for name in os.listdir(folder) if re.fullmatch(r"(clear-)?live-.*\.(ps1|sh)", name)]
+        root = SCRIPTS.parent.parent
+        folder = root / "scripts"
+        names = [path.name for path in folder.iterdir() if re.fullmatch(r"(clear-)?live-.*\.(ps1|sh)", path.name)]
         self.assertTrue(names)
         for name in names:
-            with open(os.path.join(folder, name), encoding="utf-8") as handle:
-                paths = re.findall(r"scripts[\\/][\w\\/.-]+\.(?:py|ps1|sh)", handle.read())
+            paths = re.findall(r"scripts[\\/][\w\\/.-]+\.(?:py|ps1|sh)", (folder / name).read_text(encoding="utf-8"))
             for path in sorted(set(paths)):
                 with self.subTest(script=name, path=path):
-                    self.assertTrue(os.path.isfile(os.path.join(root, path.replace("\\", "/"))))
+                    self.assertTrue((root / path.replace("\\", "/")).is_file())
 
 
 if __name__ == "__main__":

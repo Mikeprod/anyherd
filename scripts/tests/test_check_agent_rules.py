@@ -1,6 +1,5 @@
 """Tests for scripts/checks/check_agent_rules.py (run with: python -I -m unittest discover -s scripts/tests)."""
 
-import os
 import sys
 import tempfile
 import unittest
@@ -136,7 +135,7 @@ class Lock(unittest.TestCase):
 
     def test_the_lock_round_trips_through_a_file(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = os.path.join(folder, "lock.json")
+            path = Path(folder) / "lock.json"
             check.write_lock(RAW, path)
             self.assertEqual(check.read_lock(path), LOCK)
             self.assertEqual(lock_problems(RAW, check.read_lock(path)), [])
