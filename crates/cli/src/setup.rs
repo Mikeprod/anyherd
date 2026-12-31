@@ -4,6 +4,7 @@
 
 mod key_file;
 mod pairing;
+mod permission_file;
 #[cfg(test)]
 mod tests;
 
@@ -13,3 +14,4 @@ pub use key_file::load_saved_key;
 pub use key_file::save_key;
 use key_file::*;
 pub use pairing::pair_and_save;
+pub use permission_file::{permission_path, saved_permission};

@@ -415,3 +415,31 @@ fn a_bin_run_says_the_originals_were_archived() {
         "{text}"
     );
 }
+
+#[test]
+fn a_move_from_or_to_a_read_only_space_is_refused() {
+    use super::plan::refuse_read_only;
+    use anyherd_core::access::{KeyAccess, Permission};
+
+    let space = |id: &str, name: &str| anyherd_core::Space {
+        id: anyherd_core::SpaceId::new(id),
+        name: name.into(),
+    };
+    let (work, home) = (space("s1", "Work"), space("s2", "Home"));
+    let access = KeyAccess {
+        permission: Permission::ReadWrite,
+        restricted: true,
+        spaces: [
+            (work.id.clone(), Permission::Read),
+            (home.id.clone(), Permission::ReadWrite),
+        ]
+        .into_iter()
+        .collect(),
+    };
+    for (source, target) in [(&work, &home), (&home, &work)] {
+        let error = refuse_read_only(&access, source, target).unwrap_err();
+        assert!(error.to_string().contains("only read \"Work\""), "{error}");
+    }
+    assert!(refuse_read_only(&access, &home, &home).is_ok());
+    assert!(refuse_read_only(&KeyAccess::default(), &work, &home).is_ok());
+}

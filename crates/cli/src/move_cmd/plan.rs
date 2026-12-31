@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 
 use anyherd_backend::Backend;
+use anyherd_core::access::{KeyAccess, Permission};
 use anyherd_core::plan::{hold_out, Plan};
 use anyherd_core::{ObjectId, Space, SpaceId};
 use anyherd_move::input::{build_plan, vias_of};
@@ -36,6 +37,8 @@ pub async fn prepare<B: Backend>(
     let spaces = backend.spaces().await?;
     let source = resolve_space(&spaces, from)?;
     let target = resolve_space(&spaces, to)?;
+    let access = backend.key_access().await.unwrap_or_default();
+    refuse_read_only(&access, source, target)?;
     let (from_file, skipped_other_space) = file_ids(file, source)?;
     let all_ids = merge(ids, from_file);
     if all_ids.is_empty() {
@@ -80,6 +83,20 @@ pub async fn prepare<B: Backend>(
         source: source.id.clone(),
         duplicates: matches.duplicates,
     })
+}
+
+/// A move writes to both spaces, so both must be writable. When the permissions cannot
+/// be read the move goes on, and Anytype refuses the write itself.
+pub(super) fn refuse_read_only(access: &KeyAccess, source: &Space, target: &Space) -> Result<()> {
+    for space in [source, target] {
+        if access.of(&space.id) == Permission::Read {
+            bail!(
+                "your key can only read \"{}\", and a move writes to both spaces. Nothing was changed.",
+                space.name
+            );
+        }
+    }
+    Ok(())
 }
 
 /// The ids from the file that belong to the source, and how many rows named
