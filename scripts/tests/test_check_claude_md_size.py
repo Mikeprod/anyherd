@@ -1,15 +1,10 @@
-"""Tests for scripts/checks/check_claude_md_size.py (run with: python -I -m unittest discover -s scripts/tests)."""
+"""Tests for scripts/checks/check_claude_md_size.py (run with: python -I -m unittest discover -s scripts/tests -t .)."""
 
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from repo_paths import CHECKS  # noqa: E402
-
-sys.path.insert(0, str(CHECKS))
-import check_claude_md_size as check  # noqa: E402
+from scripts.checks import check_claude_md_size as check
 
 
 def write_all(root, lines_by_path):

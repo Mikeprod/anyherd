@@ -1,15 +1,13 @@
 """Check that scripts/check.sh and scripts/check.ps1 run the same steps in the same order.
 
-Run with: python -I -m unittest discover -s scripts/tests
+Run with: python -I -m unittest discover -s scripts/tests -t .
 """
 
 import re
 import sys
 import unittest
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from repo_paths import SCRIPTS  # noqa: E402
+from scripts.repo_paths import SCRIPTS
 
 BASH = SCRIPTS / "check.sh"
 POWERSHELL = SCRIPTS / "check.ps1"

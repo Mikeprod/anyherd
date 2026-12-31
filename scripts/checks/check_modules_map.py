@@ -31,7 +31,9 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the shared scripts/repo_paths.py
+from repo_paths import ROOT  # noqa: E402
+
 MAP = ROOT / "docs" / "MODULES.md"
 SOURCE_DIRS = ["crates", "bin"]
 SKIP_DIRS = frozenset(("target", ".git"))

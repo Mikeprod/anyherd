@@ -1,6 +1,6 @@
 """Tests for scripts/live/probe_anytype.py, against a local stub of the Anytype API.
 
-    python -I scripts/tests/test_probe_anytype.py
+    python -I -m unittest discover -s scripts/tests -t . -p test_probe_anytype.py
 
 No Anytype is needed. Each test starts a stub server on 127.0.0.1 with a fixed
 answer, and runs the probe against it.
@@ -11,7 +11,6 @@ import io
 import json
 import re
 import socket
-import sys
 import tempfile
 import threading
 import unittest
@@ -19,12 +18,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from repo_paths import LIVE, ROOT, SCRIPTS  # noqa: E402
-
-sys.path.insert(0, str(LIVE))
-
-import probe_anytype as probe  # noqa: E402
+from scripts.live import probe_anytype as probe
+from scripts.repo_paths import LIVE, ROOT, SCRIPTS
 
 KEY = "test-key-not-real"
 SOURCE = {"id": "src-1", "name": "anyherd-test-source"}

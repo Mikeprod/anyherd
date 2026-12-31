@@ -24,7 +24,9 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the shared scripts/repo_paths.py
+from repo_paths import ROOT  # noqa: E402
+
 CLAUDE = ROOT / "CLAUDE.md"
 LOCK = ROOT / "docs" / "hard-rules.lock.json"
 REQUIRED = {"agents/safety-rules-reviewer/agent.md": range(1, 8)}

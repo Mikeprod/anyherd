@@ -13,7 +13,8 @@ Run from anywhere:  python -I scripts/checks/check_claude_md_size.py
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the shared scripts/repo_paths.py
+from repo_paths import ROOT  # noqa: E402
 
 ROOT_LIMIT = 80  # lines in the root CLAUDE.md
 CRATE_LIMIT = 40  # lines in each crate's or the binary's CLAUDE.md
