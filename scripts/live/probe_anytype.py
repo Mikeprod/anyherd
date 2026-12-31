@@ -30,9 +30,10 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 DEFAULT_URL = "http://127.0.0.1:31009"
-DEFAULT_KEY_FILE = os.path.join("~", ".config", "anyherd", "key")
+DEFAULT_KEY_FILE = Path("~") / ".config" / "anyherd" / "key"
 DEFAULT_SOURCE_NAME = "anyherd-test-source"
 DEFAULT_TARGET_NAME = "anyherd-test-target"
 API_VERSION = "2025-11-08"
@@ -51,10 +52,9 @@ def load_key(env):
     key = (env.get("ANYHERD_API_KEY") or "").strip()
     if key:
         return key
-    path = os.path.expanduser(env.get("ANYHERD_KEY_FILE") or DEFAULT_KEY_FILE)
+    path = Path(env.get("ANYHERD_KEY_FILE") or DEFAULT_KEY_FILE).expanduser()
     try:
-        with open(path, encoding="utf-8") as handle:
-            key = handle.read().strip()
+        key = path.read_text(encoding="utf-8").strip()
     except OSError:
         raise ProbeError(
             f"No key at {path}. Pair the app once with 'anyherd auth', or set ANYHERD_KEY_FILE to the key file."

@@ -18,16 +18,17 @@ Exit status is 0 when all hold, 1 otherwise. Reads everything; writes the lock o
 Run from anywhere:  python -I scripts/checks/check_agent_rules.py [--update]
 """
 
-import glob
 import hashlib
 import json
-import os
 import re
 import sys
+from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CLAUDE = os.path.join(ROOT, "CLAUDE.md")
-LOCK = os.path.join(ROOT, "docs", "hard-rules.lock.json")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the shared scripts/repo_paths.py
+from repo_paths import ROOT  # noqa: E402
+
+CLAUDE = ROOT / "CLAUDE.md"
+LOCK = ROOT / "docs" / "hard-rules.lock.json"
 REQUIRED = {"agents/safety-rules-reviewer/agent.md": range(1, 8)}
 UPDATE_COMMAND = "python -I scripts/checks/check_agent_rules.py --update"
 
@@ -79,16 +80,16 @@ def lock_for(raw_by_number):
 
 
 def write_lock(raw_by_number, path=LOCK):
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
         json.dump(lock_for(raw_by_number), handle, indent=2, ensure_ascii=False)
         handle.write("\n")
 
 
 def read_lock(path=LOCK):
     """The lock content, or None when the file does not exist."""
-    if not os.path.exists(path):
+    if not path.exists():
         return None
-    with open(path, encoding="utf-8") as handle:
+    with path.open(encoding="utf-8") as handle:
         return json.load(handle)
 
 
@@ -170,15 +171,13 @@ def problems(raw_by_number, prompts, lock):
 
 
 def read(path):
-    with open(path, encoding="utf-8") as handle:
-        return handle.read()
+    return path.read_text(encoding="utf-8")
 
 
 def load_prompts():
     prompts = {}
-    for path in glob.glob(os.path.join(ROOT, "agents", "*", "agent.md")):
-        rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
-        prompts[rel] = read(path)
+    for path in ROOT.glob("agents/*/agent.md"):
+        prompts[path.relative_to(ROOT).as_posix()] = read(path)
     return prompts
 
 

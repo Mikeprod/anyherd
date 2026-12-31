@@ -27,39 +27,45 @@ Run from anywhere:  python -I scripts/checks/check_modules_map.py
 """
 
 import fnmatch
-import glob
-import os
 import re
 import sys
+from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-MAP = os.path.join(ROOT, "docs", "MODULES.md")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the shared scripts/repo_paths.py
+from repo_paths import ROOT  # noqa: E402
+
+MAP = ROOT / "docs" / "MODULES.md"
 SOURCE_DIRS = ["crates", "bin"]
+SKIP_DIRS = frozenset(("target", ".git"))
 HEADING = re.compile(r"^##\s.*?`((?:crates|bin)/[^`]+)`")
 TOKEN = re.compile(r"`([^`\s]+\.rs|[^`\s]+/|[^`\s]*\*[^`\s]*)`")
 FIRST_CELL = re.compile(r"^\|\s*`([^`\s]+)`")
 EXTRA_DIRS = ["crates/tui/src/render/tests/snapshots"]  # holds no .rs files
 
 
+def below(base):
+    """Every path under base, except those inside a folder named in SKIP_DIRS."""
+    for path in base.rglob("*"):
+        if not set(path.relative_to(base).parts) & SKIP_DIRS:
+            yield path
+
+
 def source_files():
     found = []
     for top in SOURCE_DIRS:
-        for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, top)):
-            dirnames[:] = [d for d in dirnames if d not in ("target", ".git")]
-            for name in filenames:
-                if name.endswith(".rs"):
-                    rel = os.path.relpath(os.path.join(dirpath, name), ROOT)
-                    found.append(rel.replace(os.sep, "/"))
+        for path in below(ROOT / top):
+            if path.name.endswith(".rs") and path.is_file():
+                found.append(path.relative_to(ROOT).as_posix())
     return sorted(found)
 
 
 def directories():
     found = set(EXTRA_DIRS)
     for top in SOURCE_DIRS:
-        base = os.path.join(ROOT, top)
-        for dirpath, dirnames, _ in os.walk(base):
-            dirnames[:] = [d for d in dirnames if d not in ("target", ".git")]
-            found.add(os.path.relpath(dirpath, ROOT).replace(os.sep, "/"))
+        base = ROOT / top
+        for path in [base, *below(base)]:
+            if path.is_dir():
+                found.add(path.relative_to(ROOT).as_posix())
     return found
 
 
@@ -130,26 +136,24 @@ def repeated_rows():
     """(map file, path) for each path that one map file lists in two table rows."""
     found = []
     for path in map_files():
-        with open(path, encoding="utf-8") as handle:
-            _, cells = extract(handle.read())
-        name = os.path.relpath(path, ROOT).replace(os.sep, "/")
+        _, cells = extract(path.read_text(encoding="utf-8"))
+        name = path.relative_to(ROOT).as_posix()
         found += [(name, cell) for cell in repeated(cells)]
     return found
 
 
 def map_files():
     """docs/MODULES.md first, then the MODULES.md of each crate and of bin/anyherd."""
-    crate_maps = glob.glob(os.path.join(ROOT, "crates", "*", "MODULES.md"))
-    bin_maps = glob.glob(os.path.join(ROOT, "bin", "*", "MODULES.md"))
-    return [MAP] + sorted(crate_maps) + sorted(bin_maps)
+    crate_maps = sorted((ROOT / "crates").glob("*/MODULES.md"))
+    bin_maps = sorted((ROOT / "bin").glob("*/MODULES.md"))
+    return [MAP] + crate_maps + bin_maps
 
 
 def read_maps():
     """Return (every resolved path token, resolved first-cell tokens) over all map files."""
     tokens, first_cells = [], []
     for path in map_files():
-        with open(path, encoding="utf-8") as handle:
-            file_tokens, file_cells = extract(handle.read())
+        file_tokens, file_cells = extract(path.read_text(encoding="utf-8"))
         tokens += file_tokens
         first_cells += file_cells
     return tokens, first_cells

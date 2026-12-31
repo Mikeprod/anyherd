@@ -111,31 +111,31 @@ step clippy cargo clippy --workspace --all-targets -- -D warnings
 
 step tests cargo test --workspace
 
-step "probe tests" "$PYTHON" -I scripts/tests/test_probe_anytype.py
+step "probe tests" "$PYTHON" -I -m unittest discover -s scripts/tests -t . -p test_probe_anytype.py
 
-step "module map tests" "$PYTHON" -I scripts/tests/test_check_modules_map.py
+step "module map tests" "$PYTHON" -I -m unittest discover -s scripts/tests -t . -p test_check_modules_map.py
 
 step "module map" "$PYTHON" -I scripts/checks/check_modules_map.py
 
-step "CLAUDE.md size tests" "$PYTHON" -I scripts/tests/test_check_claude_md_size.py
+step "CLAUDE.md size tests" "$PYTHON" -I -m unittest discover -s scripts/tests -t . -p test_check_claude_md_size.py
 
 step "CLAUDE.md size" "$PYTHON" -I scripts/checks/check_claude_md_size.py
 
-step "agent sync tests" "$PYTHON" -I scripts/tests/test_sync_agents.py
+step "agent sync tests" "$PYTHON" -I -m unittest discover -s scripts/tests -t . -p test_sync_agents.py
 
 step "agent copies" "$PYTHON" -I scripts/agents/sync_agents.py --check
 
-step "agent rules tests" "$PYTHON" -I scripts/tests/test_check_agent_rules.py
+step "agent rules tests" "$PYTHON" -I -m unittest discover -s scripts/tests -t . -p test_check_agent_rules.py
 
 step "agent rules" "$PYTHON" -I scripts/checks/check_agent_rules.py
 
-step "check scripts match" "$PYTHON" -I scripts/tests/test_check_scripts.py
+step "check scripts match" "$PYTHON" -I -m unittest discover -s scripts/tests -t . -p test_check_scripts.py
 
 step architecture "$PYTHON" -I scripts/checks/check_architecture.py
 
 step "decision records" "$PYTHON" -I scripts/checks/check_adr.py
 
-step "app version tests" "$PYTHON" -I scripts/tests/test_check_app_version.py
+step "app version tests" "$PYTHON" -I -m unittest discover -s scripts/tests -t . -p test_check_app_version.py
 
 step "app version" "$PYTHON" -I scripts/checks/check_app_version.py
 

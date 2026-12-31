@@ -1,6 +1,6 @@
 """Tests for scripts/live/probe_anytype.py, against a local stub of the Anytype API.
 
-    python -I scripts/tests/test_probe_anytype.py
+    python -I -m unittest discover -s scripts/tests -t . -p test_probe_anytype.py
 
 No Anytype is needed. Each test starts a stub server on 127.0.0.1 with a fixed
 answer, and runs the probe against it.
@@ -9,19 +9,17 @@ answer, and runs the probe against it.
 import contextlib
 import io
 import json
-import os
 import re
 import socket
-import sys
+import tempfile
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-SCRIPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "live")
-sys.path.insert(0, SCRIPTS)
-
-import probe_anytype as probe  # noqa: E402
+from scripts.live import probe_anytype as probe
+from scripts.repo_paths import LIVE, ROOT, SCRIPTS
 
 KEY = "test-key-not-real"
 SOURCE = {"id": "src-1", "name": "anyherd-test-source"}
@@ -130,7 +128,7 @@ class ProbeTests(unittest.TestCase):
     def test_missing_key_is_reported_before_any_request(self):
         status, out, err = self.run_probe(
             ANYHERD_API_KEY="",
-            ANYHERD_KEY_FILE=os.path.join(SCRIPTS, "no-such-key-file"),
+            ANYHERD_KEY_FILE=str(LIVE / "no-such-key-file"),
             ANYHERD_URL=closed_port_url(),
         )
         self.assertEqual(status, 1)
@@ -138,14 +136,11 @@ class ProbeTests(unittest.TestCase):
         self.assertIn("anyherd auth", err)
 
     def test_key_is_read_from_the_key_file_when_the_variable_is_unset(self):
-        import tempfile
-
         with tempfile.TemporaryDirectory() as folder:
-            key_path = os.path.join(folder, "key")
-            with open(key_path, "w", encoding="utf-8") as handle:
-                handle.write(f"{KEY}\n")
+            key_path = Path(folder) / "key"
+            key_path.write_text(f"{KEY}\n", encoding="utf-8")
             url = self.start(lambda _: json_page([SOURCE, TARGET]))
-            status, _, err = self.run_probe(ANYHERD_API_KEY="", ANYHERD_KEY_FILE=key_path, ANYHERD_URL=url)
+            status, _, err = self.run_probe(ANYHERD_API_KEY="", ANYHERD_KEY_FILE=str(key_path), ANYHERD_URL=url)
             self.assertEqual(status, 0, err)
             self.assertEqual(self.servers[-1].seen_headers[0]["Authorization"], f"Bearer {KEY}")
 
@@ -260,16 +255,13 @@ class LiveScriptPathTest(unittest.TestCase):
     """The live scripts call other scripts by path, so a moved file must not leave a stale path."""
 
     def test_every_script_path_in_the_live_scripts_exists(self):
-        root = os.path.join(SCRIPTS, "..", "..")
-        folder = os.path.join(root, "scripts")
-        names = [name for name in os.listdir(folder) if re.fullmatch(r"(clear-)?live-.*\.(ps1|sh)", name)]
+        names = [path.name for path in SCRIPTS.iterdir() if re.fullmatch(r"(clear-)?live-.*\.(ps1|sh)", path.name)]
         self.assertTrue(names)
         for name in names:
-            with open(os.path.join(folder, name), encoding="utf-8") as handle:
-                paths = re.findall(r"scripts[\\/][\w\\/.-]+\.(?:py|ps1|sh)", handle.read())
+            paths = re.findall(r"scripts[\\/][\w\\/.-]+\.(?:py|ps1|sh)", (SCRIPTS / name).read_text(encoding="utf-8"))
             for path in sorted(set(paths)):
                 with self.subTest(script=name, path=path):
-                    self.assertTrue(os.path.isfile(os.path.join(root, path.replace("\\", "/"))))
+                    self.assertTrue((ROOT / path.replace("\\", "/")).is_file())
 
 
 if __name__ == "__main__":

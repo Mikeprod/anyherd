@@ -13,18 +13,20 @@ the exception: every file in docs/adr/ is listed, folded under one menu entry.
 The look of the site (colours, fonts, favicon) is in docs/site/, which becomes the book's theme folder.
 """
 
-import os
 import re
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DOCS = os.path.join(ROOT, "docs")
-SITE = os.path.join(ROOT, "target", "docs-site")
-SRC = os.path.join(SITE, "src")
-THEME = os.path.join(SITE, "theme")
-HTML = os.path.join(SITE, "html")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the shared scripts/repo_paths.py
+from repo_paths import ROOT  # noqa: E402
+
+DOCS = ROOT / "docs"
+SITE = ROOT / "target" / "docs-site"
+SRC = SITE / "src"
+THEME = SITE / "theme"
+HTML = SITE / "html"
 COPIED_SUFFIXES = (".md", ".gif", ".png", ".svg")
 NOT_PAGES = ("fixtures", "site")
 ADR_FILE = re.compile(r"^\d{4}-.*\.md$")
@@ -60,20 +62,20 @@ DEVELOPER_GUIDE = [
 
 def copy_docs():
     """Copy the Markdown and image files of docs/ into the book source, keeping the layout."""
-    for dirpath, dirnames, filenames in os.walk(DOCS):
-        dirnames[:] = [d for d in dirnames if d not in NOT_PAGES]
-        for name in filenames:
-            if not name.endswith(COPIED_SUFFIXES):
-                continue
-            source = os.path.join(dirpath, name)
-            target = os.path.join(SRC, os.path.relpath(source, DOCS))
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            shutil.copyfile(source, target)
+    for source in DOCS.rglob("*"):
+        if not source.is_file() or not source.name.endswith(COPIED_SUFFIXES):
+            continue
+        relative = source.relative_to(DOCS)
+        if set(relative.parts[:-1]) & set(NOT_PAGES):
+            continue
+        target = SRC / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
 
 
 def first_heading(path):
     """Return the text of the first '# ' heading in a Markdown file."""
-    with open(path, encoding="utf-8") as handle:
+    with path.open(encoding="utf-8") as handle:
         for line in handle:
             if line.startswith("# "):
                 return line[2:].strip()
@@ -91,15 +93,15 @@ def adr_title(heading):
 
 def adr_entries():
     """One nested menu line for each record, so the menu can fold them under their index."""
-    adr_dir = os.path.join(DOCS, "adr")
-    names = sorted(n for n in os.listdir(adr_dir) if ADR_FILE.match(n))
-    return ["    " + link_line(adr_title(first_heading(os.path.join(adr_dir, n))), f"adr/{n}") for n in names]
+    adr_dir = DOCS / "adr"
+    names = sorted(path.name for path in adr_dir.iterdir() if ADR_FILE.match(path.name))
+    return ["    " + link_line(adr_title(first_heading(adr_dir / n)), f"adr/{n}") for n in names]
 
 
 def check_listed(entries):
     """Fail when a chapter named here is missing from docs/, so the list cannot drift silently."""
     for _, relative in entries:
-        if not os.path.isfile(os.path.join(DOCS, relative)):
+        if not (DOCS / relative).is_file():
             sys.exit(f"build_docs_site: docs/{relative} is listed in the site but does not exist")
 
 
@@ -112,7 +114,7 @@ def write_summary():
     lines.append(link_line("Decisions (ADRs)", "adr/README.md"))
     lines += adr_entries()
     lines += ["", "# Code reference", "", link_line("Rust crates", API_PAGE), ""]
-    with open(os.path.join(SRC, "SUMMARY.md"), "w", encoding="utf-8", newline="\n") as handle:
+    with (SRC / "SUMMARY.md").open("w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(lines))
 
 
@@ -132,7 +134,7 @@ def write_api_page():
         "</script>",
         "",
     ]
-    with open(os.path.join(SRC, API_PAGE), "w", encoding="utf-8", newline="\n") as handle:
+    with (SRC / API_PAGE).open("w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(lines))
 
 
@@ -159,7 +161,7 @@ def write_book_config():
         "enable = true\n"
         "level = 0\n"
     )
-    with open(os.path.join(SITE, "book.toml"), "w", encoding="utf-8", newline="\n") as handle:
+    with (SITE / "book.toml").open("w", encoding="utf-8", newline="\n") as handle:
         handle.write(config)
 
 
@@ -170,18 +172,18 @@ def run(command, cwd):
 def add_api_reference():
     """Build rustdoc for the workspace and place it under html/api/."""
     run(["cargo", "doc", "--workspace", "--no-deps", "--locked"], ROOT)
-    shutil.copytree(os.path.join(ROOT, "target", "doc"), os.path.join(HTML, "api"))
+    shutil.copytree(ROOT / "target" / "doc", HTML / "api")
 
 
 def main():
     shutil.rmtree(SITE, ignore_errors=True)
-    os.makedirs(SRC)
+    SRC.mkdir(parents=True)
     copy_docs()
-    shutil.copytree(os.path.join(DOCS, "site"), THEME)
+    shutil.copytree(DOCS / "site", THEME)
     write_summary()
     write_api_page()
     write_book_config()
-    run(["mdbook", "build", SITE], ROOT)
+    run(["mdbook", "build", str(SITE)], ROOT)
     add_api_reference()
     print(f"site written to {HTML}")
 

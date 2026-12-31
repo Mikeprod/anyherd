@@ -1,11 +1,9 @@
-"""Tests for scripts/checks/check_modules_map.py (run with: python -I -m unittest discover -s scripts/tests)."""
+"""Tests for scripts/checks/check_modules_map.py (run with: python -I -m unittest discover -s scripts/tests -t .)."""
 
-import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "checks"))
-import check_modules_map as check  # noqa: E402
+from scripts.checks import check_modules_map as check
 
 
 class MapFiles(unittest.TestCase):

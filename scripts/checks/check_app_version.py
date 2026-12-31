@@ -14,7 +14,9 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the shared scripts/repo_paths.py
+from repo_paths import ROOT  # noqa: E402
+
 CUTOFF = "2026-12-24"
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 VERSION_NOTE = re.compile(r"(?i)\bapp\b.{0,80}?\d+\.\d+|Anytype\.exe.{0,80}?\d+\.\d+")

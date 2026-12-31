@@ -62,31 +62,31 @@ Invoke-Step 'clippy' {
 
 Invoke-Step 'tests' { cargo test --workspace }
 
-Invoke-Step 'probe tests' { python -I scripts/tests/test_probe_anytype.py }
+Invoke-Step 'probe tests' { python -I -m unittest discover -s scripts/tests -t . -p test_probe_anytype.py }
 
-Invoke-Step 'module map tests' { python -I scripts/tests/test_check_modules_map.py }
+Invoke-Step 'module map tests' { python -I -m unittest discover -s scripts/tests -t . -p test_check_modules_map.py }
 
 Invoke-Step 'module map' { python -I scripts/checks/check_modules_map.py }
 
-Invoke-Step 'CLAUDE.md size tests' { python -I scripts/tests/test_check_claude_md_size.py }
+Invoke-Step 'CLAUDE.md size tests' { python -I -m unittest discover -s scripts/tests -t . -p test_check_claude_md_size.py }
 
 Invoke-Step 'CLAUDE.md size' { python -I scripts/checks/check_claude_md_size.py }
 
-Invoke-Step 'agent sync tests' { python -I scripts/tests/test_sync_agents.py }
+Invoke-Step 'agent sync tests' { python -I -m unittest discover -s scripts/tests -t . -p test_sync_agents.py }
 
 Invoke-Step 'agent copies' { python -I scripts/agents/sync_agents.py --check }
 
-Invoke-Step 'agent rules tests' { python -I scripts/tests/test_check_agent_rules.py }
+Invoke-Step 'agent rules tests' { python -I -m unittest discover -s scripts/tests -t . -p test_check_agent_rules.py }
 
 Invoke-Step 'agent rules' { python -I scripts/checks/check_agent_rules.py }
 
-Invoke-Step 'check scripts match' { python -I scripts/tests/test_check_scripts.py }
+Invoke-Step 'check scripts match' { python -I -m unittest discover -s scripts/tests -t . -p test_check_scripts.py }
 
 Invoke-Step 'architecture' { python -I scripts/checks/check_architecture.py }
 
 Invoke-Step 'decision records' { python -I scripts/checks/check_adr.py }
 
-Invoke-Step 'app version tests' { python -I scripts/tests/test_check_app_version.py }
+Invoke-Step 'app version tests' { python -I -m unittest discover -s scripts/tests -t . -p test_check_app_version.py }
 Invoke-Step 'app version' { python -I scripts/checks/check_app_version.py }
 
 Invoke-Step 'doc links' { python -I scripts/checks/check_links.py }

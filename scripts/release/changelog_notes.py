@@ -7,12 +7,14 @@ Exit status is 0 when the section exists and is not empty, 1 otherwise (message 
 Standard library only.
 """
 
-import os
 import re
 import sys
+from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CHANGELOG = os.path.join(ROOT, "CHANGELOG.md")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the shared scripts/repo_paths.py
+from repo_paths import ROOT  # noqa: E402
+
+CHANGELOG = ROOT / "CHANGELOG.md"
 HEADING = re.compile(r"^## \[([^\]]+)\]")
 
 
@@ -38,8 +40,7 @@ def main(argv):
         print("usage: changelog_notes.py VERSION", file=sys.stderr)
         return 2
     version = argv[1]
-    with open(CHANGELOG, encoding="utf-8") as handle:
-        body = section_for(handle.read(), version)
+    body = section_for(CHANGELOG.read_text(encoding="utf-8"), version)
     if body is None:
         print(f"CHANGELOG.md has no section for [{version}]", file=sys.stderr)
         return 1

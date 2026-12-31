@@ -19,6 +19,7 @@ Exit status is 0 when every commit conforms, 1 otherwise. Standard library only.
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 TYPES = ("build", "chore", "ci", "docs", "feat", "fix", "perf", "refactor", "test")
 GIT_OWN_SUBJECTS = ("Merge ", "fixup! ", "squash! ")
@@ -56,7 +57,7 @@ def commits(spec):
 
 def message_subject(path):
     """Return the first line of a commit message that is not a git comment."""
-    with open(path, encoding="utf-8") as handle:
+    with Path(path).open(encoding="utf-8") as handle:
         for line in handle:
             if not line.startswith("#") and line.strip():
                 return line.rstrip("\r\n")

@@ -1,4 +1,6 @@
-"""Tests for scripts/roadmap/roadmap_sync.py (run with: python -I scripts/tests/test_roadmap_sync.py).
+"""Tests for scripts/roadmap/roadmap_sync.py.
+
+Run from the repo root: python -I -m unittest discover -s scripts/tests -t . -p test_roadmap_sync.py
 
 gh is replaced by a small GitHub in memory. Nothing here reaches the network.
 """
@@ -8,14 +10,12 @@ import io
 import json
 import re
 import shutil
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "roadmap"))
-import roadmap_sync as sync  # noqa: E402
+from scripts.roadmap import roadmap_sync as sync
 
 ROADMAP = json.loads(sync.ITEMS_FILE.read_text(encoding="utf-8"))
 ITEM_COUNT = len(ROADMAP["items"])
