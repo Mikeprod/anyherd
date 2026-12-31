@@ -30,7 +30,8 @@ pub(super) fn spaces_loaded_emits_types_then_objects_for_first_space() {
         cmds,
         vec![
             Cmd::LoadTypes(SpaceId::new("s1")),
-            objects_of("s1", None, 1)
+            objects_of("s1", None, 1),
+            Cmd::LoadAccess(vec![SpaceId::new("s1")])
         ]
     );
 }

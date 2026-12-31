@@ -66,6 +66,10 @@ pub fn update(state: &mut AppState, msg: Msg) -> Vec<Cmd> {
 fn on_loaded(state: &mut AppState, msg: Msg) -> Vec<Cmd> {
     match msg {
         Msg::SpacesLoaded(result) => on_spaces_loaded(state, result),
+        Msg::AccessLoaded(loaded) => {
+            crate::access_flow::on_loaded(state, loaded);
+            vec![]
+        }
         Msg::TypesLoaded { space, result } => on_types_loaded(state, space, result),
         Msg::ObjectsLoaded {
             space,

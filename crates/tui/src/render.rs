@@ -121,13 +121,13 @@ pub fn render(frame: &mut Frame, state: &AppState) {
         render_log(frame, frame.area(), state, screen);
     }
     if let Some(target) = &state.move_target {
-        render_move_target(frame, frame.area(), target);
+        render_move_target(frame, frame.area(), state, target);
     } else if state.move_load.is_some() {
         render_move_loading(frame, frame.area());
     }
 }
 
-fn render_move_target(frame: &mut Frame, area: Rect, target: &MoveTarget) {
+fn render_move_target(frame: &mut Frame, area: Rect, state: &AppState, target: &MoveTarget) {
     let dim = Style::new().fg(Color::DarkGray);
     let mut lines = vec![Line::from(format!(
         "move {} to:",
@@ -135,7 +135,12 @@ fn render_move_target(frame: &mut Frame, area: Rect, target: &MoveTarget) {
     ))];
     for (index, space) in target.spaces.iter().enumerate() {
         let marker = if index == target.cursor { ">" } else { " " };
-        lines.push(Line::from(format!("{marker} {}", space.name)));
+        let read_only = if crate::access_flow::is_read_only(state, &space.id) {
+            "  (read)"
+        } else {
+            ""
+        };
+        lines.push(Line::from(format!("{marker} {}{read_only}", space.name)));
     }
     lines.push(Line::raw(""));
     lines.push(Line::styled("enter choose   j k move   esc cancel", dim));

@@ -74,6 +74,12 @@ pub fn on_target_key(state: &mut AppState, key: KeyEvent) -> Vec<Cmd> {
 }
 
 pub(super) fn choose_target(state: &mut AppState) -> Vec<Cmd> {
+    if let Some(name) = read_only_target(state) {
+        state.notice = Some(format!(
+            "your key can only read {name}. Choose a space it can write to."
+        ));
+        return vec![];
+    }
     let Some(picker) = state.move_target.take() else {
         return vec![];
     };
@@ -101,4 +107,11 @@ pub(super) fn choose_target(state: &mut AppState) -> Vec<Cmd> {
         reuse: BTreeMap::new(),
     });
     vec![cmd]
+}
+
+/// The name of the highlighted target when the key can only read it.
+fn read_only_target(state: &AppState) -> Option<String> {
+    let picker = state.move_target.as_ref()?;
+    let space = picker.spaces.get(picker.cursor)?;
+    crate::access_flow::is_read_only(state, &space.id).then(|| space.name.clone())
 }

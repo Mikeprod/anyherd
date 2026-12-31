@@ -8,6 +8,7 @@ fn profile(name: &str, prod: bool, usable: bool) -> ProfileInfo {
         name: name.to_owned(),
         prod,
         usable,
+        permission: anyherd_core::access::Permission::Unknown,
     }
 }
 

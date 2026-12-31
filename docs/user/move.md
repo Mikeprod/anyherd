@@ -31,7 +31,7 @@ Use `m` unless you have a reason not to.
 
 ### 1. Select and start
 
-Select the objects (see [Selecting objects](tui.md#selecting-objects)) and press `m`. Choose the target space from the list.
+Select the objects (see [Selecting objects](tui.md#selecting-objects)) and press `m`. Choose the target space from the list. Your key must be able to write to both spaces: `m` is refused on a space it can only read, and a target marked `(read)` cannot be chosen.
 
 ### 2. Review the dependencies
 

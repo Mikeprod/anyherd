@@ -2,6 +2,7 @@
 //! in `AppState::profile_request`, and the runtime performs the switch
 //! (`runtime/switch.rs`). A switch to a prod profile waits for its name to be typed.
 
+use anyherd_core::access::Permission;
 use crossterm::event::{KeyCode, KeyEvent};
 
 use crate::state::{AppState, ProfileInfo, ProfilePicker};
@@ -141,7 +142,11 @@ fn row_text(profile: &ProfileInfo, index: usize, active: usize, cursor: usize) -
     };
     let prod = if profile.prod { " PROD" } else { "" };
     let key = if profile.usable { "" } else { " (no key)" };
-    format!("{mark}{name}{prod}{key}")
+    let access = match profile.permission {
+        Permission::Unknown => String::new(),
+        known => format!(" ({})", known.label()),
+    };
+    format!("{mark}{name}{prod}{key}{access}")
 }
 
 /// Called when the runtime has switched the backend. The old profile's screen is

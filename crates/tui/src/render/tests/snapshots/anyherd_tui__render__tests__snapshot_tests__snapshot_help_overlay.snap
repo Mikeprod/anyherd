@@ -3,8 +3,8 @@ source: crates/tui/src/render/tests/snapshot_tests.rs
 expression: terminal.backend().to_string()
 ---
 "┌ Spaces ────────┐╔ Objects ═════════════════════════╗┌ Preview ─────────────────────────┐"
-"│> Wor┌ Help ─────────────────────────────────────────────────────────────────────┐      │"
-"│  Per│tab / shift-tab   move focus: spaces, objects, preview                     │      │"
+"│>    ┌ Help ─────────────────────────────────────────────────────────────────────┐      │"
+"│     │tab / shift-tab   move focus: spaces, objects, preview                     │      │"
 "│     │t                 focus the types pane                                     │      │"
 "│     │j k / arrows      move; preview: scroll                                    │      │"
 "│     │PgUp PgDn         objects, preview: a page at a time                       │      │"

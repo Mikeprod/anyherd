@@ -45,6 +45,8 @@ pub enum Msg {
         row: u16,
     },
     SpacesLoaded(Result<Vec<Space>, String>),
+    /// What the key may do in each space.
+    AccessLoaded(crate::access_flow::LoadedAccess),
     TypesLoaded {
         space: SpaceId,
         result: Result<Vec<ObjectType>, String>,
@@ -176,6 +178,8 @@ pub enum Msg {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Cmd {
     LoadSpaces,
+    /// Reads what the key may do in these spaces, and the own role in the shared ones.
+    LoadAccess(Vec<SpaceId>),
     LoadTypes(SpaceId),
     /// Lists one page of the objects of `space`, or only those of `type_key` when
     /// set, starting at `offset`.
