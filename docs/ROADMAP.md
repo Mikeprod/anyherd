@@ -82,10 +82,4 @@ and has not passed on the scratch spaces yet.
 
 ## Waiting for an answer
 
-Work that cannot start until the user answers questions in the [GitHub project](https://github.com/Mikeprod/anyherd/issues?q=is%3Aissue+is%3Aopen+label%3Aquestion).
-Each open question is an issue labelled `question`. The numbers below are the question numbers in its title. When an answer is recorded, the work moves on.
-
-| Work | Release | Waiting on | Notes | Labels and type |
-|---|---|---|---|---|
-| Restore from a backup | 0.4 | Q18 to Q23 (issues #174 to #179) | Needs its decision record (`restore-decisions`) before any code | `question` on each of #174 to #179; no issue type set |
-| Export of spaces | 1.3 | Q25 to Q27 (issues #181 to #183) | Needs a read-only spike and its decision record (`export-decisions`) first | `question` on each of #181 to #183; no issue type set |
+Work that cannot start until a question is answered is listed in the [open questions](https://github.com/Mikeprod/anyherd/issues?q=is%3Aissue+is%3Aopen+label%3Aquestion) on GitHub. Each one is an issue labelled `question`. When an answer is recorded, the issue is closed and the work moves on.
