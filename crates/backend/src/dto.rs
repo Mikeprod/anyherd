@@ -77,6 +77,11 @@ pub fn plural_name_of(document: &Value) -> Option<String> {
         .map(str::to_owned)
 }
 
+/// The id of a type, from the top-level `id` of its document.
+pub fn type_id_of(document: &Value) -> Option<String> {
+    document["id"].as_str().map(str::to_owned)
+}
+
 /// The emoji of an object's icon, from the top-level `icon` of its read. Only an
 /// emoji icon is returned: a named icon, a file or a bare colour is `None`, and a
 /// copy does not carry it yet (`docs/API-NOTES.md`, "Object icon, live spike").

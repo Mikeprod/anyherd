@@ -48,6 +48,7 @@ Checked on 2026-12-05 in `scratch term`:
 
 - **Object rows carry the type key**: list and search rows have `"type":"task"`. The editor reads it as `ObjectSummary.type_key`.
 - **Type properties**: `GET /v2/spaces/{space}/types/{key}` returns an AnyBlock document (`kind: object_type`). The properties a type defines are in `type_settings.property_definitions`, each with `property` (key), `format` and optional `section`. For `task` these are type, tag, backlinks, assignee, done, due_date, linked_projects, status, created_date, creator, links and three hidden date and user fields. They do not include `name`, `description`, `file_ext` or `size_in_bytes`. The `dataview` block's `properties` and `views[].columns` are not the type's list: they include properties the type does not define. The editor reads `property_definitions` and keeps the writable formats. Live: writing `description` on a `task` is stored, with a warning that it is not on the type.
+- **Type id** (2026-12-31, app 0.58.0, started 2026-12-31T13:49:57 local time; read only, in the `anyherd-test-source` space): `GET .../types/{key}` for `task`, `note` and `template` returns a top-level `id`, a string of 59 characters that is not the key. The rows of `GET .../types` have no id in the spec. Confirmed.
 - **Not checked**: the `views` in the document, and types with no `type_settings`.
 
 ## Bin (archived objects), live

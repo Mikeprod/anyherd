@@ -211,6 +211,14 @@ impl HttpBackend {
         Ok(crate::dto::defined_properties(&document))
     }
 
+    /// The type's id (`docs/API-NOTES.md`, "Type id").
+    pub(super) async fn type_id(&self, space: &SpaceId, type_key: &str) -> Result<Option<String>> {
+        let document: Value = self
+            .get_json(&format!("/v2/spaces/{space}/types/{type_key}"))
+            .await?;
+        Ok(crate::dto::type_id_of(&document))
+    }
+
     /// The type's plural name (`type_settings.plural_name`), if it has one.
     pub(super) async fn type_plural_name(
         &self,
