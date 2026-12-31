@@ -99,3 +99,25 @@ pub(super) async fn object_emoji_icon_reads_the_top_level_icon() {
     assert_eq!(icon, Some("📰".to_owned()));
     assert!(requests[0].starts_with("GET /v2/spaces/s1/objects/o1 HTTP/1.1"));
 }
+
+#[tokio::test]
+pub(super) async fn type_id_is_the_top_level_id_of_the_type_document() {
+    let (listener, base) = crate::test_server::bind();
+    let server = std::thread::spawn(move || {
+        crate::test_server::serve(
+            listener,
+            vec![(
+                200,
+                r#"{"id":"bafytype","kind":"object_type","type_settings":{}}"#,
+            )],
+        )
+    });
+
+    let id = crate::Backend::type_id(&backend_for(&base), &SpaceId::new("s1"), "task")
+        .await
+        .unwrap();
+
+    assert_eq!(id, Some("bafytype".to_owned()));
+    let requests = server.join().unwrap();
+    assert!(requests[0].starts_with("GET /v2/spaces/s1/types/task HTTP/1.1"));
+}

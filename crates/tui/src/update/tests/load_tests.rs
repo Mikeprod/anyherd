@@ -4,7 +4,7 @@ use anyherd_core::{ObjectId, SpaceId};
 
 use crossterm::event::KeyCode;
 
-use crate::state::{AppState, Detail, Load, Pane};
+use crate::state::{AppState, Detail, Load, Pane, Related};
 
 #[test]
 pub(super) fn init_requests_spaces() {
@@ -200,10 +200,17 @@ pub(super) fn detail_reply_for_selected_object_is_shown() {
             id: ObjectId::new("o1"),
             result: Ok(Detail {
                 done: false,
-                links: vec!["Task two".into()],
-                backlinks: vec!["Project Alpha".into()],
+                links: vec![Related {
+                    id: ObjectId::new("o2"),
+                    name: "Task two".into(),
+                }],
+                backlinks: vec![Related {
+                    id: ObjectId::new("o3"),
+                    name: "Project Alpha".into(),
+                }],
                 description: Some("Write the spike".into()),
                 body: "Read the API notes.".into(),
+                ..Detail::default()
             }),
         },
     );
@@ -211,10 +218,17 @@ pub(super) fn detail_reply_for_selected_object_is_shown() {
         state.detail,
         Load::Ready(Detail {
             done: false,
-            links: vec!["Task two".into()],
-            backlinks: vec!["Project Alpha".into()],
+            links: vec![Related {
+                id: ObjectId::new("o2"),
+                name: "Task two".into(),
+            }],
+            backlinks: vec![Related {
+                id: ObjectId::new("o3"),
+                name: "Project Alpha".into(),
+            }],
             description: Some("Write the spike".into()),
             body: "Read the API notes.".into(),
+            ..Detail::default()
         })
     );
 }

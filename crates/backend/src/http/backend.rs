@@ -201,6 +201,10 @@ impl Backend for HttpBackend {
         Self::create_type(self, space, key, name, properties, plural_name).await
     }
 
+    async fn type_id(&self, space: &SpaceId, type_key: &str) -> Result<Option<String>> {
+        Self::type_id(self, space, type_key).await
+    }
+
     async fn type_plural_name(&self, space: &SpaceId, type_key: &str) -> Result<Option<String>> {
         Self::type_plural_name(self, space, type_key).await
     }

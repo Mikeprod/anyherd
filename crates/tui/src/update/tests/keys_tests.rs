@@ -247,3 +247,21 @@ pub(super) fn ctrl_q_quits_with_caps_lock_on() {
     update(&mut state, Msg::Key(ctrl_q));
     assert!(state.quit, "ctrl+Q quits");
 }
+
+#[test]
+pub(super) fn i_switches_the_ids_view_on_and_off() {
+    let mut state = AppState::new();
+    assert!(!state.show_ids, "off at start");
+    update(&mut state, press(KeyCode::Char('i')));
+    assert!(state.show_ids);
+    update(&mut state, press(KeyCode::Char('i')));
+    assert!(!state.show_ids);
+}
+
+#[test]
+pub(super) fn switching_the_ids_view_shows_the_top_of_the_preview() {
+    let mut state = AppState::new();
+    state.preview_scroll = 7;
+    update(&mut state, press(KeyCode::Char('i')));
+    assert_eq!(state.preview_scroll, 0);
+}

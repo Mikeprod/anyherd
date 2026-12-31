@@ -291,6 +291,15 @@ pub trait Backend: Send + Sync {
         space: &SpaceId,
         type_key: &str,
     ) -> impl Future<Output = Result<Option<String>>> + Send;
+    /// The id of a type, from its document. The default says none, for backends that
+    /// do not give types an id.
+    fn type_id(
+        &self,
+        _space: &SpaceId,
+        _type_key: &str,
+    ) -> impl Future<Output = Result<Option<String>>> + Send {
+        async { Ok(None) }
+    }
     /// Adds a property to a type that exists, with its section if it has one. An
     /// unknown property is created by the API.
     fn add_type_property(

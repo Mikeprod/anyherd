@@ -142,6 +142,12 @@ fn on_app_key(state: &mut AppState, key: KeyEvent) -> Option<Vec<Cmd>> {
             state.focus = Pane::Types;
             vec![]
         }
+        // The ids are at the top of the preview, so the switch goes back there.
+        KeyCode::Char('i') => {
+            state.show_ids = !state.show_ids;
+            state.preview_scroll = 0;
+            vec![]
+        }
         _ => return None,
     };
     Some(cmds)

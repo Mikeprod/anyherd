@@ -141,6 +141,7 @@ fn with_long_preview() -> AppState {
         backlinks: vec![],
         description: None,
         body,
+        ..Default::default()
     });
     state
 }

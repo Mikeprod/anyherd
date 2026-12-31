@@ -12,7 +12,7 @@ use crate::markdown;
 
 use anyherd_core::ObjectSummary;
 
-use crate::state::{AppState, Detail, Load, Pane};
+use crate::state::{AppState, Detail, Load, Pane, Related};
 
 /// Rows of the dry run listed before the rest are summarised.
 pub(super) const PREVIEW_ROWS: usize = 8;
@@ -100,45 +100,83 @@ pub(super) fn done_line(done: bool) -> Line<'static> {
     Line::from(format!("Done: {mark}"))
 }
 
-/// One header line of the preview: a label and the names of the related objects,
-/// or "none" when there are none.
-pub(super) fn relation_line(label: &str, names: &[String]) -> Line<'static> {
-    let text = if names.is_empty() {
+/// The type of the object, and its id once the detail is read.
+fn type_line(object: &ObjectSummary, detail: &Load<Detail>) -> Line<'static> {
+    let id = match detail.ready() {
+        Some(detail) => format!("  ·  id {}", detail.type_id.as_deref().unwrap_or("unknown")),
+        None => String::new(),
+    };
+    labelled_line("Type", format!("{}{id}", object.type_key))
+}
+
+fn property_keys_line(keys: &[String]) -> Line<'static> {
+    let text = if keys.is_empty() {
         "none".to_owned()
     } else {
-        names
-            .iter()
-            .map(|name| display_name(name, "(untitled)").to_string())
-            .collect::<Vec<_>>()
-            .join(", ")
+        keys.join(", ")
     };
+    labelled_line("Property keys", text)
+}
+
+/// A header line of the preview: a dim label and its text.
+fn labelled_line(label: &str, text: String) -> Line<'static> {
     Line::from(vec![
         Span::styled(format!("{label}: "), Style::new().fg(Color::DarkGray)),
         Span::raw(text),
     ])
 }
 
+/// The name of a related object, with its id when the ids view is on.
+fn related_text(object: &Related, show_ids: bool) -> String {
+    let name = display_name(&object.name, "(untitled)");
+    if show_ids {
+        format!("{name} ({})", object.id)
+    } else {
+        name.to_string()
+    }
+}
+
+/// One header line of the preview: a label and the names of the related objects,
+/// or "none" when there are none.
+fn relation_line(label: &str, related: &[Related], show_ids: bool) -> Line<'static> {
+    let text = if related.is_empty() {
+        "none".to_owned()
+    } else {
+        related
+            .iter()
+            .map(|object| related_text(object, show_ids))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    labelled_line(label, text)
+}
+
 pub(super) fn preview_lines(state: &AppState) -> Vec<Line<'static>> {
     let Some(object) = state.selected_object() else {
         return vec![Line::from("Nothing selected")];
     };
-    let mut lines = vec![
-        Line::styled(
-            display_name(&state.object_name(object), "(untitled)"),
-            Style::new().add_modifier(Modifier::BOLD | Modifier::UNDERLINED),
-        ),
-        Line::styled(
+    let mut lines = vec![Line::styled(
+        display_name(&state.object_name(object), "(untitled)"),
+        Style::new().add_modifier(Modifier::BOLD | Modifier::UNDERLINED),
+    )];
+    if state.show_ids {
+        lines.push(Line::styled(
             format!("{}  ·  space {}", object.id, object.space),
             Style::new().fg(Color::DarkGray),
-        ),
-        Line::from(""),
-    ];
-    lines.extend(detail_lines(object, &state.detail));
+        ));
+        lines.push(type_line(object, &state.detail));
+    }
+    lines.push(Line::from(""));
+    lines.extend(detail_lines(object, &state.detail, state.show_ids));
     lines
 }
 
 /// The part of the preview under the header, for the state the detail is in.
-fn detail_lines(object: &ObjectSummary, detail: &Load<Detail>) -> Vec<Line<'static>> {
+fn detail_lines(
+    object: &ObjectSummary,
+    detail: &Load<Detail>,
+    show_ids: bool,
+) -> Vec<Line<'static>> {
     let dim = Style::new().fg(Color::DarkGray);
     match detail {
         Load::Idle => vec![],
@@ -157,19 +195,22 @@ fn detail_lines(object: &ObjectSummary, detail: &Load<Detail>) -> Vec<Line<'stat
                 dim,
             ),
         ],
-        Load::Ready(detail) => ready_lines(object, detail),
+        Load::Ready(detail) => ready_lines(object, detail, show_ids),
     }
 }
 
 /// The preview of a loaded object: its done state, its links, its description and its body.
-fn ready_lines(object: &ObjectSummary, detail: &Detail) -> Vec<Line<'static>> {
+fn ready_lines(object: &ObjectSummary, detail: &Detail, show_ids: bool) -> Vec<Line<'static>> {
     let dim = Style::new().fg(Color::DarkGray);
     let mut lines = Vec::new();
     if object.type_key == "task" {
         lines.push(done_line(detail.done));
     }
-    lines.push(relation_line("Links to", &detail.links));
-    lines.push(relation_line("Linked from", &detail.backlinks));
+    if show_ids {
+        lines.push(property_keys_line(&detail.property_keys));
+    }
+    lines.push(relation_line("Links to", &detail.links, show_ids));
+    lines.push(relation_line("Linked from", &detail.backlinks, show_ids));
     lines.push(Line::from(""));
     if let Some(description) = &detail.description {
         lines.push(Line::from(vec![

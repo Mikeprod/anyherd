@@ -10,6 +10,7 @@ Every key the app responds to, grouped by screen. Press `?` in the app to see th
 | `t` | Focus the Types pane |
 | `j` `k` or arrows | Move in the focused list. In the Preview, scroll it a line at a time |
 | `PgUp` `PgDn` | In Objects, move the highlight by the number of rows on screen. In the Preview, scroll it a page at a time |
+| `i` | Show or hide the IDs in the Preview: the object ID and space, the type ID, the property keys and the linked object IDs |
 | `/` | Open the filter bar. `enter` applies, `esc` leaves it |
 | `F` | Clear the filter |
 | `space` | Types: filter by the highlighted type (or the Bin row). Objects: select or deselect the object |
