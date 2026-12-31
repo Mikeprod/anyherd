@@ -9,7 +9,7 @@ Every key the app responds to, grouped by screen. Press `?` in the app to see th
 | `tab` / `shift+tab` | Move focus between Spaces, Objects and Preview |
 | `t` | Focus the Types pane |
 | `j` `k` or arrows | Move in the focused list. In the Preview, scroll it a line at a time |
-| `PgUp` `PgDn` | In the Preview, scroll it a page at a time |
+| `PgUp` `PgDn` | In Objects, move the highlight by the number of rows on screen. In the Preview, scroll it a page at a time |
 | `/` | Open the filter bar. `enter` applies, `esc` leaves it |
 | `F` | Clear the filter |
 | `space` | Types: filter by the highlighted type (or the Bin row). Objects: select or deselect the object |

@@ -3,11 +3,11 @@ source: crates/tui/src/render/tests/snapshot_tests.rs
 expression: terminal.backend().to_string()
 ---
 "┌ Spaces ────────┐╔ Objects ═════════════════════════╗┌ Preview ─────────────────────────┐"
-"│> Work          │║/ to filter                       ║│Write the spike                   │"
-"│  Per┌ Help ─────────────────────────────────────────────────────────────────────┐      │"
-"│     │tab / shift-tab   move focus: spaces, objects, preview                     │      │"
+"│> Wor┌ Help ─────────────────────────────────────────────────────────────────────┐      │"
+"│  Per│tab / shift-tab   move focus: spaces, objects, preview                     │      │"
 "│     │t                 focus the types pane                                     │      │"
-"│     │j k / arrows      move; preview: scroll, PgUp PgDn page                    │      │"
+"│     │j k / arrows      move; preview: scroll                                    │      │"
+"│     │PgUp PgDn         objects, preview: a page at a time                       │      │"
 "│     │/                 filter bar (enter applies, esc cancels)                  │      │"
 "│     │F                 clear the filter                                         │      │"
 "│     │space             Types: filter by type or Bin; Objects: select            │.     │"

@@ -101,7 +101,7 @@ pub(super) fn page_keys_scroll_the_preview_only_when_it_has_focus() {
     state.focus = Pane::Objects;
     update(&mut state, press(KeyCode::PageDown));
     assert_eq!(state.preview_scroll, 0);
-    state.focus = Pane::Preview;
+    let mut state = with_long_preview();
     update(&mut state, press(KeyCode::PageDown));
     assert_eq!(state.preview_scroll, 10);
     update(&mut state, press(KeyCode::PageUp));
@@ -160,4 +160,93 @@ pub(super) fn holding_a_key_past_the_end_stops_at_the_last_row() {
         limit - 1,
         "the way back must not wait for the extra presses"
     );
+}
+
+/// Sixty objects in s1, with the Objects pane focused and the first one highlighted.
+fn with_many_objects() -> AppState {
+    let mut state = with_objects();
+    let objects = (1..=60)
+        .map(|n| object(&format!("o{n}"), "s1", &format!("Row {n:02}")))
+        .collect();
+    state.objects = crate::state::Load::Ready(objects);
+    state
+}
+
+/// The object rows a real frame shows on the state's screen.
+fn rows_drawn(state: &AppState) -> usize {
+    let backend = ratatui::backend::TestBackend::new(state.screen.width, state.screen.height);
+    let mut terminal = ratatui::Terminal::new(backend).unwrap();
+    terminal
+        .draw(|frame| crate::render::render(frame, state))
+        .unwrap();
+    let screen = terminal.backend().to_string();
+    screen.matches("[ ] [T] Row").count()
+}
+
+#[test]
+pub(super) fn page_keys_move_the_object_highlight_by_the_rows_on_screen() {
+    for height in [24, 40] {
+        let mut state = with_many_objects();
+        state.screen.height = height;
+        let page = rows_drawn(&state);
+        assert!(page > 10 && page < 60, "{page} rows on screen");
+        update(&mut state, press(KeyCode::PageDown));
+        assert_eq!(state.selected_object, page);
+        update(&mut state, press(KeyCode::PageUp));
+        assert_eq!(state.selected_object, 0);
+    }
+}
+
+#[test]
+pub(super) fn page_keys_stop_at_the_first_and_last_object() {
+    let mut state = with_many_objects();
+    state.selected_object = 57;
+    update(&mut state, press(KeyCode::PageDown));
+    assert_eq!(state.selected_object, 59);
+    assert!(update(&mut state, press(KeyCode::PageDown)).is_empty());
+    assert_eq!(state.selected_object, 59);
+    state.selected_object = 2;
+    update(&mut state, press(KeyCode::PageUp));
+    assert_eq!(state.selected_object, 0);
+}
+
+#[test]
+pub(super) fn page_down_counts_only_the_objects_the_filter_shows() {
+    let mut state = with_many_objects();
+    apply_filter(&mut state, "name:\"Row 1\"");
+    assert_eq!(state.visible_objects().len(), 10);
+    update(&mut state, press(KeyCode::PageDown));
+    assert_eq!(state.selected_object, 9);
+}
+
+#[test]
+pub(super) fn page_down_moves_one_row_on_a_screen_too_small_for_the_list() {
+    let mut state = with_many_objects();
+    state.screen.height = 3;
+    update(&mut state, press(KeyCode::PageDown));
+    assert_eq!(state.selected_object, 1);
+}
+
+#[test]
+pub(super) fn page_down_keeps_the_selection_and_the_preview_follows() {
+    let mut state = with_many_objects();
+    update(&mut state, press(KeyCode::Char(' ')));
+    state.preview_scroll = 3;
+    let request = state.detail_request;
+    let cmds = update(&mut state, press(KeyCode::PageDown));
+    assert_eq!(state.selected, [ObjectId::new("o1")].into_iter().collect());
+    assert_eq!(state.preview_scroll, 0);
+    assert_eq!(state.detail_request, request + 1);
+    assert!(!cmds.is_empty(), "the new object's preview is asked for");
+}
+
+#[test]
+pub(super) fn page_keys_do_nothing_in_the_spaces_and_types_panes() {
+    for pane in [Pane::Spaces, Pane::Types] {
+        let mut state = with_many_objects();
+        state.focus = pane;
+        let before = state.clone();
+        assert!(update(&mut state, press(KeyCode::PageDown)).is_empty());
+        assert_eq!(state, before);
+    }
 }

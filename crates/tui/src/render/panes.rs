@@ -194,12 +194,17 @@ pub(super) fn object_line(
     Line::from(spans)
 }
 
+/// Splits the inside of the Objects pane into the filter bar and the object rows.
+pub(super) fn split_filter_bar(inner: Rect) -> [Rect; 2] {
+    Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(inner)
+}
+
 /// The Objects pane: the filter bar on the first row, then the visible objects.
 pub(super) fn render_objects(frame: &mut Frame, area: Rect, state: &AppState) {
     let block = pane_block("Objects", state.focus == Pane::Objects);
     let inner = block.inner(area);
     frame.render_widget(block, area);
-    let [bar, body] = Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(inner);
+    let [bar, body] = split_filter_bar(inner);
     frame.render_widget(Paragraph::new(filter_bar_line(state)), bar);
     match &state.objects {
         Load::Idle => {}

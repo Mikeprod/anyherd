@@ -163,8 +163,8 @@ fn on_selection_key(state: &mut AppState, key: KeyEvent) -> Option<Vec<Cmd>> {
         },
         KeyCode::Char('a') => select_all_visible(state),
         KeyCode::Char('A') => clear_selection(state),
-        KeyCode::PageDown if state.focus == Pane::Preview => scroll_preview(state, PREVIEW_PAGE),
-        KeyCode::PageUp if state.focus == Pane::Preview => scroll_preview(state, -PREVIEW_PAGE),
+        KeyCode::PageDown => move_page(state, 1),
+        KeyCode::PageUp => move_page(state, -1),
         _ => return None,
     };
     Some(cmds)
@@ -207,6 +207,19 @@ pub(super) fn scroll_preview(state: &mut AppState, delta: isize) -> Vec<Cmd> {
     let shown = state.preview_scroll.min(limit);
     state.preview_scroll = shown.saturating_add_signed(delta).min(limit);
     vec![]
+}
+
+/// Moves by `pages` pages: the highlight in Objects, the text in Preview. The other
+/// panes have no page keys.
+fn move_page(state: &mut AppState, pages: isize) -> Vec<Cmd> {
+    match state.focus {
+        Pane::Objects => {
+            let rows = isize::try_from(crate::render::object_page_rows(state).max(1)).unwrap_or(1);
+            move_selection(state, pages * rows)
+        }
+        Pane::Preview => scroll_preview(state, pages * PREVIEW_PAGE),
+        Pane::Spaces | Pane::Types => vec![],
+    }
 }
 
 pub(super) fn move_selection(state: &mut AppState, delta: isize) -> Vec<Cmd> {

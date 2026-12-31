@@ -9,6 +9,7 @@ Add entries under `## [Unreleased]` as changes merge. `scripts/release.ps1` move
 ### Added
 
 - `-p` is the short form of `--profile`: `anyherd -p test list`. See [Command line](docs/user/cli.md).
+- `PgUp` and `PgDn` move through the object list a page at a time. They used to work in the preview only. See [Keys](docs/user/keys.md).
 
 ### Changed
 

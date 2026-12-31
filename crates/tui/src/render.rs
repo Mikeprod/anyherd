@@ -77,6 +77,12 @@ pub(crate) fn preview_inner(state: &AppState, screen: Rect) -> Rect {
     Block::bordered().inner(areas(state, screen).preview)
 }
 
+/// The object rows that fit on the screen in `state.screen`.
+pub(crate) fn object_page_rows(state: &AppState) -> u16 {
+    let inner = Block::bordered().inner(areas(state, state.screen).objects);
+    split_filter_bar(inner)[1].height
+}
+
 pub fn render(frame: &mut Frame, state: &AppState) {
     let width = usize::from(frame.area().width);
     let Areas {

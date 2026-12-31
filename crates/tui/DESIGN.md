@@ -25,8 +25,10 @@ Keys
 
 - `tab` / `shift-tab`: move focus between Spaces, Objects and Preview. Types is not in the cycle.
 - `t`: focus the Types pane.
-- `j` `k` / arrows: move in a list. In Preview they scroll a line at a time. `PgUp` `PgDn`
-  scroll a page. The preview scroll resets when the selection changes.
+- `j` `k` / arrows: move in a list. In Preview they scroll a line at a time. The preview scroll
+  resets when the selection changes.
+- `PgUp` `PgDn`: in Objects, move the highlight by the number of rows on screen, stopping at the
+  first and last object. In Preview, scroll a page. In Spaces and Types, nothing.
 - The preview loads once the highlight has rested on an object for 300 ms. A link target in
   another space opened in this session is shown with that space's name (ADR-0026).
 - `/`: focus the filter bar. `esc` leaves it. Enter applies, Esc discards the draft.
