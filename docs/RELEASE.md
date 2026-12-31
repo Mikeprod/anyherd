@@ -51,7 +51,7 @@ The **publish crates to crates.io** job runs only for tags without a hyphen and 
 
 ## Cutting a release
 
-1. Merge the release work into `main` and make sure CI is green there. Check that `CHANGELOG.md` has the release's entries under `## [Unreleased]`.
+1. Merge the release work into `main` and make sure CI is green there. Check that `CHANGELOG.md` has the release's entries under `## [Unreleased]`. If the first-run settings file (`NEW_CONFIG` in `crates/cli/src/config.rs`) changed since the last release, save it in `crates/cli/tests/settings/` as `v<version>.toml` and merge that first. A test then checks that every later release still loads it (ADR-0050). To write the file, run Anyherd once with `XDG_CONFIG_HOME` set to an empty temporary folder.
 2. On `main`, with a clean working tree, run:
 
    ```powershell

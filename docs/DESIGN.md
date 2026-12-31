@@ -138,12 +138,25 @@ The move flow, its steps and the move log are in [crates/move/DESIGN.md](../crat
 ## 9. Configuration
 
 `$XDG_CONFIG_HOME/anyherd/config.toml`. The first run writes the file with every value set.
-A missing value stops Anyherd with an error naming the table and the key. The code has no
-defaults for these values (ADR-0021). The folders and variables from before the rename from
-anyterm are not read (ADR-0040). ADR-0050 decides a format version, harmless defaults and
-migration for this file; it is not built yet.
+The folders and variables from before the rename from anyterm are not read (ADR-0040).
+
+At start, Anyherd reads the file in this order (ADR-0050):
+
+1. Read the file as plain TOML and check `version` in `[settings]`. Missing means 1.
+2. A newer version stops Anyherd. An older one goes to the migration question; without
+   approval, Anyherd stops and the file is unchanged. No older version exists yet.
+3. Accept old names and places of a setting, with a warning for each. The first is
+   `default_profile` at the top of the file.
+4. Fill in a missing `kind` or `api_version` in `[backend]`, with a warning for each.
+5. Let profiles inherit from `[backend]`, then stop on a missing `url` or `prod`.
+6. Show the warnings: on stderr for a command, in the status bar for the app.
+
+Loading never writes to the file. The version check comes before the typed read, because a
+newer file may hold values this release cannot read.
 
 ```toml
+[settings]
+version = 1                   # the file's format; managed by Anyherd
 default_profile = "prod"      # used without --profile; unset means [backend]
 
 [backend]

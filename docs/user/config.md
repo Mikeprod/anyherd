@@ -1,6 +1,6 @@
 # Configuration
 
-Anyherd creates its configuration file on the first run, in the default location below. The file holds every value Anyherd needs, each with a comment that says what it does. Anyherd has no built-in values: a value missing from the file stops Anyherd with an error that names it. Edit the file to change a value, or to talk to more than one Anytype instance (for example a test instance and a real one). The API key is not in this file: `anyherd auth` saves it in the key file.
+Anyherd creates its configuration file on the first run, in the default location below. The file holds every value Anyherd needs, each with a comment that says what it does. If `kind` or `api_version` is missing, Anyherd uses a default and shows a warning. If `url` or `prod` is missing, Anyherd stops with an error that names it, because a wrong guess could reach the wrong Anytype instance. Edit the file to change a value, or to talk to more than one Anytype instance (for example a test instance and a real one). The API key is not in this file: `anyherd auth` saves it in the key file.
 
 ## Where the file is
 
@@ -15,11 +15,34 @@ To use another file, start Anyherd with `--config`:
 anyherd --config path/to/config.toml
 ```
 
-If you name a file that does not exist, Anyherd stops with an error. If the default file does not exist, Anyherd writes it with the values shown in the first-run file, and then uses them. An existing file is never overwritten. If the default file cannot be written, Anyherd stops with an error. An empty file, or a file without a value Anyherd needs, also stops Anyherd with an error that names the table and the value.
+If you name a file that does not exist, Anyherd stops with an error. If the default file does not exist, Anyherd writes it with the values shown in the first-run file, and then uses them. An existing file is never overwritten. If the default file cannot be written, Anyherd stops with an error. An empty file, or a file without `url` or `prod`, also stops Anyherd with an error that names the table and the value.
+
+## The `[settings]` table
+
+```toml
+[settings]
+version = 1
+default_profile = "test"
+```
+
+| Key | Required | Meaning |
+|---|---|---|
+| `version` | no | The version of the file's format. Anyherd manages it, so do not change it. A file without it, such as one from Anyherd 0.2, has version 1. |
+| `default_profile` | no | The profile used when `--profile` is not given. Without it, `[backend]` is used. It must name a `[profiles.<name>]` table, or be `"default"` for `[backend]`. |
+
+Anyherd 0.2 had `default_profile` at the top of the file, above the first table. That still works, with a warning that shows the line to put under `[settings]`. If the file has it in both places with different values, Anyherd stops with an error that names both. `anyherd profile default <name>` writes it under `[settings]` and removes the old line.
+
+Anyherd 0.2 does not read `[settings]`. If you go back to 0.2, move `default_profile` to the top of the file again. Otherwise 0.2 uses `[backend]`. It also needs `kind` and `api_version` in `[backend]`.
+
+### A file from a newer release
+
+If the file has a newer version than Anyherd supports, Anyherd stops and leaves the file unchanged. Use a newer Anyherd release.
+
+If a later release needs a newer version of the file, it asks before it changes anything. It keeps the old file next to the new one, as `config.toml.v1.bak`. If you say no, or if it is not running in a terminal and cannot ask, it leaves the file unchanged and names the last release that supports it. No file needs this today.
 
 ## One instance: the `[backend]` table
 
-Without profiles, the file has one table. It is the profile called `default`. The table must set all four values:
+Without profiles, `[backend]` is the only instance. It is the profile called `default`:
 
 ```toml
 [backend]
@@ -31,11 +54,13 @@ prod = false
 
 | Key | Required | Meaning |
 |---|---|---|
-| `kind` | yes | The only value accepted in this version is `"http"`. Any other value stops Anyherd with an error. |
+| `kind` | no | Unset: `"http"`, with a warning. The only value accepted in this version is `"http"`. Any other value stops Anyherd with an error. |
 | `url` | yes | Where the Anytype desktop app listens. Set `http://127.0.0.1:31009` unless Anytype uses another address. |
-| `api_version` | yes | The API version Anyherd asks for. Set `2025-11-08` unless Anytype asks you to change it. |
+| `api_version` | no | The API version Anyherd asks for. Unset: `2025-11-08`, the version this release is built for, with a warning. Change it only if Anytype asks you to. |
 | `prod` | yes | `false` or `true`. `true` marks the profile as the real data. In the app, switching to it asks for its name first. See below. |
 | `key_file` | no | The file the API key is read from and saved to. Unset: `key`, next to the config file. `~/` is expanded. |
+
+The warning for a missing value names the table, the key and the default, and shows the line to add to the file. It appears at each start until you add the line. A command prints it to stderr, so its output does not change. The app shows it in the status bar until you press a key. Anyherd never writes the default to the file.
 
 ## Several instances: profiles
 
@@ -44,6 +69,8 @@ Each Anytype instance issues its own API key, so each profile needs its own key 
 A profile takes `url`, `kind`, `api_version` and `prod` from `[backend]` unless it sets them itself. So a profile only needs the values that differ from `[backend]`. Its `key_file` is never taken from `[backend]`, so each profile keeps its own key.
 
 ```toml
+[settings]
+version = 1
 default_profile = "prod"
 
 [profiles.test]
@@ -56,7 +83,7 @@ prod = true
 
 | Setting | Meaning |
 |---|---|
-| `default_profile` | The profile used when `--profile` is not given. Without it, `[backend]` is used. It must name a `[profiles.<name>]` table. |
+| `default_profile` | The profile used when `--profile` is not given. See [The `[settings]` table](#the-settings-table). |
 | `[profiles.<name>]` | One more profile. It sets the values that differ from `[backend]`; the rest are inherited. The name may use letters, digits, `-` and `_`. `default` is a reserved profile name. |
 | `prod = true` | In the app, switching to this profile asks you to type its name first. |
 

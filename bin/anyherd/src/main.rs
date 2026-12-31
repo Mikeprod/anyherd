@@ -1,7 +1,8 @@
+use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 
 use anyherd_backend::HttpBackend;
-use anyherd_cli::config::{self, Config, Selected};
+use anyherd_cli::config::{self, migrate, Config, Selected};
 use anyherd_cli::{list, move_cmd, profile_edit, profiles, setup};
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
@@ -127,14 +128,20 @@ async fn main() -> Result<()> {
             create_first_config(path)?;
         }
     }
-    let config = load_config(path.as_deref())?;
+    let (config, warnings) = load_config(path.as_deref())?;
+    // The app shows them itself: its screen would cover a line printed here.
+    if cli.command.is_some() {
+        for warning in &warnings {
+            eprintln!("warning: {warning}");
+        }
+    }
     match cli.command {
         // The profile commands do not need a selected profile, so an unknown
         // `--profile` does not stop them.
         Some(Command::Profile { action }) => {
             profile_command(path.as_deref(), &config, action).await
         }
-        command => run(command, &config, cli.profile.as_deref()).await,
+        command => run(command, &config, cli.profile.as_deref(), warnings).await,
     }
 }
 
@@ -176,7 +183,13 @@ fn config_file(path: Option<&Path>) -> Result<&Path> {
     path.context("cannot find a home folder for config.toml. Pass --config <FILE>")
 }
 
-async fn run(command: Option<Command>, config: &Config, profile: Option<&str>) -> Result<()> {
+/// `warnings` are for the app. A command has printed them already.
+async fn run(
+    command: Option<Command>,
+    config: &Config,
+    profile: Option<&str>,
+    warnings: Vec<String>,
+) -> Result<()> {
     let selected = config::select(config, profile)?;
     match command {
         Some(Command::Profile { .. }) => Ok(()),
@@ -225,13 +238,13 @@ async fn run(command: Option<Command>, config: &Config, profile: Option<&str>) -
             }
             Ok(())
         }
-        None => run_app(config, &selected).await,
+        None => run_app(config, &selected, warnings).await,
     }
 }
 
 /// Opens every profile and runs the TUI on the selected one. The command line opens the
 /// profiles; the TUI gets its own type for them.
-async fn run_app(config: &Config, selected: &Selected) -> Result<()> {
+async fn run_app(config: &Config, selected: &Selected, warnings: Vec<String>) -> Result<()> {
     let opened = profiles::open_all(config, selected).await?;
     let active = opened
         .iter()
@@ -245,7 +258,7 @@ async fn run_app(config: &Config, selected: &Selected) -> Result<()> {
             backend: profile.backend,
         })
         .collect();
-    anyherd_tui::run(profiles, active).await?;
+    anyherd_tui::run(profiles, active, warnings).await?;
     Ok(())
 }
 
@@ -256,7 +269,7 @@ async fn backend_for(selected: &Selected) -> Result<HttpBackend> {
 }
 
 /// Writes the first config file at the default location, if there is none. A file that
-/// cannot be written stops anyherd: the code has no defaults to run on.
+/// cannot be written stops anyherd: `url` and `prod` have no default to run on.
 fn create_first_config(path: &Path) -> Result<()> {
     match config::create_if_missing(path) {
         Ok(true) => eprintln!("Created the config file {}.", path.display()),
@@ -273,9 +286,10 @@ fn config_path(explicit: Option<PathBuf>) -> Option<PathBuf> {
     explicit.or_else(|| config::default_path(xdg.as_deref(), home.as_deref()))
 }
 
-/// Reads and checks the config file. The file must exist and hold every value: the
-/// code has no defaults. The error names the file, and then the value that is missing.
-fn load_config(path: Option<&Path>) -> Result<Config> {
+/// Reads and checks the config file, which must exist. Returns the config and the text of
+/// each warning. A missing `url` or `prod` is an error that names the file, and then the
+/// value.
+fn load_config(path: Option<&Path>) -> Result<(Config, Vec<String>)> {
     let Some(path) = path else {
         anyhow::bail!("cannot find a home folder for config.toml. Pass --config <FILE>")
     };
@@ -284,10 +298,31 @@ fn load_config(path: Option<&Path>) -> Result<Config> {
     }
     let text = std::fs::read_to_string(path)
         .map_err(|error| anyhow::anyhow!("cannot read {}: {error}", path.display()))?;
-    let config =
-        config::parse(&text).with_context(|| format!("in the config file {}", path.display()))?;
-    config::validate(&config)?;
-    Ok(config)
+    let text = migrate_config(path, &text)
+        .with_context(|| format!("in the config file {}", path.display()))?;
+    let loaded =
+        config::load(&text).with_context(|| format!("in the config file {}", path.display()))?;
+    config::validate(&loaded.config)?;
+    Ok((loaded.config, config::log_warnings(&loaded.warnings, path)))
+}
+
+/// Moves a file in an older version to the current one, if the user approves. Without a
+/// terminal nobody can answer, so the answer is no. Returns the text to load.
+fn migrate_config(path: &Path, text: &str) -> Result<String> {
+    let (stdin, stderr) = (std::io::stdin(), std::io::stderr());
+    migrate::run(
+        path,
+        text,
+        migrate::STEPS,
+        config::CONFIG_VERSION.0,
+        |new| config::validate(&config::parse(new)?),
+        |planned| {
+            if !(stdin.is_terminal() && stderr.is_terminal()) {
+                return Ok(false);
+            }
+            migrate::ask(planned, path, stdin.lock(), stderr.lock())
+        },
+    )
 }
 
 #[cfg(test)]

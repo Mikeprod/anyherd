@@ -50,7 +50,7 @@ ADR-0021 rejected defaults in the code because a default that is wrong for the u
 - Inheritance from `[backend]` stays as in ADR-0021. A value that is missing after inheritance is the one these rules apply to.
 - Filling in a default happens in memory. It does not write the file.
 - Anyherd warns the user when it uses a default. The warning names the table, the key and the default value, and shows the line to add to the settings file, with the file's path, to set the value. It appears at each start until the value is set.
-- The command line prints the warning to stderr, so output for scripts (`--json`) does not change. The TUI shows it as a notice. It is also written to the application log.
+- The command line prints the warning to stderr, so output for scripts (`--json`) does not change. The TUI shows it as a notice. It is also sent as a `tracing` event; no application log saves it yet (see History).
 
 **Migration**
 
@@ -90,11 +90,18 @@ ADR-0021 rejected defaults in the code because a default that is wrong for the u
 
 ## Verification
 
-Not built yet, so nothing has run. When it is built:
-
-- The repo keeps a sample settings file from each released version, and a test checks that each one loads or migrates. The first is a file written by 0.2.1 (issue #32).
-- Unit tests cover a file without `version`, a newer version, a missing value with a harmless default and its warning, a missing `url`, a missing `prod`, each deprecated name or form and its warning, an old and a new name with different values, a migration that is approved, and one that is not (the file is unchanged and the message names the older release).
+- Version: the tests in `crates/cli/src/config/version.rs` cover a file without `version`, a bad value, a newer version refused before its values are read, and an older version.
+- Defaults: the tests in `crates/cli/src/config.rs` cover a missing `kind` or `api_version` and its warning, profiles that inherit a default, and a missing `url` or `prod`.
+- Renamed and moved settings: the tests in `crates/cli/src/config/moves.rs` cover an old name, both names with the same and with different values, and `default_profile` at the top of the file. The tests in `crates/cli/src/profile_edit.rs` cover where the key is written.
+- Migration: the tests in `crates/cli/src/config/migrate/tests.rs` cover an approved migration, a refused one, no answer, a copy that already exists, a result that does not load, a file that changed during the question, and a linked file (Unix only). They use a made-up step from version 1 to 2, because no real step exists yet.
+- Samples: `crates/cli/tests/settings_samples.rs` loads each file in `crates/cli/tests/settings/`. The first is the first-run file of 0.2.1.
+- The app: `crates/tui/src/runtime.rs` and `crates/tui/src/render/tests/status_tests.rs` cover the warning in the status bar.
 
 ## History
 
 - 2026-12-29: recorded. Supersedes the settings loading part of ADR-0021.
+- 2026-12-29: built (issue #32), with these additions, approved by the user:
+  - `version` and `default_profile` are in a `[settings]` table, so their place in the file does not depend on the order of its lines. A `default_profile` at the top of the file, where 0.2.x reads it, still works with a warning.
+  - The file holds only the main version. The minor version is kept in the code (`CONFIG_VERSION`, now 1.0), and a change that is not breaking raises it without touching the file.
+  - Warnings and migrations are sent as `tracing` events. No application log saves them yet: that needs its own decision and issue.
+  - A migration keeps the old file as `config.toml.v1.bak`, or `config.toml.v1.2.bak` when that name is taken, and then puts the new file at `config.toml`. Under any other name, no start and no `--config` path would find it.

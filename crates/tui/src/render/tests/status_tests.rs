@@ -238,6 +238,30 @@ pub(super) fn a_warning_is_labelled_warning_not_error() {
     assert!(!text.contains(" error: "), "{text}");
 }
 
+/// The text of the two settings warnings, as the command line builds them.
+#[test]
+pub(super) fn a_long_settings_warning_is_shown_in_full() {
+    let mut state = AppState::new();
+    let one = |key: &str, value: &str| {
+        format!(
+            "[backend] has no {key}, so Anyherd uses the default \"{value}\". To set it, add this \
+             line under [backend] in C:\\Users\\someone\\.config\\anyherd\\config.toml: \
+             {key} = \"{value}\""
+        )
+    };
+    let warning = [one("kind", "http"), one("api_version", "2025-11-08")].join(" ");
+    state.warning = Some(warning.clone());
+    let mut terminal = Terminal::new(TestBackend::new(40, 24)).unwrap();
+    terminal.draw(|frame| render(frame, &state)).unwrap();
+    let buffer = terminal.backend().buffer();
+    let screen: String = buffer.content().iter().map(|cell| cell.symbol()).collect();
+    assert!(
+        screen.contains(&format!(" warning: {warning}")),
+        "{}",
+        terminal.backend()
+    );
+}
+
 #[test]
 pub(super) fn a_long_notice_is_shown_in_full_across_rows() {
     let mut state = AppState::new();

@@ -1,0 +1,40 @@
+# Anyherd configuration. Anyherd created this file on its first run.
+# Every value Anyherd needs is set here. Without 'url' or 'prod', Anyherd stops with an
+# error that names the missing one. Without 'kind' or 'api_version', it uses a default and
+# shows a warning.
+#
+# The API key is not in this file. `anyherd auth` pairs with the Anytype desktop app
+# and saves the key in the key file, next to this file. Until then, a command that
+# needs the key asks you to pair.
+
+[settings]
+# The version of this file's format. Anyherd manages it, so do not change it.
+version = 1
+# The profile used without --profile. Unset: the [backend] table. `anyherd profile
+# default <name>` sets it.
+default_profile = "default"
+
+[backend]
+# The only value accepted in this version.
+kind = "http"
+# Where the Anytype desktop app listens. Change it only if Anytype uses another address.
+url = "http://127.0.0.1:31009"
+# The API version anyherd asks for. Change it only if Anytype asks you to.
+api_version = "2025-11-08"
+# The file the API key is read from and saved to. Unset: `key`, next to this file.
+# key_file = "path/to/key"
+# Marks this instance as real data. In the app, switching to it asks for its name.
+prod = false
+
+# More instances: add a [profiles.<name>] table for each one. A profile takes url,
+# kind, api_version and prod from [backend] unless it sets them. See
+# docs/user/config.md, "Several instances: profiles".
+
+[profiles.headless]
+kind = "http"
+# Where the headless Anytype server listens.
+url = "http://127.0.0.1:31012"
+api_version = "2025-11-08"
+# Never taken from [backend]. This is also the file used when it is unset.
+key_file = "~/.config/anyherd/key_headless"
+prod = false

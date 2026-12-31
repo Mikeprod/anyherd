@@ -61,3 +61,5 @@ separate key files. A shell variable must not point a run at the wrong instance.
 
 - 2026-12-29: the settings loading part is superseded by ADR-0050. The profiles, the file
   location and the rest of this record still hold.
+- 2026-12-29: `default_profile` moves to the `[settings]` table (ADR-0050). At the top of the file
+  it still works, with a warning.
