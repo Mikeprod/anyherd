@@ -12,6 +12,7 @@ pub(super) const HELP_LINES: &[&str] = &[
     "t                 focus the types pane",
     "j k / arrows      move; preview: scroll",
     "PgUp PgDn         objects, preview: a page at a time",
+    "i                 preview: show or hide the ids and keys",
     "/                 filter bar (enter applies, esc cancels)",
     "F                 clear the filter",
     "space             Types: filter by type or Bin; Objects: select",

@@ -29,6 +29,9 @@ Keys
   resets when the selection changes.
 - `PgUp` `PgDn`: in Objects, move the highlight by the number of rows on screen, stopping at the
   first and last object. In Preview, scroll a page. In Spaces and Types, nothing.
+- `i`: switch the IDs view of the Preview on or off (ADR-0027). It adds the type key and id, the
+  property keys, and the id of each linked object. It also adds the object id and space line under
+  the name. Off at start, so the preview shows the name only.
 - The preview loads once the highlight has rested on an object for 300 ms. A link target in
   another space opened in this session is shown with that space's name (ADR-0026).
 - `/`: focus the filter bar. `esc` leaves it. Enter applies, Esc discards the draft.

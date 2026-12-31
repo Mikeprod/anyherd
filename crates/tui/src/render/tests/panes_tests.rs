@@ -287,6 +287,7 @@ pub(super) fn the_preview_scrolls_and_stops_once_its_last_row_is_shown() {
         backlinks: vec![],
         description: None,
         body,
+        ..Detail::default()
     });
     let mut terminal = Terminal::new(TestBackend::new(80, 24)).unwrap();
     terminal.draw(|frame| render(frame, &state)).unwrap();
@@ -316,6 +317,7 @@ pub(super) fn a_task_shows_its_done_box() {
         description: None,
         done: true,
         body: String::new(),
+        ..Detail::default()
     });
     assert!(draw(&state).contains("Done: [x]"));
     state.detail = Load::Ready(Detail {
@@ -324,6 +326,7 @@ pub(super) fn a_task_shows_its_done_box() {
         description: None,
         done: false,
         body: String::new(),
+        ..Detail::default()
     });
     assert!(draw(&state).contains("Done: [ ]"));
 }
@@ -340,6 +343,64 @@ pub(super) fn an_object_that_is_not_a_task_shows_no_done_line() {
         description: None,
         done: true,
         body: String::new(),
+        ..Detail::default()
     });
     assert!(!draw(&state).contains("Done:"));
+}
+
+/// The preview's text, one line per row, before it is wrapped to the pane.
+fn preview_text(state: &AppState) -> Vec<String> {
+    preview_lines(state).iter().map(Line::to_string).collect()
+}
+
+#[test]
+pub(super) fn the_ids_view_shows_the_type_the_property_keys_and_the_linked_ids() {
+    let mut state = loaded();
+    state.show_ids = true;
+    let text = preview_text(&state);
+    for line in [
+        "o1  ·  space s1",
+        "Type: task  ·  id bafytype",
+        "Property keys: done, linked_projects",
+        "Links to: Task two (o3)",
+        "Linked from: Project Alpha (o4)",
+    ] {
+        assert!(
+            text.iter().any(|row| row == line),
+            "no {line:?} in {text:#?}"
+        );
+    }
+}
+
+#[test]
+pub(super) fn the_type_and_linked_ids_are_hidden_when_the_view_is_off() {
+    let text = preview_text(&loaded()).join("\n");
+    for id in ["bafytype", "Property keys", "o3", "o4"] {
+        assert!(!text.contains(id), "{id} shown in {text}");
+    }
+}
+
+#[test]
+pub(super) fn a_type_id_that_could_not_be_read_says_so() {
+    let mut state = loaded();
+    state.show_ids = true;
+    state.detail = Load::Ready(Detail::default());
+    let text = preview_text(&state);
+    assert!(
+        text.contains(&"Type: task  ·  id unknown".to_owned()),
+        "{text:#?}"
+    );
+    assert!(
+        text.contains(&"Property keys: none".to_owned()),
+        "{text:#?}"
+    );
+}
+
+#[test]
+pub(super) fn the_type_key_shows_when_the_object_has_no_text_preview() {
+    let mut state = loaded();
+    state.show_ids = true;
+    state.detail = Load::Unavailable("HTTP 500".into());
+    let text = preview_text(&state);
+    assert!(text.contains(&"Type: task".to_owned()), "{text:#?}");
 }

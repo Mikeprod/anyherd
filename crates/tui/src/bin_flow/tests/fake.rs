@@ -18,11 +18,26 @@ pub struct Fake {
     pub fail: Vec<String>,
     pub statuses: Vec<(String, String, u16)>,
     pub archived: Vec<(String, String)>,
+    /// The objects a preview can read. Empty for the tests that read none.
+    pub nodes: Vec<Node>,
+    /// The properties and the referrers of every object in `nodes`.
+    pub values: BTreeMap<String, PropertyValue>,
+    pub referrers: Vec<ObjectSummary>,
+    /// The id of every type. None answers with an error.
+    pub type_id: Option<String>,
 }
 
 impl Fake {
     pub fn calls(&self) -> Vec<String> {
         self.calls.lock().unwrap().clone()
+    }
+
+    /// `value` when the test gave objects to preview, else the refusal.
+    fn for_preview<T>(&self, value: T) -> Result<T> {
+        if self.nodes.is_empty() {
+            return Err(unused());
+        }
+        Ok(value)
     }
 }
 
@@ -48,17 +63,17 @@ impl Backend for Fake {
         Err(unused())
     }
     async fn object_markdown(&self, _space: &SpaceId, _id: &ObjectId) -> Result<String> {
-        Err(unused())
+        self.for_preview(String::new())
     }
     async fn properties(&self, _space: &SpaceId) -> Result<Vec<Property>> {
-        Err(unused())
+        self.for_preview(Vec::new())
     }
     async fn object_properties(
         &self,
         _space: &SpaceId,
         _id: &ObjectId,
     ) -> Result<BTreeMap<String, PropertyValue>> {
-        Err(unused())
+        self.for_preview(self.values.clone())
     }
     async fn object_node(
         &self,
@@ -66,6 +81,9 @@ impl Backend for Fake {
         id: &ObjectId,
         _reference_keys: &BTreeSet<String>,
     ) -> Result<Node> {
+        if let Some(node) = self.nodes.iter().find(|node| node.id == *id) {
+            return Ok(node.clone());
+        }
         match self
             .statuses
             .iter()
@@ -103,10 +121,10 @@ impl Backend for Fake {
         Err(unused())
     }
     async fn object_body_links(&self, _space: &SpaceId, _id: &ObjectId) -> Result<Vec<ObjectId>> {
-        Err(unused())
+        self.for_preview(Vec::new())
     }
     async fn object_mentions(&self, _space: &SpaceId, _id: &ObjectId) -> Result<Vec<Mention>> {
-        Err(unused())
+        self.for_preview(Vec::new())
     }
     async fn referrers(
         &self,
@@ -114,7 +132,7 @@ impl Backend for Fake {
         _id: &ObjectId,
         _keys: &BTreeSet<String>,
     ) -> Result<Vec<ObjectSummary>> {
-        Err(unused())
+        self.for_preview(self.referrers.clone())
     }
     async fn type_property_defs(
         &self,
@@ -147,6 +165,9 @@ impl Backend for Fake {
         _plural_name: Option<&str>,
     ) -> Result<()> {
         Err(unused())
+    }
+    async fn type_id(&self, _space: &SpaceId, _type_key: &str) -> Result<Option<String>> {
+        self.type_id.clone().map(Some).ok_or_else(unused)
     }
     async fn type_plural_name(&self, _space: &SpaceId, _type_key: &str) -> Result<Option<String>> {
         Err(unused())

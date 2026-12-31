@@ -10,6 +10,7 @@ Add entries under `## [Unreleased]` as changes merge. `scripts/release.ps1` move
 
 - `-p` is the short form of `--profile`: `anyherd -p test list`. See [Command line](docs/user/cli.md).
 - `PgUp` and `PgDn` move through the object list a page at a time. They used to work in the preview only. See [Keys](docs/user/keys.md).
+- `i` shows or hides the IDs in the preview: the type's key and ID, the keys of the object's properties, and the ID of each linked object. The object ID and space are hidden with the other IDs, off at start. See [Keys](docs/user/keys.md).
 - The configuration file has a `[settings]` table with a `version` number. A file without it still loads. A file from a newer release that this one cannot read stops Anyherd with a message, and is not changed. See [Configuration](docs/user/config.md#the-settings-table).
 
 ### Changed

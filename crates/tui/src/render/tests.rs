@@ -12,7 +12,7 @@ use ratatui::{
     style::{Color, Modifier},
 };
 
-use crate::state::Detail;
+use crate::state::{Detail, Related};
 mod copy_tests;
 mod panes_tests;
 mod snapshot_tests;
@@ -22,6 +22,13 @@ fn draw(state: &AppState) -> String {
     let mut terminal = Terminal::new(TestBackend::new(80, 14)).unwrap();
     terminal.draw(|frame| render(frame, state)).unwrap();
     terminal.backend().to_string()
+}
+
+fn related(id: &str, name: &str) -> Related {
+    Related {
+        id: ObjectId::new(id),
+        name: name.into(),
+    }
 }
 
 fn loaded() -> AppState {
@@ -57,8 +64,10 @@ fn loaded() -> AppState {
     ]);
     state.detail = Load::Ready(Detail {
         done: false,
-        links: vec!["Task two".into()],
-        backlinks: vec!["Project Alpha".into()],
+        type_id: Some("bafytype".into()),
+        property_keys: vec!["done".into(), "linked_projects".into()],
+        links: vec![related("o3", "Task two")],
+        backlinks: vec![related("o4", "Project Alpha")],
         description: Some("Write the spike.".into()),
         body: "First **check** the *API*.\n\n- read `API-NOTES.md`\n- record results\n\n> Keep it short.\n"
             .to_string(),

@@ -8,6 +8,10 @@ use anyherd_backend::{ApiKey, HttpBackend};
 
 use super::load_detail;
 
+fn names(related: &[crate::state::Related]) -> Vec<&str> {
+    related.iter().map(|object| object.name.as_str()).collect()
+}
+
 #[tokio::test]
 #[ignore = "writes to ANYHERD_TEST_SPACE and ANYHERD_TARGET_SPACE; needs a running Anytype"]
 pub(super) async fn the_preview_finds_a_mention_in_another_opened_space() {
@@ -83,10 +87,10 @@ fn check_mention_preview(
     source_label: &str,
 ) {
     println!("alone: {:?}  found: {:?}", alone.links, found.links);
-    assert_eq!(alone.links, vec!["(not in the spaces opened)".to_owned()]);
+    assert_eq!(names(&alone.links), ["(not in the spaces opened)"]);
     assert_eq!(
-        found.links,
-        vec![format!("mention-live-{stamp}-far (in {source_label})")]
+        names(&found.links),
+        [format!("mention-live-{stamp}-far (in {source_label})")]
     );
     assert!(
         alone
@@ -135,8 +139,16 @@ pub(super) async fn the_preview_names_links_and_backlinks() {
     }
     let outgoing = outgoing.unwrap();
     let incoming = incoming.unwrap();
-    assert_eq!(outgoing.links, vec!["preview probe to".to_string()]);
+    assert_eq!(outgoing.links.len(), 1);
+    assert_eq!(outgoing.links[0].name, "preview probe to");
+    assert_eq!(outgoing.links[0].id, to);
+    assert!(outgoing.type_id.is_some(), "the type id was not read");
+    assert!(outgoing
+        .property_keys
+        .contains(&"linked_projects".to_string()));
     assert!(outgoing.backlinks.is_empty());
-    assert_eq!(incoming.backlinks, vec!["preview probe from".to_string()]);
+    assert_eq!(incoming.backlinks.len(), 1);
+    assert_eq!(incoming.backlinks[0].name, "preview probe from");
+    assert_eq!(incoming.backlinks[0].id, from);
     assert!(incoming.links.is_empty());
 }

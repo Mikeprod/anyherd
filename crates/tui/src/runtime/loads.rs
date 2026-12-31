@@ -8,7 +8,7 @@ use anyherd_move::ExecError;
 
 use crate::markdown;
 
-use crate::state::Detail;
+use crate::state::{Detail, Related};
 
 use crate::update::{Msg, ObjectFailure};
 
@@ -103,8 +103,8 @@ pub(super) async fn load_labels<B: Backend>(
 
 /// The space's properties, and the defined keys of each type.
 /// The preview of one object: its Markdown split into the description (its
-/// `description` property) and the body, plus the names of the objects it links
-/// to and of the objects that link to it.
+/// `description` property) and the body, plus the objects it links to, the objects
+/// that link to it, and the ids the ids view shows.
 pub(super) async fn load_detail<B: Backend>(
     backend: &B,
     space: &SpaceId,
@@ -121,9 +121,16 @@ pub(super) async fn load_detail<B: Backend>(
     let body = markdown::body_without_title_and_description(&markdown, description.as_deref());
 
     let keys = anyherd_core::props::reference_keys(&backend.properties(space).await?);
+    let node = backend.object_node(space, id, &keys).await?;
+    // The id is an extra: a type that cannot be read must not stop the preview.
+    let type_id = backend
+        .type_id(space, &node.type_key)
+        .await
+        .unwrap_or_default();
     let mut links = Vec::new();
-    for target in backend.object_node(space, id, &keys).await?.refs {
-        links.push(label(&locate(backend, space, &target, others).await?));
+    for target in node.refs {
+        let name = label(&locate(backend, space, &target, others).await?);
+        links.push(Related { id: target, name });
     }
     let body = mark_other_space_mentions(backend, space, id, others, &body).await?;
     let body = append_missing_links(backend, space, id, others, &body).await?;
@@ -142,9 +149,14 @@ pub(super) async fn load_detail<B: Backend>(
         .referrers(space, id, &keys)
         .await?
         .into_iter()
-        .map(|object| object.name)
+        .map(|object| Related {
+            id: object.id,
+            name: object.name,
+        })
         .collect();
     Ok(Detail {
+        type_id,
+        property_keys: properties.into_keys().collect(),
         links,
         backlinks,
         description,
@@ -228,3 +240,6 @@ pub(super) async fn write_values<B: Backend>(
         warnings,
     }
 }
+
+#[cfg(test)]
+mod tests;

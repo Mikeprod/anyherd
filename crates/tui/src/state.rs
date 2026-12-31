@@ -52,16 +52,27 @@ impl Pane {
 /// shows it from the object list.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Detail {
-    /// Names of the objects this one links to, in the order of its properties.
-    pub links: Vec<String>,
-    /// Names of the objects that link to this one.
-    pub backlinks: Vec<String>,
+    /// The id of the object's type. None when it could not be read.
+    pub type_id: Option<String>,
+    /// The keys of the properties set on the object.
+    pub property_keys: Vec<String>,
+    /// The objects this one links to, in the order of its properties.
+    pub links: Vec<Related>,
+    /// The objects that link to this one.
+    pub backlinks: Vec<Related>,
     /// The object's `description` property, when it has one.
     pub description: Option<String>,
     /// Whether the `done` checkbox is ticked. An object without the property is not done.
     pub done: bool,
     /// The Markdown body, without the title line and the description line.
     pub body: String,
+}
+
+/// An object the previewed one is linked with: its id, and the name shown for it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Related {
+    pub id: ObjectId,
+    pub name: String,
 }
 
 /// State of one asynchronous load.
@@ -192,6 +203,8 @@ pub struct AppState {
     pub detail_request: u64,
     /// The first row of the preview shown, counted from its top. Back to 0 when the selection changes.
     pub preview_scroll: usize,
+    /// Whether the preview shows the type, property and linked object ids (`i`).
+    pub show_ids: bool,
     /// The terminal's area, set by the event loop before each message, so the
     /// preview can stop its scroll at the end of the text.
     pub screen: Rect,
@@ -281,6 +294,7 @@ impl AppState {
             detail: Load::Idle,
             detail_request: 0,
             preview_scroll: 0,
+            show_ids: false,
             screen: Rect::new(0, 0, 80, 24),
             focus: Pane::Spaces,
             help_open: false,
