@@ -5,7 +5,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "checks"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from repo_paths import CHECKS  # noqa: E402
+
+sys.path.insert(0, str(CHECKS))
 import check_agent_rules as check  # noqa: E402
 
 CLAUDE = """# CLAUDE.md: anyherd

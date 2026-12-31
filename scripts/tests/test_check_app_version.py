@@ -4,7 +4,10 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "checks"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from repo_paths import CHECKS, ROOT  # noqa: E402
+
+sys.path.insert(0, str(CHECKS))
 import check_app_version as check  # noqa: E402
 
 
@@ -46,8 +49,7 @@ class LiveItemsNeedAppVersion(unittest.TestCase):
 
 class RuleTextIsPresent(unittest.TestCase):
     def test_missing_rule_text_is_reported(self):
-        root = Path(__file__).resolve().parent.parent.parent
-        self.assertEqual(check.rule_problems(root), [])
+        self.assertEqual(check.rule_problems(ROOT), [])
 
 
 if __name__ == "__main__":

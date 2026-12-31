@@ -19,8 +19,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-SCRIPTS = Path(__file__).resolve().parent.parent / "live"
-sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from repo_paths import LIVE, ROOT, SCRIPTS  # noqa: E402
+
+sys.path.insert(0, str(LIVE))
 
 import probe_anytype as probe  # noqa: E402
 
@@ -131,7 +133,7 @@ class ProbeTests(unittest.TestCase):
     def test_missing_key_is_reported_before_any_request(self):
         status, out, err = self.run_probe(
             ANYHERD_API_KEY="",
-            ANYHERD_KEY_FILE=str(SCRIPTS / "no-such-key-file"),
+            ANYHERD_KEY_FILE=str(LIVE / "no-such-key-file"),
             ANYHERD_URL=closed_port_url(),
         )
         self.assertEqual(status, 1)
@@ -258,15 +260,13 @@ class LiveScriptPathTest(unittest.TestCase):
     """The live scripts call other scripts by path, so a moved file must not leave a stale path."""
 
     def test_every_script_path_in_the_live_scripts_exists(self):
-        root = SCRIPTS.parent.parent
-        folder = root / "scripts"
-        names = [path.name for path in folder.iterdir() if re.fullmatch(r"(clear-)?live-.*\.(ps1|sh)", path.name)]
+        names = [path.name for path in SCRIPTS.iterdir() if re.fullmatch(r"(clear-)?live-.*\.(ps1|sh)", path.name)]
         self.assertTrue(names)
         for name in names:
-            paths = re.findall(r"scripts[\\/][\w\\/.-]+\.(?:py|ps1|sh)", (folder / name).read_text(encoding="utf-8"))
+            paths = re.findall(r"scripts[\\/][\w\\/.-]+\.(?:py|ps1|sh)", (SCRIPTS / name).read_text(encoding="utf-8"))
             for path in sorted(set(paths)):
                 with self.subTest(script=name, path=path):
-                    self.assertTrue((root / path.replace("\\", "/")).is_file())
+                    self.assertTrue((ROOT / path.replace("\\", "/")).is_file())
 
 
 if __name__ == "__main__":

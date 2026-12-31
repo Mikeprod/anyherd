@@ -8,9 +8,11 @@ import sys
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent.parent
-BASH = ROOT / "scripts" / "check.sh"
-POWERSHELL = ROOT / "scripts" / "check.ps1"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from repo_paths import SCRIPTS  # noqa: E402
+
+BASH = SCRIPTS / "check.sh"
+POWERSHELL = SCRIPTS / "check.ps1"
 
 BASH_STEP = re.compile(r'^step (?:"([^"]+)"|(\S+))')
 POWERSHELL_STEP = re.compile(r"^Invoke-Step '([^']+)'")

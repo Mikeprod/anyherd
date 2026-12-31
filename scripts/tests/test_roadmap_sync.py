@@ -14,7 +14,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "roadmap"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from repo_paths import ROADMAP_FOLDER  # noqa: E402
+
+sys.path.insert(0, str(ROADMAP_FOLDER))
 import roadmap_sync as sync  # noqa: E402
 
 ROADMAP = json.loads(sync.ITEMS_FILE.read_text(encoding="utf-8"))

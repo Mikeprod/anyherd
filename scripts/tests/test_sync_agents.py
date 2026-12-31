@@ -5,7 +5,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "agents"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from repo_paths import AGENTS_FOLDER  # noqa: E402
+
+sys.path.insert(0, str(AGENTS_FOLDER))
 import sync_agents as sync  # noqa: E402
 
 AGENT = "---\nname: demo\ndescription: A demo.\n---\n\nBody.\n"
