@@ -10,6 +10,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import socket
 import sys
 import threading
@@ -253,6 +254,22 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(status, 0, err)
         self.assertIn("ANYHERD_TEST_SPACE=a", out)
         self.assertIn("ANYHERD_TARGET_SPACE=b", out)
+
+
+class LiveScriptPathTest(unittest.TestCase):
+    """The live scripts call other scripts by path, so a moved file must not leave a stale path."""
+
+    def test_every_script_path_in_the_live_scripts_exists(self):
+        root = os.path.join(SCRIPTS, "..", "..")
+        folder = os.path.join(root, "scripts")
+        names = [name for name in os.listdir(folder) if re.fullmatch(r"(clear-)?live-.*\.(ps1|sh)", name)]
+        self.assertTrue(names)
+        for name in names:
+            with open(os.path.join(folder, name), encoding="utf-8") as handle:
+                paths = re.findall(r"scripts[\\/][\w\\/.-]+\.(?:py|ps1|sh)", handle.read())
+            for path in sorted(set(paths)):
+                with self.subTest(script=name, path=path):
+                    self.assertTrue(os.path.isfile(os.path.join(root, path.replace("\\", "/"))))
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ if (-not $env:ANYHERD_TEST_SPACE -or -not $env:ANYHERD_API_KEY) {
     throw 'Load the environment first: . .\scripts\live-env.ps1'
 }
 $python = if ($env:PYTHON) { $env:PYTHON } else { 'python' }
-$verified = & $python -I scripts\probe_anytype.py
+$verified = & $python -I scripts\live\probe_anytype.py
 if ($LASTEXITCODE -ne 0) { throw 'The live test setup check failed. See the message above.' }
 if (-not ($verified -contains "ANYHERD_TEST_SPACE=$($env:ANYHERD_TEST_SPACE)")) {
     throw 'ANYHERD_TEST_SPACE is not the source scratch space. Load the environment: . .\scripts\live-env.ps1'

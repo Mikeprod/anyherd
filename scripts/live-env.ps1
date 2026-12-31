@@ -2,7 +2,7 @@
 # repository root and dot-source it:
 #   . .\scripts\live-env.ps1
 # It reads the key from the key file and never prints it. The two scratch spaces
-# are found by name by scripts\probe_anytype.py, which must pass before anything
+# are found by name by scripts\live\probe_anytype.py, which must pass before anything
 # is exported. Uses $env:PYTHON if set, else python.
 
 $ErrorActionPreference = 'Stop'
@@ -33,8 +33,8 @@ if (-not $env:ANYHERD_API_KEY) {
     if (Test-Path $keyPath) { $env:ANYHERD_API_KEY = (Get-Content $keyPath -Raw).Trim() }
 }
 
-if (-not (Test-Path 'scripts\probe_anytype.py')) { throw 'Run this from the repository root: . .\scripts\live-env.ps1' }
-$probeOutput = & $python -I scripts\probe_anytype.py
+if (-not (Test-Path 'scripts\live\probe_anytype.py')) { throw 'Run this from the repository root: . .\scripts\live-env.ps1' }
+$probeOutput = & $python -I scripts\live\probe_anytype.py
 if ($LASTEXITCODE -ne 0) { throw 'The live test setup check failed. See the message above.' }
 
 foreach ($line in $probeOutput) {
