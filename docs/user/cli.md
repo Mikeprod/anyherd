@@ -16,7 +16,7 @@ anyherd [--config <FILE>] [-p, --profile <NAME>] [command]
 | `auth` | Pair with the Anytype desktop app and save a new key |
 | `list` | Print the objects that match a filter |
 | `move` | Plan or run a move of objects to another space |
-| `profile list` | Show the configured profiles, their URL, whether each is prod, and whether a key is saved |
+| `profile list` | Show the configured profiles, their URL, whether each is prod, what its key may do, and whether a key is saved |
 | `profile add` | Add a profile to the configuration and pair it |
 | `profile default` | Choose the profile used without `--profile` |
 | `profile prod` | Mark an existing profile as prod, or unmark it with `--off` |
@@ -34,13 +34,15 @@ Pairs with the desktop app and saves a new key, even if one is saved already. Th
 anyherd profile list
 ```
 
-Prints one row per profile in the configuration: its name, URL, whether it is `prod`, and whether its key is saved. The `*` marks the profile used without `--profile`. The command reads the configuration and key files only, and makes no request to Anytype. A key is never printed.
+Prints one row per profile in the configuration: its name, URL, whether it is `prod`, what its key may do, and whether its key is saved. The `*` marks the profile used without `--profile`. The command reads the configuration and key files only, and makes no request to Anytype. A key is never printed.
 
 ```
-  NAME     URL                     PROD  KEY
-* default  http://127.0.0.1:31009  no    saved
-  test     http://127.0.0.1:31012  no    missing (run anyherd --profile test auth)
+  NAME     URL                     PROD  ACCESS          KEY
+* default  http://127.0.0.1:31009  no    read and write  saved
+  test     http://127.0.0.1:31012  no    -               missing (run anyherd --profile test auth)
 ```
+
+**ACCESS** is `read` or `read and write`: what you allowed when you paired the profile. It is the same for every space the key can use. It shows `unknown` for a profile that was paired before Anyherd saved this, for a key file you replaced by hand, and for a key from `ANYHERD_API_KEY`. Pair again with `anyherd --profile <name> auth` to save it. The app always reads the current permission of each space from Anytype.
 
 A key that comes from `ANYHERD_API_KEY` counts as saved for the default profile. A missing key is fixed with `anyherd --profile <name> auth`. See [Configuration](config.md#several-instances-profiles).
 

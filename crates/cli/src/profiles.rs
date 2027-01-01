@@ -6,6 +6,7 @@
 use std::path::{Path, PathBuf};
 
 use anyherd_backend::HttpBackend;
+use anyherd_core::access::Permission;
 use anyhow::{bail, Context, Result};
 
 use crate::config::{self, Config, Selected};
@@ -19,6 +20,8 @@ pub struct OpenedProfile<B> {
     pub prod: bool,
     /// `None` when no key is saved for the profile yet, so it is listed but cannot be used.
     pub backend: Option<B>,
+    /// The permission saved at pairing.
+    pub permission: Permission,
 }
 
 /// One entry per profile, in `config::profile_names` order. `active` is the profile
@@ -41,10 +44,20 @@ pub async fn open_all(
         profiles.push(OpenedProfile {
             name,
             prod: selected.backend.prod,
+            permission: permission_of(&selected)?,
             backend,
         });
     }
     Ok(profiles)
+}
+
+/// The permission saved when `selected` was paired. A key from `ANYHERD_API_KEY` is not
+/// the one that was paired, so its permission is unknown.
+fn permission_of(selected: &Selected) -> Result<Permission> {
+    if selected.is_default && config::env_key(std::env::var(config::ENV_API_KEY).ok()).is_some() {
+        return Ok(Permission::Unknown);
+    }
+    Ok(setup::saved_permission(&setup::key_path(selected)?))
 }
 
 /// The HTTP backend of `selected`, with `key`.
@@ -65,6 +78,8 @@ pub struct Row {
     /// True for the profile used without `--profile`.
     pub is_default: bool,
     pub key: KeyState,
+    /// The permission saved at pairing.
+    pub permission: Permission,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -92,6 +107,7 @@ pub fn rows(config: &Config) -> Result<Vec<Row>> {
                 is_default: name == default,
                 url: selected.backend.url.clone(),
                 prod: selected.backend.prod,
+                permission: permission_of(&selected)?,
                 name,
                 key,
             })
@@ -104,17 +120,18 @@ pub fn format_list(rows: &[Row]) -> String {
     let name_width = column_width(rows.iter().map(|row| row.name.as_str()), "NAME");
     let url_width = column_width(rows.iter().map(|row| row.url.as_str()), "URL");
     let mut lines = vec![format!(
-        "  {:<name_width$}  {:<url_width$}  {:<4}  KEY",
-        "NAME", "URL", "PROD"
+        "  {:<name_width$}  {:<url_width$}  {:<4}  {:<14}  KEY",
+        "NAME", "URL", "PROD", "ACCESS"
     )];
     for row in rows {
         let mark = if row.is_default { "*" } else { " " };
         let prod = if row.prod { "yes" } else { "no" };
         lines.push(format!(
-            "{mark} {:<name_width$}  {:<url_width$}  {:<4}  {}",
+            "{mark} {:<name_width$}  {:<url_width$}  {:<4}  {:<14}  {}",
             row.name,
             row.url,
             prod,
+            access_text(row),
             key_text(&row.key, &row.name)
         ));
     }
@@ -201,6 +218,7 @@ pub fn remove(path: &Path, name: &str, delete_key: bool) -> Result<()> {
     if delete_key {
         std::fs::remove_file(&key_path)
             .with_context(|| format!("cannot delete {}", key_path.display()))?;
+        remove_permission(&key_path)?;
         println!("Deleted its key file {}.", key_path.display());
     } else {
         println!(
@@ -234,12 +252,22 @@ fn remove_orphan_key(path: &Path, name: &str, delete_key: bool) -> Result<()> {
     }
     std::fs::remove_file(&key_path)
         .with_context(|| format!("cannot delete {}", key_path.display()))?;
+    remove_permission(&key_path)?;
     println!(
         "Deleted the key file {} of profile {name}, which is not in {}.",
         key_path.display(),
         path.display()
     );
     Ok(())
+}
+
+/// Deletes the permission saved with a key file that was deleted, if there is one.
+fn remove_permission(key_path: &Path) -> Result<()> {
+    let path = setup::permission_path(key_path);
+    if !path.exists() {
+        return Ok(());
+    }
+    std::fs::remove_file(&path).with_context(|| format!("cannot delete {}", path.display()))
 }
 
 /// The default key file of a profile name that is not in the config. The name is checked
@@ -276,6 +304,14 @@ fn column_width<'a>(values: impl Iterator<Item = &'a str>, heading: &str) -> usi
         .unwrap_or(heading.len())
 }
 
+/// `-` for a profile without a key: there is nothing to have access with.
+fn access_text(row: &Row) -> &'static str {
+    match row.key {
+        KeyState::Missing => "-",
+        _ => row.permission.label(),
+    }
+}
+
 fn key_text(key: &KeyState, name: &str) -> String {
     match key {
         KeyState::Saved => "saved".to_owned(),
@@ -295,6 +331,7 @@ mod tests {
             prod,
             is_default,
             key,
+            permission: Permission::Read,
         }
     }
 
@@ -319,12 +356,14 @@ mod tests {
         let lines: Vec<&str> = text.lines().collect();
         assert_eq!(
             lines[0].trim_end(),
-            "  NAME     URL                     PROD  KEY"
+            "  NAME     URL                     PROD  ACCESS          KEY"
         );
         assert!(lines[1].starts_with("* default"), "{text}");
         assert!(lines[1].contains("yes"), "{text}");
         assert!(lines[1].ends_with("saved"), "{text}");
+        assert!(lines[1].contains("yes   read  "), "{text}");
         assert!(lines[2].starts_with("  test"), "{text}");
+        assert!(lines[2].contains("no    -  "), "{text}");
         assert!(
             lines[2].contains("missing (run anyherd --profile test auth)"),
             "{text}"

@@ -23,6 +23,7 @@ Part of the [module map](../../docs/MODULES.md). Rules for this crate are in [CL
 | `move_cmd/ids/tests.rs` | Tests for the ids-file parser: line forms, comments, source-space selection, duplicates. |
 | `setup.rs` | First-run pairing and key storage. |
 | `setup/pairing.rs` | Pairing code prompt and validation. |
+| `setup/permission_file.rs` | The permission granted at pairing, saved next to the key file for `profile list`. |
 | `setup/key_file.rs` | Reads and writes a profile's key file. `ANYHERD_API_KEY` applies only to the default profile. |
 | `setup/tests.rs` | Tests for setup. |
 | `profile_edit.rs` | Text edits to config.toml for `profile add`, `default` and `remove` (`toml_edit`). Pure: text in, text out, checked with the app's own validation before it is returned. |

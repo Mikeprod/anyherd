@@ -18,6 +18,17 @@ A fact is **confirmed** when it was seen on a live instance (the section gives t
 - **Re-run, 2026-12-24** (`live_rate_limit.rs`, both tests, scratch space, app 0.58.0, build 2026-12-16 UTC): 500 unpaced reads had no 429 (2573 ms). 150 unpaced creates had no 429, so no write limit was observed. All 150 objects were deleted permanently (0 failed). Both tests passed.
 - **The API does not report the app version.** `GET /v2/auth/whoami` returns `api.version`, which is the API version: on 2026-12-24, on app 0.58.0 (build 2026-12-16 UTC), it returned `"2025-11-08"` (the spec gives the field no description). The app version has to be read in the app itself (Settings or About), and each live run should record it by hand.
 
+## Key permissions and members, live (2026-12-31)
+
+Read only, app 0.58.0 (`Anytype.exe` file version, app started 2026-12-31 13:49), on `127.0.0.1:31009`. The key was a scoped `readwrite` key limited to the two scratch spaces, and the member routes were read in those two spaces only. The spec was read the same day.
+
+- **`GET /v2/auth/whoami`** returns 200 with `key`, `scope`, `grant`, `api` and `key_status` (`scoped`). `grant` has `scoped: true`, `restricted: true`, `all_spaces: false`, `permission: "readwrite"` and `spaces`, one `{id, name, permission}` for each granted space. Confirmed.
+- **The ids match.** `grant.spaces[].id` has the same short form as the `id` of `GET /v2/spaces`, and both ids matched. With `ids=full` they are the full ids, which do not match. So the backend does not send `ids`.
+- **`spaces=true`** changed nothing for this limited key. The spec says it lists the spaces of a key that covers every space. Not checked live.
+- **`GET .../members/me`** returns 200 `{id, name, role, identity}`. **`GET .../members?limit=2`** returns 200 with `data` (the same row shape), `total`, `offset`, `limit` and `has_more`. In both spaces `total` was 1 and `role` was `owner`.
+- **Values of `permission`:** the spec gives `read` and `readwrite` for the pairing answer (`ApiKeyGrant`). It gives no list for `whoami`. Only `readwrite` was seen.
+- **Open:** a key with `read`, a key for all spaces, a legacy key, a space with more than one member, and any role other than `owner`. The spec lists no values for `role`, so Anyherd shows the API's word as it is and refuses nothing because of a role.
+
 ## Queries / sets
 
 - A query stores a filter, not object IDs. Recreating it in another space only requires the type and property keys to exist there ("a key that type does not carry is refused").

@@ -10,6 +10,8 @@ use anyherd_backend::{ApiKey, BackendError, Grant, Pairing};
 
 use crate::config::Selected;
 
+use super::permission_file::save_permission;
+
 /// Pairs with the desktop app and saves a new key for `selected`, replacing its saved
 /// one. The user must approve the request in the desktop app before the code appears,
 /// so the approval step is explained before the prompt.
@@ -30,6 +32,11 @@ pub async fn pair_and_save(selected: &Selected) -> Result<ApiKey> {
         .map_err(|error| finish_error(error, url))?;
 
     save_key(&path, &paired.key)?;
+    if let Err(error) = save_permission(&path, &paired.grant.permission) {
+        eprintln!(
+            "The permission was not saved, so `anyherd profile list` cannot show it: {error:#}"
+        );
+    }
     eprintln!(
         "Saved a new API key to {} ({}).",
         path.display(),

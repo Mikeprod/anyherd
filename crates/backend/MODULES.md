@@ -18,6 +18,7 @@ The only crate that talks to the Anytype HTTP API.
 | `http/transport.rs` | Request building, sending, and response handling. |
 | `http/reads.rs` | Read calls: spaces, objects, types, properties. |
 | `http/writes.rs` | Write calls: create, set properties, archive. |
+| `http/access.rs` | What the key may do in each space (`whoami`), and the own role in a shared space. |
 | `http/catalog.rs` | Calls for types, properties, templates. |
 | `http/collections.rs` | Collection and query calls. |
 | `http/files.rs` | File download and upload. |

@@ -2,6 +2,8 @@ use super::*;
 
 use crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
+use crate::access_flow;
+
 use crate::bulk::{self, Scope};
 
 use crate::copy_flow;
@@ -87,6 +89,9 @@ fn on_list_key(state: &mut AppState, key: KeyEvent, reload_confirmed: bool) -> V
         state.notice = Some(notice.to_owned());
         return vec![];
     }
+    if write_action(state, key).is_some_and(|action| access_flow::refuse_write(state, action)) {
+        return vec![];
+    }
     on_app_key(state, key)
         .or_else(|| on_selection_key(state, key))
         .or_else(|| on_action_key(state, key, reload_confirmed))
@@ -101,6 +106,18 @@ fn bin_refusal(state: &AppState, key: KeyEvent) -> Option<&'static str> {
     match key.code {
         KeyCode::Char('m') => Some(BIN_MOVE_REFUSED),
         KeyCode::Char('e' | 'g') => Some(BIN_EDIT_REFUSED),
+        _ => None,
+    }
+}
+
+/// The name of the action when the key starts one that writes to the active space.
+/// `R` and `D` act in the Bin only.
+fn write_action(state: &AppState, key: KeyEvent) -> Option<&'static str> {
+    match key.code {
+        KeyCode::Char('m') => Some("Moving"),
+        KeyCode::Char('e' | 'g') => Some("Editing"),
+        KeyCode::Char('R') if state.filter.shows_bin() => Some("Restoring"),
+        KeyCode::Char('D') if state.filter.shows_bin() => Some("Deleting for good"),
         _ => None,
     }
 }

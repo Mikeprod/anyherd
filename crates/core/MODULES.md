@@ -26,6 +26,7 @@ No IO. Safe to test without a backend.
 | `props/value.rs` | Value parsing. |
 | `props/formats.rs` | Which formats a property accepts, and how they show. |
 | `props/plan.rs` | Plans a property write. |
+| `access.rs` | What a key may do in a space: `Permission` and `KeyAccess`. Pure. |
 | `body_link.rs` | Body links: `link` blocks in a note's markdown. Placement of unseen links, and the public functions. |
 | `body_link/markup.rs` | The `<link>` markup: marking, resolving, the plain text of a block, and the comparable body. Pure. |
 | `body_link/notes.rs` | The notes after a link: mention, link block, Bin and gone. Pure. |

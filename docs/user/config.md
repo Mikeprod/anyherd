@@ -107,6 +107,8 @@ When a profile has no `key_file`, its key is saved next to the config file:
 
 Pair each profile once, with `anyherd --profile <name> auth`. A profile without a saved key is listed in the app, marked `(no key)`, and cannot be switched to until it is paired.
 
+Pairing also writes `<key file>.permission`, for example `key_test.permission`. It holds what you allowed, `read` or `readwrite`, for `anyherd profile list`. It is not a secret.
+
 The app opens every profile that has a saved key when it starts. It does not pair a second one on start-up.
 
 ## Environment variables

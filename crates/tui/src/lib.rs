@@ -3,6 +3,7 @@
 //! Elm-style: `update` is pure and returns `Cmd`s, `render` is pure, and
 //! `runtime` performs the side effects and feeds results back as `Msg`s.
 
+mod access_flow;
 mod bin_flow;
 mod bulk;
 mod copy_flow;

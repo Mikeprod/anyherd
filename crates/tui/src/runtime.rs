@@ -9,6 +9,7 @@ use tokio::sync::mpsc::{self};
 
 use crate::state::{AppState, ProfileInfo};
 use crate::update::Msg;
+mod access;
 mod backends;
 pub(crate) mod copy_run;
 mod event_loop;
@@ -37,6 +38,8 @@ pub struct ProfileBackend<B> {
     pub name: String,
     pub prod: bool,
     pub backend: Option<B>,
+    /// What the key was allowed to do when it was paired.
+    pub permission: anyherd_core::access::Permission,
 }
 
 /// Why the TUI stopped with an error. The binary shows its message as it is.
@@ -75,6 +78,7 @@ pub async fn run<B: Backend + 'static>(
             name: profile.name.clone(),
             prod: profile.prod,
             usable: profile.backend.is_some(),
+            permission: profile.permission,
         })
         .collect();
     state.active_profile = active;

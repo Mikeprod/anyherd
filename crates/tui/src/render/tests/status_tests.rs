@@ -21,11 +21,13 @@ pub(super) fn status_line_shows_the_active_profile() {
             name: "default".to_owned(),
             prod: false,
             usable: true,
+            permission: anyherd_core::access::Permission::Unknown,
         },
         crate::state::ProfileInfo {
             name: "prod".to_owned(),
             prod: true,
             usable: true,
+            permission: anyherd_core::access::Permission::Unknown,
         },
     ];
     state.active_profile = 1;
@@ -40,11 +42,13 @@ pub(super) fn picker_shows_the_profiles_and_the_name_to_type_for_prod() {
             name: "default".to_owned(),
             prod: false,
             usable: true,
+            permission: anyherd_core::access::Permission::Unknown,
         },
         crate::state::ProfileInfo {
             name: "prod".to_owned(),
             prod: true,
             usable: true,
+            permission: anyherd_core::access::Permission::Unknown,
         },
     ];
     state.profile_picker = Some(crate::state::ProfilePicker {
@@ -210,6 +214,7 @@ pub(super) fn the_count_stays_visible_on_a_narrow_window() {
         name: "default".to_owned(),
         prod: false,
         usable: true,
+        permission: anyherd_core::access::Permission::Unknown,
     }];
     state.type_filter = state.types.ready().and_then(|types| types.first()).cloned();
     let row = action_row_at(&state, 60);

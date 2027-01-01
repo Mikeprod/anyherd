@@ -8,6 +8,8 @@ use ratatui::{
     Frame,
 };
 
+use anyherd_core::access::Permission;
+
 use crate::state::{AppState, Load, Pane};
 
 /// A focused pane has a double, bold, yellow border. The shape is what shows
@@ -32,9 +34,30 @@ pub(super) fn render_spaces(frame: &mut Frame, area: Rect, state: &AppState) {
             frame.render_widget(error_paragraph(error).block(block), area)
         }
         Load::Ready(spaces) => {
-            let items = spaces
-                .iter()
-                .map(|space| ListItem::new(display_name(&space.name, "(unnamed space)")));
+            let items = spaces.iter().map(|space| {
+                let access = state.access.get(&space.id);
+                // The gap after the badge is not reversed with the selected row.
+                let gap = Span::styled(" ", Style::new().remove_modifier(Modifier::REVERSED));
+                let mut spans = match access {
+                    Some(access) => {
+                        let (letter, color) = permission_badge(access.permission);
+                        vec![
+                            Span::styled(format!("[{letter}]"), Style::new().fg(color)),
+                            gap,
+                        ]
+                    }
+                    None => vec![gap.clone(), gap.clone(), gap.clone(), gap],
+                };
+                spans.push(Span::raw(display_name(&space.name, "(unnamed space)")));
+                let mut lines = vec![Line::from(spans)];
+                if let Some(role) = access.and_then(|access| access.role.as_ref()) {
+                    lines.push(Line::styled(
+                        format!("role: {role}"),
+                        Style::new().fg(Color::DarkGray),
+                    ));
+                }
+                ListItem::new(lines)
+            });
             let focused = state.focus == Pane::Spaces;
             render_list(
                 frame,
@@ -45,6 +68,16 @@ pub(super) fn render_spaces(frame: &mut Frame, area: Rect, state: &AppState) {
                 selector_style(focused),
             );
         }
+    }
+}
+
+/// The letter and colour of a space's permission, shown before its name in the
+/// Spaces pane: `[R]` for read, `[W]` for read and write, `[?]` when unknown.
+fn permission_badge(permission: Permission) -> (char, Color) {
+    match permission {
+        Permission::Read => ('R', Color::LightYellow),
+        Permission::ReadWrite => ('W', Color::LightGreen),
+        Permission::Unknown => ('?', Color::Gray),
     }
 }
 

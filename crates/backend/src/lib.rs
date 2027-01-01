@@ -6,6 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::future::Future;
 
+use anyherd_core::access::KeyAccess;
 use anyherd_core::plan::Node;
 use anyherd_core::schema::PropertyDef;
 use anyherd_core::{ObjectId, ObjectSummary, ObjectType, Property, PropertyValue, Space, SpaceId};
@@ -59,6 +60,15 @@ pub use schema_steps::plan_type_creation;
 
 pub trait Backend: Send + Sync {
     fn spaces(&self) -> impl Future<Output = Result<Vec<Space>>> + Send;
+    /// What the key may do in each space. A backend that cannot say answers unknown.
+    fn key_access(&self) -> impl Future<Output = Result<KeyAccess>> + Send {
+        async { Ok(KeyAccess::default()) }
+    }
+    /// The user's own role in `space`, in the API's word, when the space has more than
+    /// one member. `None` for a space that is not shared.
+    fn shared_role(&self, _space: &SpaceId) -> impl Future<Output = Result<Option<String>>> + Send {
+        async { Ok(None) }
+    }
     /// Lists the objects of a space, or only those of `type_key` when given.
     fn objects(
         &self,

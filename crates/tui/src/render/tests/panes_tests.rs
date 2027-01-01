@@ -404,3 +404,44 @@ pub(super) fn the_type_key_shows_when_the_object_has_no_text_preview() {
     let text = preview_text(&state);
     assert!(text.contains(&"Type: task".to_owned()), "{text:#?}");
 }
+
+fn with_access() -> AppState {
+    use crate::access_flow::SpaceAccess;
+    use anyherd_core::access::Permission;
+
+    let mut state = loaded();
+    let entry = |id: &str, permission, role: Option<&str>| {
+        let role = role.map(str::to_owned);
+        (SpaceId::new(id), SpaceAccess { permission, role })
+    };
+    state.access = [
+        entry("s1", Permission::ReadWrite, None),
+        entry("s2", Permission::Read, Some("owner")),
+    ]
+    .into_iter()
+    .collect();
+    state
+}
+
+#[test]
+fn the_spaces_pane_shows_the_permission_as_a_badge_before_the_name() {
+    let mut terminal = Terminal::new(TestBackend::new(80, 24)).unwrap();
+    terminal
+        .draw(|frame| render(frame, &with_access()))
+        .unwrap();
+    let screen = terminal.backend().to_string();
+    assert!(screen.contains("[W] Work"), "{screen}");
+    assert!(screen.contains("[R] Personal"), "{screen}");
+    assert!(!screen.contains("read/write"), "{screen}");
+    assert!(!screen.contains("read and write"), "{screen}");
+}
+
+#[test]
+fn the_spaces_pane_keeps_the_role_on_its_own_line() {
+    let mut terminal = Terminal::new(TestBackend::new(80, 24)).unwrap();
+    terminal
+        .draw(|frame| render(frame, &with_access()))
+        .unwrap();
+    let screen = terminal.backend().to_string();
+    assert!(screen.contains("│  role: owner │"), "{screen}");
+}

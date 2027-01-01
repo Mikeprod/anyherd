@@ -21,6 +21,13 @@ Layout: three panes. Types sits under Spaces on the left.
 The Types pane starts with a Bin row, above the types. It shows even while types load or
 fail (ADR-0007).
 
+Each space has its permission as a badge before its name, `[R]` for read, `[W]` for read and
+write, and `[?]` when unknown, and the user's own role under the name when the space is shared. They are read after the space list, on start, on reload and on a
+profile switch. On a space the key can only read, `m`, `e`, `g`, and `R` and `D` in the Bin show a
+notice and open nothing. A read-only space cannot be chosen as a move target. A permission that
+could not be read is shown as "unknown" and refuses nothing: Anytype refuses the write itself. A
+role refuses nothing either, because the API documents no role values (`docs/API-NOTES.md`).
+
 Keys
 
 - `tab` / `shift-tab`: move focus between Spaces, Objects and Preview. Types is not in the cycle.

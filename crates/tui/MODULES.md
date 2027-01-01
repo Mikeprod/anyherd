@@ -10,6 +10,8 @@ Terminal UI. `update` and `render` are pure. Side effects are `Cmd`s, and their 
 |---|---|
 | `lib.rs` | Crate overview: Elm-style loop. |
 | `state.rs` | `AppState`: everything the screen holds. |
+| `access_flow.rs` | What the key may do in each space, and the refusal of a write in a read-only one. Pure. |
+| `access_flow/tests.rs` | Tests for the refusals and the reset after a profile switch. |
 | `profile_flow.rs` | Profile picker (`p`): opens, moves, asks for the name of a prod profile, and resets the screen after a switch. Pure. |
 | `profile_flow/tests.rs` | Tests for the picker and the reset after a switch. |
 | `update.rs` | Pure state transitions. Entry point for `update`. |
@@ -86,6 +88,7 @@ Terminal UI. `update` and `render` are pure. Side effects are `Cmd`s, and their 
 | `schema_flow/keys.rs` | Keys on the step 0 screen. |
 | `runtime.rs` | The only module that does IO: terminal, events, backend calls. |
 | `runtime/event_loop.rs` | Main loop: reads events and feeds `update`. |
+| `runtime/access.rs` | Reads the key's permissions and the own role in each shared space. |
 | `runtime/perform.rs` | Runs a `Cmd` against the backend. |
 | `runtime/loads.rs` | Backend reads for the UI: move nodes, labels, detail, choices; reads and writes property values. |
 | `runtime/copy_run.rs` | The checks the copy screen shows before a run: duplicates and template conflicts (`checks_of`). The copy itself is `crates/move/src/copy_run.rs`. |

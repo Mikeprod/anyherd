@@ -13,9 +13,14 @@ pub(super) fn on_spaces_loaded(
 ) -> Vec<Cmd> {
     match result {
         Ok(spaces) => {
+            let ids: Vec<SpaceId> = spaces.iter().map(|space| space.id.clone()).collect();
             state.spaces = Load::Ready(spaces);
             state.selected_space = 0;
-            select_space(state)
+            let mut cmds = select_space(state);
+            if !ids.is_empty() {
+                cmds.push(Cmd::LoadAccess(ids));
+            }
+            cmds
         }
         Err(error) => {
             state.spaces = Load::Failed(error.clone());

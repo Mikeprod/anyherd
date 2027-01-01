@@ -3,8 +3,8 @@ source: crates/tui/src/render/tests/snapshot_tests.rs
 expression: terminal.backend().to_string()
 ---
 "┌ Spaces ──────┐╔ Objects ═════════════════════╗┌ Preview ─────────────────────┐"
-"│> Work        │║/ to filter                   ║│Write the spike               │"
-"│  Personal    │║> [ ] [T] Write the spike     ║│                              │"
+"│>     Work    │║/ to filter                   ║│Write the spike               │"
+"│      Personal│║> [ ] [T] Write the spike     ║│                              │"
 "│              │║  [ ] [T] (untitled)          ║│Done: [ ]                     │"
 "│ ┌ Create in target ────────────────────────────────────────────────────────┐ │"
 "│ │to Work   from Personal                                                   │ │"

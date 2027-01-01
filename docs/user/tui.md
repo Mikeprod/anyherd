@@ -7,9 +7,9 @@ Start it with `anyherd`. It opens on your spaces.
 ```text
 ┌ Spaces ──────┐╔ Objects ═════════════════════╗┌ Preview ─────────────────────┐
 │> Work        │║/ to filter                   ║│Write the spike               │
-│  Personal    │║> [ ] [T] Write the spike     ║│o1  ·  space s1               │
-│              │║  [ ] [T] (untitled)          ║│                              │
-│              │║                              ║│Done: [ ]                     │
+│  read/write  │║> [ ] [T] Write the spike     ║│o1  ·  space s1               │
+│  Personal    │║  [ ] [T] (untitled)          ║│                              │
+│  read        │║                              ║│Done: [ ]                     │
 │              │║                              ║│Links to: Task two            │
 └──────────────┘║                              ║│Linked from: Project Alpha    │
 ┌ Types ───────┐║                              ║│                              │
@@ -22,7 +22,9 @@ Start it with `anyherd`. It opens on your spaces.
 
 The screen has four parts:
 
-- **Spaces** (top left): your spaces. The highlighted one is the one you are looking at.
+- **Spaces** (top left): your spaces. The highlighted one is the one you are looking at. Before each name is a badge for what your key may do there: `[R]` for read in yellow, `[W]` for read and write in green, or `[?]` in grey when Anytype did not say. The colour covers the whole badge, brackets included. On the selected row the badge is highlighted, but the space between the badge and the name is not. A space whose permission is not loaded yet has no badge, and its name lines up with the others. A shared space also shows your own role in it, for example `role: owner`. On a space your key can only read, editing, moving, restoring and deleting are refused with a message before anything is written.
+
+Status: the `[R]` badge, the refusals on a space your key can only read, and the role line have not been checked live with a `read` key. Only a `readwrite` key and unshared spaces were read, on 2026-12-31.
 - **Types** (bottom left): the first row is the **Bin**. The rows under it are the object types of the space.
 - **Objects** (middle): the objects of the current space, with the filter bar above them. `j` and `k` move the highlight one object, and `PgUp` and `PgDn` move it by the number of rows on screen, stopping at the first and last object. `[ ]` is the selection box and `[T]` is the type badge. A template row (under the template type filter) has `[E]` for the template, then `[T]` for the type it applies to. A template that is the default for its type also ends with a grey `(default)`, so `[E] [T] Weekly (default)` is the default task template.
 - **Preview** (right): the highlighted object, its links, and its text. A link block to an object in another space is shown after the text as a link labelled with that object's name and its space, for example `Name (in Target scratch)`. The API leaves such blocks out of the text, so Anyherd adds them, after the text or divider that comes before each block in the object, as the app shows them. After each link in the text, Anyherd adds `(mention)` for a mention, `(link block)` for a link block, or `(mention, link block)` when the object has both. If that object is in the Bin, its note also says `in Bin`, for example `(mention, in Bin)`. These notes are shown in dark grey, since they are not part of the text. A mention into another space is shown in italics instead; it gets the note `(mention, in Bin)` only when that object is in the Bin. An object deleted for good is shown as `(gone)`, whether it was in this space or another one. For a task it also shows `Done: [x]` or `Done: [ ]`, from its done checkbox. When the preview has focus (`tab`), `j` and `k` scroll it a line at a time and `PgUp` and `PgDn` a page at a time.

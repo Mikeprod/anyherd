@@ -49,7 +49,7 @@ Shown when the configuration has more than one profile. With one profile (the de
 | `enter` | Switch to the highlighted profile. A profile marked `prod` first asks you to type its name, and only the exact name switches |
 | `esc` | Close the picker, or go back from the name |
 
-A switch is refused while a load or a move is still running. Wait for it to finish, then switch. A profile with no saved key says so, with the command to pair it. The status bar shows the active profile's name.
+A switch is refused while a load or a move is still running. Wait for it to finish, then switch. A profile with no saved key says so, with the command to pair it. The status bar shows the active profile's name. After each name, the list shows what its key may do, `(read)` or `(read and write)`, when Anyherd knows it.
 
 ## Filter bar
 

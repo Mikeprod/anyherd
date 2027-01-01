@@ -3,8 +3,8 @@ source: crates/tui/src/render/tests/snapshot_tests.rs
 expression: draw(&state)
 ---
 "┌ Spaces ──────┐╔ Objects ═════════════════════╗┌ Preview ─────────────────────┐"
-"│> Work        │║/ to filter                   ║│Write the spike               │"
-"│  Personal    │║> [ ] [T] Write the spike     ║│                              │"
+"│>     Work    │║/ to filter                   ║│Write the spike               │"
+"│      Personal│║> [ ] [T] Write the spike     ║│                              │"
 "│   ┌ Set property ────────────────────────────────────────────────────────┐   │"
 "│   │Preview: 1 of 2 objects will change. Nothing is written yet.          │   │"
 "└───│done = true                                                           │   │"

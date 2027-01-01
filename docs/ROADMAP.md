@@ -77,6 +77,7 @@ and has not passed on the scratch spaces yet.
 | Body link kept as a text link in a full move (`Reference` on a body `link` block) | ADR-0012; `docs/user/move.md` | Not run live. The markdown write is confirmed live; the whole move is not |
 | Bin restore log (`R`) | Bin view; restore writes its log to the moves folder | Built, not run live. Nothing is restored if the log cannot be written |
 | Scratch-space fixtures after the 2026-12-19 manual run | `scripts/live-fixtures.ps1` (or `.sh`), `docs/LIVE-TESTS.md` | Open. The app's empty-Bin on 2026-12-19 removed `anyterm-fixture-bin-target` from `lj6qsa`, and other objects not made by the checks. Re-run the fixtures script before the next live run, and record a start count of both spaces |
+| Permission badge and refusals with a `read` key, and the role in a shared space | API-NOTES, "Key permissions and members" | Not run live. Only a `readwrite` key and unshared spaces were read, on 2026-12-31 |
 | Email and phone property writes | ADR-0028 | Formats not in the scratch space |
 | Preview on a space of several hundred objects | ADR-0026 | Checked by hand on 2026-12-19, reported by the user. The list paging at 500 objects passed on 2026-12-20 |
 

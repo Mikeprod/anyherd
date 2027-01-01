@@ -2,6 +2,7 @@ use super::HttpBackend;
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use anyherd_core::access::KeyAccess;
 use anyherd_core::plan::Node;
 use anyherd_core::schema::PropertyDef;
 
@@ -16,6 +17,14 @@ use crate::{Backend, QueryDefinition};
 impl Backend for HttpBackend {
     async fn spaces(&self) -> Result<Vec<Space>> {
         Self::spaces(self).await
+    }
+
+    async fn key_access(&self) -> Result<KeyAccess> {
+        Self::key_access(self).await
+    }
+
+    async fn shared_role(&self, space: &SpaceId) -> Result<Option<String>> {
+        Self::shared_role(self, space).await
     }
 
     async fn objects(&self, space: &SpaceId, type_key: Option<&str>) -> Result<Vec<ObjectSummary>> {

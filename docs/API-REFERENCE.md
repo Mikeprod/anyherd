@@ -25,6 +25,9 @@ This file lists the Anytype API routes `crates/backend` calls, and only the poin
 |---|---|---|---|
 | `POST /v2/auth/challenges` | Pairing: request a 4-digit code | `pairing.rs` | Spec |
 | `POST /v2/auth/api_keys` | Pairing: exchange the code for a key | `pairing.rs` | Spec |
+| `GET /v2/auth/whoami` | What the key may do, as a whole and in each space (`spaces=true`) | `http/access.rs` | Spec |
+| `GET /v2/spaces/{s}/members` | Count the members, to see if a space is shared | `http/access.rs` | Spec |
+| `GET /v2/spaces/{s}/members/me` | The user's own role in a shared space | `http/access.rs` | Spec |
 | `GET /v2/spaces` | List spaces | `http/catalog.rs` | Spec |
 | `GET /v2/spaces/{s}/objects` | List objects | `http/catalog.rs` | Spec |
 | `POST /v2/spaces/{s}/search` | Search, type filter, Bin list (`is_archived=true`), backlinks by filter | `http.rs`, `http/catalog.rs` | Spec |
@@ -62,6 +65,5 @@ Paths not listed here are not called by the backend. Their status is in the spec
 ## Out of scope
 
 - v1 routes (`/v1/...`): not used. History in [API-NOTES.md](API-NOTES.md#v1-fallback-reference-history). See [ADR-0023](adr/0023-v1-scope-and-api-version.md).
-- Chat, widgets, members, discussion: not used.
+- Chat, widgets, discussion: not used. Of the member routes, only the two above are used.
 - Global `POST /v2/search`: not used. The backend searches per space.
-- `GET /v2/auth/whoami`, `GET /v2/spaces/{s}/members`: not used.

@@ -148,6 +148,8 @@ pub struct ProfileInfo {
     pub prod: bool,
     /// False when no key is saved for the profile, so it cannot be switched to yet.
     pub usable: bool,
+    /// What the key may do. From the last pairing until the app has read it from Anytype.
+    pub permission: anyherd_core::access::Permission,
 }
 
 /// The profile picker, while it is open. `cursor` is the row highlighted. `confirm` is
@@ -171,6 +173,8 @@ pub struct AppState {
     /// taken by the runtime, which refuses it while a load or a write is running.
     pub profile_request: Option<usize>,
     pub spaces: Load<Vec<Space>>,
+    /// What the key may do in each space. Empty until it is read.
+    pub access: BTreeMap<SpaceId, crate::access_flow::SpaceAccess>,
     /// Spaces whose objects were listed this session. A mention in one of them
     /// may point at an object in another, so these are where it is looked for.
     pub opened: BTreeSet<SpaceId>,
@@ -279,6 +283,7 @@ impl AppState {
             profile_picker: None,
             profile_request: None,
             spaces: Load::Idle,
+            access: BTreeMap::new(),
             opened: BTreeSet::new(),
             selected_space: 0,
             types: Load::Idle,

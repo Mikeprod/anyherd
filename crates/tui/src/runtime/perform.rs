@@ -35,6 +35,9 @@ pub(crate) async fn perform<B: Backend>(cmd: Cmd, backend: &B, tx: &UnboundedSen
 async fn perform_read<B: Backend>(cmd: Cmd, backend: &B) -> Msg {
     match cmd {
         Cmd::LoadSpaces => Msg::SpacesLoaded(backend.spaces().await.map_err(read_error)),
+        Cmd::LoadAccess(spaces) => {
+            Msg::AccessLoaded(super::access::load_access(backend, &spaces).await)
+        }
         Cmd::LoadTypes(space) => load_types(backend, space).await,
         Cmd::LoadObjects {
             space,

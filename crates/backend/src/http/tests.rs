@@ -2,6 +2,7 @@ use super::*;
 
 use crate::auth::ApiKey;
 
+mod access_tests;
 mod catalog_tests;
 mod client_tests;
 mod collection_tests;

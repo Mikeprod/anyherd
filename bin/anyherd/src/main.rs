@@ -255,6 +255,7 @@ async fn run_app(config: &Config, selected: &Selected, warnings: Vec<String>) ->
         .map(|profile| anyherd_tui::ProfileBackend {
             name: profile.name,
             prod: profile.prod,
+            permission: profile.permission,
             backend: profile.backend,
         })
         .collect();
