@@ -36,15 +36,20 @@ pub(super) fn render_spaces(frame: &mut Frame, area: Rect, state: &AppState) {
         Load::Ready(spaces) => {
             let items = spaces.iter().map(|space| {
                 let access = state.access.get(&space.id);
-                let badge = match access {
+                // The gap after the badge is not reversed with the selected row.
+                let gap = Span::styled(" ", Style::new().remove_modifier(Modifier::REVERSED));
+                let mut spans = match access {
                     Some(access) => {
                         let (letter, color) = permission_badge(access.permission);
-                        Span::styled(format!("[{letter}] "), Style::new().fg(color))
+                        vec![
+                            Span::styled(format!("[{letter}]"), Style::new().fg(color)),
+                            gap,
+                        ]
                     }
-                    None => Span::raw("    "),
+                    None => vec![gap.clone(), gap.clone(), gap.clone(), gap],
                 };
-                let name = display_name(&space.name, "(unnamed space)");
-                let mut lines = vec![Line::from(vec![badge, Span::raw(name)])];
+                spans.push(Span::raw(display_name(&space.name, "(unnamed space)")));
+                let mut lines = vec![Line::from(spans)];
                 if let Some(role) = access.and_then(|access| access.role.as_ref()) {
                     lines.push(Line::styled(
                         format!("role: {role}"),
