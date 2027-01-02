@@ -80,3 +80,5 @@ were split out of that file on 2026-12-19.
 | [0048](0048-script-and-workflow-linters.md) | Linters for the scripts and the workflow files | Accepted | 10 |
 | [0049](0049-trusted-publishing-crates-io.md) | Publish the crates with trusted publishing | Accepted | 10 |
 | [0050](0050-settings-format-and-migration.md) | Settings format version, defaults and migration | Accepted | 9 |
+| [0051](0051-key-management.md) | Key management: what is stored per profile, and how it is kept current | Proposed | 5, 9 |
+| [0052](0052-permission-probe.md) | Anyherd asks for each key's permission and the user's role, and refuses writes they do not allow | Proposed | 5, 9 |
