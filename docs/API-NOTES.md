@@ -18,6 +18,66 @@ A fact is **confirmed** when it was seen on a live instance (the section gives t
 - **Re-run, 2026-12-24** (`live_rate_limit.rs`, both tests, scratch space, app 0.58.0, build 2026-12-16 UTC): 500 unpaced reads had no 429 (2573 ms). 150 unpaced creates had no 429, so no write limit was observed. All 150 objects were deleted permanently (0 failed). Both tests passed.
 - **The API does not report the app version.** `GET /v2/auth/whoami` returns `api.version`, which is the API version: on 2026-12-24, on app 0.58.0 (build 2026-12-16 UTC), it returned `"2025-11-08"` (the spec gives the field no description). The app version has to be read in the app itself (Settings or About), and each live run should record it by hand.
 
+## Key permissions and members, live (2026-12-31)
+
+Read only, app 0.58.0 (`Anytype.exe` file version, app started 2026-12-31 13:49), on `127.0.0.1:31009`. The key was a scoped `readwrite` key limited to the two scratch spaces, and the member routes were read in those two spaces only. The spec was read the same day.
+
+- **`GET /v2/auth/whoami`** returns 200 with `key`, `scope`, `grant`, `api` and `key_status` (`scoped`). `grant` has `scoped: true`, `restricted: true`, `all_spaces: false`, `permission: "readwrite"` and `spaces`, one `{id, name, permission}` for each granted space. Confirmed.
+- **The ids match.** `grant.spaces[].id` has the same short form as the `id` of `GET /v2/spaces`, and both ids matched. With `ids=full` they are the full ids, which do not match. So the backend does not send `ids`.
+- **`spaces=true`** changed nothing for this limited key. The spec says it lists the spaces of a key that covers every space. Not checked live.
+- **`GET .../members/me`** returns 200 `{id, name, role, identity}`. **`GET .../members?limit=2`** returns 200 with `data` (the same row shape), `total`, `offset`, `limit` and `has_more`. In both spaces `total` was 1 and `role` was `owner`.
+- **Values of `permission`:** the spec gives `read` and `readwrite` for the pairing answer (`ApiKeyGrant`). It gives no list for `whoami`. Only `readwrite` was seen.
+- **No mix of permissions** (user report, 2027-01-02, app 0.58.0): so far Anytype gives a key either `read` or `readwrite` on all its selected spaces. Not checked live.
+- **Open:** a key with `read`, a key for all spaces, a legacy key, and any role other than `owner`, `editor` and `viewer` (see "Member roles with a readwrite key"). The spec lists no values for `role`, so Anyherd shows the API's word as it is and refuses nothing because of a role.
+
+## Member roles with a readwrite key, live (2027-01-02)
+
+App 0.58.0 (`Anytype.exe` file version, app started 2026-12-31 13:49), on `127.0.0.1:31009`. The key was a scoped `readwrite` key of a second user, first a viewer and then an editor in the scratch space `anyherd-test-source`. Every write was made in that space.
+
+**As a viewer**
+
+- **The role is `viewer`.** `GET .../members/me` returns `role: "viewer"`. `GET .../members` returns `total: 2`, with the roles `owner` and `viewer`.
+- **`whoami` does not show it.** `grant.permission` and the space's own `permission` are both `readwrite`. They say what the key was granted, not what the user may do. The role has to be read as well.
+- **A dry run does not show it either.** With `dry_run=true`, creating an object, `set_properties` and creating a type all return 200. Only the archive dry run is refused.
+- **Create** (`POST .../objects`): **500** `internal_error`, "... put tree: failed to rebuild from storage: insufficient permissions". No object is listed or found by search afterward.
+- **Edit** (`PATCH .../objects/{id}`, `set_properties`): **500** `internal_error`, "apply edit state: insufficient permissions". **The refused value is still readable afterward.** `description` was set to `spike`, then to an empty string. Both calls returned 500, and the read back after the second had the empty string, with `last_modified_by` and `last_modified_date` changed. It was still there about a minute later. So a read after a refused edit does not prove that the edit was refused or saved. About 9 minutes later, after the role was changed to editor, the value was gone and the object had no `last_modified_date`. So the change was never saved. What cleared it is not known.
+- **Archive** (`DELETE .../objects/{id}`): **403** `forbidden`, "refused by its restrictions: restricted: Delete", for the dry run and the real call. The object stays listed.
+
+**As an editor**
+
+- **The role is `editor`**, in `members/me` and in the member list. `whoami` still says `readwrite`, as it did for the viewer.
+- **A role change applies to the same key.** The owner changed the role between two calls. The key was not paired again (same `key.created_at`) and the app process was not restarted. The next read gave the new role, and the writes were accepted.
+- **Writes work.** On a new object, `spike-editor-20270102-102232`: create 201, `set_properties` 200 and the value read back, archive 200, restore 200. The object was then archived and is in the Bin of the space.
+
+**Both**
+
+- **Keys belong to one account.** In the same session, the key of the default profile, which worked on 2026-12-31, returned **401** "invalid api key" on the same address. The likely cause is that the app was signed in as the second user. Not confirmed.
+- **Open:** other role words (an admin, or a member waiting for approval), how long a role change takes to arrive, and a file upload, a restore and a permanent delete as a viewer.
+
+
+## Member role spike, live (2027-01-02)
+
+App 0.58.0 (`Anytype.exe` file version, app started 2026-12-31 13:49), on `127.0.0.1:31009`. The key was the `tester` profile's scoped `readwrite` key, no expiry. Writes were made in `anyherd-test-source` only. The owner changed the role from a second device.
+
+- **The Admin role is `admin`.** The app offers it. `members/me` and the member list return `admin`, `whoami` says `readwrite`, and create (201), `set_properties` (200) and archive (200) work. The probe, `spike_admin-20270102-1203*`, is archived in the Bin.
+- **A viewer can create a property.** `POST .../properties` returned **201** for a viewer. The property was still listed as a viewer and after the role went back to editor. The user reports it in the app as a personal property of the viewer, not shared with the other members (screenshot 2027-01-02: a Text property with 0 objects). Why it is accepted and not shared is not known. So a viewer is not read only through the API.
+- **Other writes are refused for a viewer.** File upload, restore, collection create and `set_properties` each returned **500** `internal_error`, "insufficient permissions".
+- **A viewer can read** the object list, an object with blocks, its markdown, types, a type, properties, templates, collection items, the Bin, members and file content (all 200).
+- **The refused value:** it read back on the object at once and after 1 minute, as a viewer. Search did not find it. It was gone at the first read after the role was editor again (about 3 minutes after the edit). Whether it goes by itself while the user stays a viewer is not checked.
+- **A role change is almost immediate.** To viewer: seen at 11:54:11 by a 2-second poll of `members/me` (the user reports it as almost immediate). To editor: clicked at 11:58 (user report, to the minute), seen at 11:58:01.6 by a 1-second poll.
+- **A space that is not shared:** in a private space (read only, approved by the user), `members/me` returned `owner` and `members` had `total: 1`. The grant's permission was `readwrite`.
+- **Not checked:** a permanent delete as a viewer, an invited, waiting or removed member, and a `read` key.
+- **Left in `anyherd-test-source`:** `spike_read`, `spike_delete`, `spike_binned` (in the Bin), `spike_file`, `spike_collection`, all ending `-20270102-115149` (the file `.txt`), and the property `spike_viewerprop_20270102_115149`.
+
+## Key expiry, live (2027-01-02)
+
+Read only, app 0.58.0 (`Anytype.exe` file version, app started 2026-12-31 13:49), on `127.0.0.1:31009`: `GET /v2/auth/whoami` with three scoped keys. No value of any key was printed.
+
+- **`key`** holds `id`, `name`, `created_at` and `expires_at`. Confirmed.
+- **A key with no expiry** returns `expires_at: null`. The user confirms that `null` means the key never expires. The spec types the field as a string and does not mention `null`.
+- **A key with an expiry** returns an RFC 3339 time in UTC with whole seconds: `2027-01-09T00:15:19Z`, 7 days after its `created_at`, `2027-01-02T00:15:19Z`. One such key was seen.
+- **Open:** what an expired key returns. The spec says `401`, the same answer as for an unknown or revoked key. Not checked live.
+
 ## Queries / sets
 
 - A query stores a filter, not object IDs. Recreating it in another space only requires the type and property keys to exist there ("a key that type does not carry is refused").
@@ -58,7 +118,7 @@ Checked on 2026-12-05 in `scratch term`:
 - **List the Bin**: `POST /v2/spaces/{space}/search` with body `{"filter":"is_archived=true"}` returns the archived objects, paged like other search results (`has_more`, `offset`, `limit`). Rows are `id`, `name`, `type`. Confirmed.
 - **Filter syntax**: the compact filter takes `is_archived=true` (a property key, `=` exact match). `is_archived:true` is a 400 parse error, and `archived=true` is refused as an unknown property key. The 400 body lists the known keys and links to `GET /v2/schemas/filters` for the grammar.
 - **Restore**: `POST .../objects/{id}/restore` with body `{}` returns 200 `{"id","type"}`. The object leaves the Bin (`is_archived=true` no longer lists it), comes back in an unfiltered search, and `is_archived` is absent from its properties. Confirmed.
-- **Permanent delete**: `DELETE .../objects/{id}?permanent=true` on an archived object returns 200 `{"id","type","permanent":true}`. Afterwards `GET .../objects/{id}` returns 410. The spec only documents archive on DELETE. `permanent` was not in it and is confirmed live here.
+- **Permanent delete**: `DELETE .../objects/{id}?permanent=true` on an archived object returns 200 `{"id","type","permanent":true}`. Afterward `GET .../objects/{id}` returns 410. The spec only documents archive on DELETE. `permanent` was not in it and is confirmed live here.
 - **Not in the Bin**: the spike objects `spike-object-a`, `-b` and `-c` were not found in the Bin on this date. Only the probe objects of the M3 live test were.
 - **One Bin per space** (2026-12-06, user and live probe): an archived object appears in the Bin of its own space (`is_archived=true` in `<source-space-id>`) and not in the other space's Bin (`<target-space-id>`).
 - **Permanent delete without archiving** (2026-12-06): `DELETE .../objects/{id}?permanent=true` on an object that is not archived returns 200, the object returns 410, and it is not in the Bin. Archive plus permanent works the same way.
@@ -110,7 +170,7 @@ Checked with `ANYHERD_TEST_SPACE` only. Two tasks were linked and read back.
 
 ## Copy probes, live (scratch space, 2026-12-06)
 
-Checked with `ANYHERD_TEST_SPACE` only. Every object created was archived afterwards (200), and a search for `spike-` returned nothing.
+Checked with `ANYHERD_TEST_SPACE` only. Every object created was archived afterward (200), and a search for `spike-` returned nothing.
 
 - **Templates**: `POST .../templates` with `{"formatVersion":"2.0","kind":"template","template_for":"task","properties":{"name":...},"blocks":[...]}` returns 201 `{"id","type":"template","etag"}`. `GET .../templates?type=task` lists it, next to the space's built-in `Task` template (`default: true`).
 - **Template applied on create**: `POST .../objects` with `"template": "<template id>"` returns 201 with an extra `template` object (`id`, `name`, `source: "request"`, `blocks_added`). The object's document then holds the template's blocks (a `checkbox` in the probe). Confirmed.
@@ -145,7 +205,7 @@ Consequence for the design: a `link` block out of a moved copy must point at an 
 
 ## Types and properties, create and archive, live (scratch term, 2026-12-06)
 
-Spike for open question 5, GitHub issue #161. Run in `ANYHERD_TEST_SPACE` (scratch term) only, with the scoped key. Every probe name starts with `spike_`. The type and both properties were archived afterwards (`DELETE`, 200). They were still listed in the space on 2026-12-07 and were deleted then (see the archive notes below).
+Spike for open question 5, GitHub issue #161. Run in `ANYHERD_TEST_SPACE` (scratch term) only, with the scoped key. Every probe name starts with `spike_`. The type and both properties were archived afterward (`DELETE`, 200). They were still listed in the space on 2026-12-07 and were deleted then (see the archive notes below).
 
 - **Dry run**: `POST .../properties?dry_run=true` and `POST .../types?dry_run=true` return 200 with the would-be `created` list and write nothing. Confirmed.
 - **Create property**: `POST /v2/spaces/{space}/properties` with `{"name":"spike prop a","key":"spike_prop_a","format":"text"}` returns 201 `{"id","key"}`. It appears in `GET .../properties`. Confirmed.
@@ -167,11 +227,11 @@ Spike for open question 5, GitHub issue #161. Run in `ANYHERD_TEST_SPACE` (scrat
 
 ## Step 0 executor, live (scratch term, 2026-12-06)
 
-`crates/backend/tests/live_schema.rs` (ignored) plans step 0 for a probe type with `creation_steps` and runs it with `apply_schema_steps`. Result: `CreateProperty` for `move_probe_done` (checkbox), then `CreateType` for `move_probe_type` with that property. Reading the type back gives the same property definition. The probe type and property were archived in the same test run, and a listing afterwards showed neither.
+`crates/backend/tests/live_schema.rs` (ignored) plans step 0 for a probe type with `creation_steps` and runs it with `apply_schema_steps`. Result: `CreateProperty` for `move_probe_done` (checkbox), then `CreateType` for `move_probe_type` with that property. Reading the type back gives the same property definition. The probe type and property were archived in the same test run, and a listing afterward showed neither.
 
 ## Copy ids, live spike (2026-12-06)
 
-Question: does a copy keep the source's object id? Checked in `ANYHERD_TEST_SPACE` (scratch term) and `ANYHERD_TARGET_SPACE` (Target scratch) with the scoped key. Every object was archived afterwards and is in the Bin.
+Question: does a copy keep the source's object id? Checked in `ANYHERD_TEST_SPACE` (scratch term) and `ANYHERD_TARGET_SPACE` (Target scratch) with the scoped key. Every object was archived afterward and is in the Bin.
 
 - **No copy route.** The v2 spec has no copy, duplicate, clone or import operation on objects. The only way to make a copy is to create a new object with `POST .../objects`.
 - **Copy into the target**: `POST` in Target scratch with the source's type, name, `done: true` and the markdown body, `template: "none"`. Returns 201 with a new id. The copy reads back with the name, the `done` value and the body. Confirmed.
@@ -237,7 +297,7 @@ Spike for open question 12, GitHub issue #168 (template rule). Probes only; all 
 
 ## Default template, live (scratch space `<source-space-id>`, 2026-12-09)
 
-Route found in the spec's type schema (`GET /v2/schemas/type`): `PATCH /v2/spaces/{space}/types/{key}` takes `default_template` as a flat field, and an empty string clears it. A probe type `spike_default_type` was created in `<source-space-id>` and archived and deleted afterwards, with its three probe templates permanently deleted.
+Route found in the spec's type schema (`GET /v2/schemas/type`): `PATCH /v2/spaces/{space}/types/{key}` takes `default_template` as a flat field, and an empty string clears it. A probe type `spike_default_type` was created in `<source-space-id>` and archived and deleted afterward, with its three probe templates permanently deleted.
 
 - **Set**: `PATCH` with `{"default_template": "<template id>"}` returns 200. The type document then has that id as `default_template`, and the template row from `GET .../templates?type=<key>` shows `default: true`. Confirmed.
 - **Only one default**: setting a second template moves the default to it, and the first row reads `default` as absent. Confirmed.
@@ -258,7 +318,7 @@ Probes only; every one was permanently deleted (200 each).
 
 ## Preview of an archived object, live (2026-12-09)
 
-Run in `ANYHERD_TEST_SPACE` (scratch term) only. A probe `spike_bin_preview_probe` (type `task`, `template: none`, with a markdown body) was created, archived with `DELETE` (200), and read. It was then deleted with `?permanent=true` (200), and a GET afterwards returned 410.
+Run in `ANYHERD_TEST_SPACE` (scratch term) only. A probe `spike_bin_preview_probe` (type `task`, `template: none`, with a markdown body) was created, archived with `DELETE` (200), and read. It was then deleted with `?permanent=true` (200), and a GET afterward returned 410.
 
 - **Archived in the Bin**: the probe appeared in `POST .../search` with `is_archived=true`.
 - **Markdown read**: `GET .../objects/{id}?format=md` on the archived object returns 200 with the body and a leading `# <name>` heading, the same shape as for a live object. The preview can show it.
@@ -334,7 +394,7 @@ Probe in `<source-space-id>` only. Two objects and a root were made, read, then 
 
 ## Block copy, live (scratch spaces, 2026-12-14)
 
-Spike run from a throwaway PowerShell script, in `<source-space-id>` and `<target-space-id>` only. Probes `spike-blocks-*` were archived and permanently deleted afterwards. Nothing else was touched.
+Spike run from a throwaway PowerShell script, in `<source-space-id>` and `<target-space-id>` only. Probes `spike-blocks-*` were archived and permanently deleted afterward. Nothing else was touched.
 
 Source shape, as in the `manual-v1-root-move` fixture: three paragraphs, a same-space link block, one paragraph. Built by one `PATCH insert_blocks` with the blocks in order.
 
@@ -412,7 +472,7 @@ Question: what id does `POST /v2/spaces/{space_id}/files` return when the space 
 - Not probed: the name the existing object keeps after an upload under another name, and whether an archived file with the same bytes is returned or revived.
 - Effect on a move: a file whose bytes the target holds cannot be copied as a second object. A `c` on such a file logs `copy`, and the target still holds one file (ADR-0037).
 - Still true: a re-upload into a different space gets a different id (line "File re-uploaded into the target" above).
-- **HTTP 409 on a permanent delete of a file (once, 2026-12-20, not reproduced)**: the cleanup of `live_file_reuse` archived a target file (`is_archived: true`), and its `DELETE ...?permanent=true` returned 409. The cleanup logs only the status, so the body was not kept. Read on the same object afterwards: `GET` 200, still archived. A direct `DELETE ...?permanent=true` then returned 200 `{"id", "type": "file", "permanent": true}`. Two later runs of `live_file_reuse` deleted all four of their objects with no 409. The cause is not known. A plausible reading is a permanent delete sent before the archive had settled, but that is a guess. The sweep now logs the response body of a failed delete (its `cleanup:` line shows `HTTP <status>: <body>`), so a recurrence will show the reason.
+- **HTTP 409 on a permanent delete of a file (once, 2026-12-20, not reproduced)**: the cleanup of `live_file_reuse` archived a target file (`is_archived: true`), and its `DELETE ...?permanent=true` returned 409. The cleanup logs only the status, so the body was not kept. Read on the same object afterward: `GET` 200, still archived. A direct `DELETE ...?permanent=true` then returned 200 `{"id", "type": "file", "permanent": true}`. Two later runs of `live_file_reuse` deleted all four of their objects with no 409. The cause is not known. A plausible reading is a permanent delete sent before the archive had settled, but that is a guess. The sweep now logs the response body of a failed delete (its `cleanup:` line shows `HTTP <status>: <body>`), so a recurrence will show the reason.
 
 ## Live test runs (history)
 
