@@ -175,7 +175,7 @@ prod = true                   # switching to it asks for its name
 ```
 
 Key resolution: `ANYHERD_API_KEY` (default profile only), then the profile's key file, then
-first-run pairing when stdin is a terminal (ADR-0021). A profile takes `url`, `kind`,
+first-run pairing when stdin is a terminal (ADR-0021). Each start asks Anytype for the permission of each profile with a key, and the config keeps the answer (ADR-0051, ADR-0052). A profile takes `url`, `kind`,
 `api_version` and `prod` from `[backend]` unless it sets them. `key_file` is never inherited.
 
 ## 10. Testing strategy
